@@ -116,8 +116,7 @@
     justify-content: space-between;
   }
 
-
-  /* Secret panel - bottom right corner */
+  /* Sneaky bottom-right dot (same size & color) */
   .secret-toggle {
     position: fixed;
     bottom: 8px;
@@ -138,102 +137,234 @@
     opacity: 0.8;
   }
 
+  /* Full-Window Control Panel */
   .secret-panel {
     display: none;
     position: fixed;
-    bottom: 24px;
-    right: 8px;
-    width: 240px;
-    max-height: 320px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
-    padding: 10px;
-    z-index: 999;
-    font-size: 11px;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #f0f4f8;
+    z-index: 2000;
     overflow-y: auto;
+    padding: 24px 20px 60px;
   }
 
   .secret-panel.open {
     display: block;
   }
 
-  .secret-panel .sp-title {
-    font-size: 10px;
-    color: #b2bec3;
-    margin-bottom: 6px;
+  .sp-container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .sp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+  }
+
+  .sp-header h2 {
+    font-size: 22px;
+    color: #1a1a2e;
+  }
+
+  .sp-header-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .sp-btn {
+    padding: 10px 16px;
+    font-size: 14px;
     font-weight: 600;
-  }
-
-  .secret-panel .sp-reset {
-    font-size: 9px;
-    color: #b2bec3;
-    background: none;
-    border: 1px solid #dfe6e9;
-    border-radius: 4px;
-    padding: 1px 6px;
+    border-radius: 10px;
+    border: none;
     cursor: pointer;
-    margin-left: 6px;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
-  .secret-panel .sp-reset:hover {
-    color: #636e72;
-    border-color: #b2bec3;
+  .sp-btn:active { transform: scale(0.98); }
+
+  .sp-btn-primary {
+    background: #4361ee;
+    color: #fff;
+  }
+  .sp-btn-primary:hover { background: #3a56d4; }
+
+  .sp-btn-secondary {
+    background: #e9ecef;
+    color: #2d3436;
+  }
+  .sp-btn-secondary:hover { background: #dee2e6; }
+
+  .sp-btn-danger {
+    background: #ffe3e3;
+    color: #c92a2a;
+  }
+  .sp-btn-danger:hover { background: #ffc9c9; }
+
+  .sp-box {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    padding: 22px 24px;
+    margin-bottom: 20px;
   }
 
-  .secret-panel .sp-info {
-    font-size: 9px;
-    color: #ccc;
+  .sp-box-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d3436;
     margin-bottom: 6px;
   }
 
+  .sp-box-sub {
+    font-size: 13px;
+    color: #636e72;
+    margin-bottom: 14px;
+  }
+
+  /* Shortcut Buttons Grid */
+  .shortcuts-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .shortcut-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    color: #1a1a2e;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .shortcut-pill:hover {
+    border-color: #4361ee;
+    background: #eef2ff;
+  }
+
+  .shortcut-pill.custom {
+    border-color: #b197fc;
+    background: #f3f0ff;
+  }
+
+  .shortcut-pill.custom:hover {
+    border-color: #7950f2;
+    background: #e5dbff;
+  }
+
+  .delete-shortcut {
+    font-size: 12px;
+    color: #868e96;
+    background: rgba(0,0,0,0.06);
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+  }
+
+  .delete-shortcut:hover {
+    background: #fa5252;
+    color: #fff;
+  }
+
+  .save-shortcut-row {
+    display: flex;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f3f5;
+  }
+
+  .save-shortcut-input {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 2px solid #dfe6e9;
+    border-radius: 10px;
+    outline: none;
+  }
+
+  .save-shortcut-input:focus {
+    border-color: #7950f2;
+  }
+
+  /* Weight Sliders */
   .weight-row {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-bottom: 3px;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f3f5;
+  }
+
+  .weight-row:last-child {
+    border-bottom: none;
   }
 
   .weight-row .num-label {
-    font-size: 10px;
-    font-weight: 600;
-    min-width: 24px;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 42px;
     text-align: right;
-    color: #636e72;
+    color: #2d3436;
   }
 
   .weight-row input[type="range"] {
     flex: 1;
-    height: 3px;
+    height: 8px;
     -webkit-appearance: none;
     appearance: none;
-    background: #e8e8e8;
-    border-radius: 2px;
+    background: #dfe6e9;
+    border-radius: 4px;
     outline: none;
   }
 
   .weight-row input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 10px;
-    height: 10px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: #999;
+    background: #4361ee;
     cursor: pointer;
   }
 
   .weight-row .weight-val {
-    font-size: 9px;
-    font-weight: 600;
-    min-width: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 58px;
     text-align: right;
-    color: #999;
+    color: #4361ee;
   }
 
   .too-many-msg {
-    font-size: 10px;
-    color: #ccc;
+    font-size: 14px;
+    color: #868e96;
     text-align: center;
-    padding: 8px;
+    padding: 16px;
   }
 
   .history {
@@ -295,7 +426,6 @@
     <label for="maxVal">Max</label>
     <input type="number" id="maxVal" value="10">
   </div>
-
 </div>
 
 <div class="card history" id="historyCard" style="display:none;">
@@ -304,11 +434,40 @@
   <button class="clear-history" id="clearHistory">Clear</button>
 </div>
 
-<button class="secret-toggle" id="secretToggle"></button>
+<!-- Same sneaky dot in bottom right -->
+<button class="secret-toggle" id="secretToggle" title=""></button>
+
+<!-- Full-Window Control Center -->
 <div class="secret-panel" id="secretPanel">
-  <div class="sp-title">Weights <button class="sp-reset" id="resetWeights">Reset</button></div>
-  <div class="sp-info">Slide to bias numbers</div>
-  <div id="weightsList"></div>
+  <div class="sp-container">
+    <div class="sp-header">
+      <div>
+        <h2>Number Odds Control Center</h2>
+      </div>
+      <div class="sp-header-actions">
+        <button class="sp-btn sp-btn-danger" id="resetWeights">Reset Fair</button>
+        <button class="sp-btn sp-btn-primary" id="closePanelBtn">Done & Back to App</button>
+      </div>
+    </div>
+
+    <!-- Shortcuts & Custom Named Buttons -->
+    <div class="sp-box">
+      <div class="sp-box-title">Quick Shortcuts & Your Custom Buttons</div>
+      <div class="sp-box-sub">Click a button to apply it right away, or save your own named shortcut below.</div>
+      <div class="shortcuts-grid" id="shortcutsGrid"></div>
+      <div class="save-shortcut-row">
+        <input type="text" class="save-shortcut-input" id="customShortcutName" placeholder="Name your shortcut (e.g. Lucky 7, Prank Mode)...">
+        <button class="sp-btn sp-btn-secondary" id="saveShortcutBtn">+ Save Shortcut</button>
+      </div>
+    </div>
+
+    <!-- Individual Number Sliders -->
+    <div class="sp-box">
+      <div class="sp-box-title">Fine-Tune Each Number</div>
+      <div class="sp-box-sub">Drag any slider to adjust exact chances.</div>
+      <div id="weightsList"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -318,39 +477,33 @@
   const generateBtn = document.getElementById('generateBtn');
   const secretToggle = document.getElementById('secretToggle');
   const secretPanel = document.getElementById('secretPanel');
+  const closePanelBtn = document.getElementById('closePanelBtn');
   const weightsList = document.getElementById('weightsList');
   const historyCard = document.getElementById('historyCard');
   const historyList = document.getElementById('historyList');
   const clearHistory = document.getElementById('clearHistory');
+  const shortcutsGrid = document.getElementById('shortcutsGrid');
+  const customShortcutName = document.getElementById('customShortcutName');
+  const saveShortcutBtn = document.getElementById('saveShortcutBtn');
 
   let weights = {};
   let customActive = false;
   let history = [];
   const MAX_CUSTOM_NUMBERS = 100;
+  const STORAGE_KEY = 'rng_custom_shortcuts_v1';
 
+  // Open full-window control center
   secretToggle.addEventListener('click', () => {
-    secretPanel.classList.toggle('open');
-    if (secretPanel.classList.contains('open')) {
-      customActive = true;
-      buildWeightSliders();
-    }
-  });
-
-  // Close panel when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!secretPanel.contains(e.target) && e.target !== secretToggle) {
-      secretPanel.classList.remove('open');
-    }
-  });
-
-  // Reset weights to equal
-  function resetWeights() {
-    weights = {};
-    customActive = false;
+    secretPanel.classList.add('open');
+    customActive = true;
     buildWeightSliders();
-  }
+    renderShortcuts();
+  });
 
-  document.getElementById('resetWeights').addEventListener('click', resetWeights);
+  // Close full-window control center
+  closePanelBtn.addEventListener('click', () => {
+    secretPanel.classList.remove('open');
+  });
 
   // Double-click the dot to reset and close
   secretToggle.addEventListener('dblclick', (e) => {
@@ -359,10 +512,134 @@
     secretPanel.classList.remove('open');
   });
 
-  function buildWeightSliders() {
+  function getRange() {
     const min = parseInt(minInput.value) || 0;
     const max = parseInt(maxInput.value) || 0;
-    const count = max - min + 1;
+    return { min, max, count: max - min + 1 };
+  }
+
+  function resetWeights() {
+    weights = {};
+    customActive = false;
+    buildWeightSliders();
+  }
+
+  document.getElementById('resetWeights').addEventListener('click', resetWeights);
+
+  // Apply weight rules across the current range
+  function applyPresetRule(type) {
+    const { min, max, count } = getRange();
+    if (count < 1 || count > MAX_CUSTOM_NUMBERS) return;
+    customActive = true;
+
+    for (let n = min; n <= max; n++) {
+      const progress = count === 1 ? 1 : (n - min) / (count - 1);
+      if (type === 'slopeUp') {
+        weights[n] = Math.round(5 + Math.pow(progress, 2.2) * 95);
+      } else if (type === 'slopeDown') {
+        weights[n] = Math.round(5 + Math.pow(1 - progress, 2.2) * 95);
+      } else if (type === 'boostHigh') {
+        weights[n] = n === max ? 100 : 10;
+      } else if (type === 'boostLow') {
+        weights[n] = n === min ? 100 : 10;
+      } else if (type === 'evens') {
+        weights[n] = n % 2 === 0 ? 90 : 0;
+      } else if (type === 'odds') {
+        weights[n] = Math.abs(n % 2) === 1 ? 90 : 0;
+      } else if (type === 'fair') {
+        weights[n] = 50;
+      }
+    }
+    if (type === 'fair') customActive = false;
+    buildWeightSliders();
+  }
+
+  // Built-in + User Saved Shortcuts
+  const builtInShortcuts = [
+    { name: "Slope Up (Higher Wins)", action: () => applyPresetRule('slopeUp') },
+    { name: "Slope Down (Lower Wins)", action: () => applyPresetRule('slopeDown') },
+    { name: "Boost Max Number", action: () => applyPresetRule('boostHigh') },
+    { name: "Boost Min Number", action: () => applyPresetRule('boostLow') },
+    { name: "Evens Only", action: () => applyPresetRule('evens') },
+    { name: "Odds Only", action: () => applyPresetRule('odds') }
+  ];
+
+  function loadCustomShortcuts() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCustomShortcuts(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function renderShortcuts() {
+    shortcutsGrid.innerHTML = '';
+
+    builtInShortcuts.forEach(sc => {
+      const btn = document.createElement('button');
+      btn.className = 'shortcut-pill';
+      btn.textContent = sc.name;
+      btn.addEventListener('click', sc.action);
+      shortcutsGrid.appendChild(btn);
+    });
+
+    const saved = loadCustomShortcuts();
+    saved.forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'shortcut-pill custom';
+
+      const label = document.createElement('span');
+      label.textContent = sc.name;
+
+      const del = document.createElement('span');
+      del.className = 'delete-shortcut';
+      del.textContent = '×';
+      del.title = 'Delete shortcut';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const updated = loadCustomShortcuts();
+        updated.splice(idx, 1);
+        saveCustomShortcuts(updated);
+        renderShortcuts();
+      });
+
+      btn.appendChild(label);
+      btn.appendChild(del);
+
+      btn.addEventListener('click', () => {
+        const { min, max } = getRange();
+        customActive = true;
+        for (let n = min; n <= max; n++) {
+          weights[n] = sc.weights[n] !== undefined ? sc.weights[n] : 50;
+        }
+        buildWeightSliders();
+      });
+
+      shortcutsGrid.appendChild(btn);
+    });
+  }
+
+  saveShortcutBtn.addEventListener('click', () => {
+    const name = customShortcutName.value.trim();
+    if (!name) return;
+    const { min, max } = getRange();
+    const snapshot = {};
+    for (let n = min; n <= max; n++) {
+      snapshot[n] = weights[n] !== undefined ? weights[n] : 50;
+    }
+    const saved = loadCustomShortcuts();
+    saved.push({ name, weights: snapshot });
+    saveCustomShortcuts(saved);
+    customShortcutName.value = '';
+    renderShortcuts();
+  });
+
+  function buildWeightSliders() {
+    const { min, max, count } = getRange();
     weightsList.innerHTML = '';
 
     if (count < 1 || count > MAX_CUSTOM_NUMBERS) {
@@ -390,21 +667,10 @@
       const val = document.createElement('span');
       val.className = 'weight-val';
 
-      function updateVal() {
-        weights[n] = parseInt(slider.value);
-        const total = Object.values(weights).reduce((a, b) => a + b, 0);
-        val.textContent = total > 0 ? (weights[n] / total * 100).toFixed(1) + '%' : '0%';
-      }
-
       slider.addEventListener('input', () => {
-        updateVal();
-        // Update all displayed percentages
-        document.querySelectorAll('.weight-row input[type="range"]').forEach(s => {
-          const num = parseInt(s.dataset.num);
-          const total = Object.values(weights).reduce((a, b) => a + b, 0);
-          const display = s.parentElement.querySelector('.weight-val');
-          display.textContent = total > 0 ? (weights[num] / total * 100).toFixed(1) + '%' : '0%';
-        });
+        weights[n] = parseInt(slider.value);
+        customActive = true;
+        refreshAllPercentages();
       });
 
       row.appendChild(label);
@@ -415,22 +681,23 @@
       weights[n] = parseInt(slider.value);
     }
 
-    // Update all percentages after all weights are set
-    document.querySelectorAll('.weight-row input[type="range"]').forEach(s => {
-      const num = parseInt(s.dataset.num);
-      const total = Object.values(weights).reduce((a, b) => a + b, 0);
-      const display = s.parentElement.querySelector('.weight-val');
-      display.textContent = total > 0 ? (weights[num] / total * 100).toFixed(1) + '%' : '0%';
-    });
+    refreshAllPercentages();
 
-    // Clean up weights for numbers no longer in range
     for (const key of Object.keys(weights)) {
       const k = parseInt(key);
       if (k < min || k > max) delete weights[k];
     }
   }
 
-  // Rebuild sliders when range changes
+  function refreshAllPercentages() {
+    const total = Object.values(weights).reduce((a, b) => a + b, 0);
+    document.querySelectorAll('.weight-row input[type="range"]').forEach(s => {
+      const num = parseInt(s.dataset.num);
+      const display = s.parentElement.querySelector('.weight-val');
+      display.textContent = total > 0 ? (weights[num] / total * 100).toFixed(1) + '%' : '0%';
+    });
+  }
+
   minInput.addEventListener('change', () => { if (customActive) buildWeightSliders(); });
   maxInput.addEventListener('change', () => { if (customActive) buildWeightSliders(); });
 
@@ -502,7 +769,6 @@
     renderHistory();
   });
 
-  // Keyboard shortcut: Enter or Space to generate
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && document.activeElement.tagName !== 'INPUT') generate();
   });
