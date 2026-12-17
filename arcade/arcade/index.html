@@ -123,3 +123,607 @@
     .reaction-box.wait { background: #c0392b; }
     .reaction-box.go { background: #27ae60; }
     /* RPS */
+    .rps-choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .rps-btn { font-size: 1.4rem; padding: 14px 20px; }
+    .status-box {
+      text-align: center;
+      padding: 14px;
+      background: rgba(0,0,0,0.25);
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* TTT */
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 96px);
+      gap: 8px;
+      justify-content: center;
+      margin: 12px auto;
+    }
+    .ttt-cell {
+      width: 96px;
+      height: 96px;
+      background: #0f172a;
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ttt-cell.x { color: var(--accent); }
+    .ttt-cell.o { color: var(--accent2); }
+    /* Math */
+    .math-eq {
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .math-opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    /* Tug of War */
+    .tow-arena {
+      position: relative;
+      background: #0f172a;
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      height: 150px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .tow-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 14%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      opacity: 0.35;
+    }
+    .tow-zone.left { left: 0; background: var(--accent); }
+    .tow-zone.right { right: 0; background: var(--accent2); }
+    .tow-center-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: rgba(255,255,255,0.3);
+    }
+    .tow-rope {
+      position: absolute;
+      width: 82%;
+      height: 10px;
+      background: repeating-linear-gradient(45deg, #c9a66b, #c9a66b 10px, #a37f43 10px, #a37f43 20px);
+      border-radius: 99px;
+      transition: transform 0.06s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tow-knot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f1c40f;
+      border: 3px solid #fff;
+      box-shadow: 0 0 12px rgba(241,196,15,0.9);
+    }
+    .tow-flag {
+      position: absolute;
+      font-size: 1.8rem;
+      top: -34px;
+    }
+    .tow-flag.p1f { left: 8%; }
+    .tow-flag.p2f { right: 8%; }
+    .tow-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .tow-tap {
+      padding: 20px 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .tow-tap.p1b { background: var(--accent); }
+    .tow-tap.p2b { background: var(--accent2); }
+    .tow-tap:active { transform: scale(0.95); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ryan's <span>Game Arcade</span></h1>
+    <div style="display:flex;gap:8px;">
+      <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">← Home</button>
+      <button class="btn dark small" id="muteBtn" onclick="toggleMute()">🔊 Sound On</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- HOME -->
+    <section id="home" class="screen active">
+      <div class="grid">
+        <div class="card game-card" onclick="showScreen('reaction')">
+          <div class="game-emoji">⚡</div>
+          <h2 class="game-title">Reaction-Time Tester</h2>
+          <p class="game-desc">Wait for green and tap fast! 2-Player or vs. Computer.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('rps')">
+          <div class="game-emoji">✊</div>
+          <h2 class="game-title">Rock, Paper, Scissors</h2>
+          <p class="game-desc">Classic showdown! Secret 2-Player keys or vs. AI.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('ttt')">
+          <div class="game-emoji">❌</div>
+          <h2 class="game-title">Tic-Tac-Toe</h2>
+          <p class="game-desc">2-Player or test yourself against the Impossible AI.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('math')">
+          <div class="game-emoji">🧮</div>
+          <h2 class="game-title">Quick Math Duel</h2>
+          <p class="game-desc">Beat the 6-second timer in fast equation races.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('tow')">
+          <div class="game-emoji">🪢</div>
+          <h2 class="game-title">Tug of War</h2>
+          <p class="game-desc">Spam A vs L on one keyboard! First side to cross wins.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REACTION -->
+    <section id="reaction" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time Tester</h2>
+          <button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P (Space)</button>
+          <button class="btn pink small" onclick="startReaction()">Start Round</button>
+        </div>
+        <div class="score-bar">
+          <span class="p1" id="reactBest">Best: -- ms</span>
+          <span class="p2" id="reactP2Info">2P: A vs L</span>
+        </div>
+        <div class="reaction-box" id="reactionBox" onclick="handleReactionClick()">
+          Click "Start Round" to begin!
+        </div>
+      </div>
+    </section>
+
+    <!-- RPS -->
+    <section id="rps" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">✊ Rock, Paper, Scissors</h2>
+          <button class="btn small" id="rpsModeBtn" onclick="toggleRpsMode()">Mode: vs. Computer</button>
+          <button class="btn dark small" onclick="resetRps()">Reset Score</button>
+        </div>
+        <div class="score-bar">
+          <span class="p1">P1: <span id="rpsS1">0</span></span>
+          <span class="p2" id="rpsS2Label">AI: <span id="rpsS2">0</span></span>
+        </div>
+        <div class="status-box" id="rpsStatus">Pick Rock, Paper, or Scissors! (2P keys: A/S/D vs J/K/L)</div>
+        <div class="rps-choices">
+          <button class="btn rps-btn" onclick="playRps('rock')">✊ Rock</button>
+          <button class="btn rps-btn" onclick="playRps('paper')">✋ Paper</button>
+          <button class="btn rps-btn" onclick="playRps('scissors')">✌️ Scissors</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIC-TAC-TOE -->
+    <section id="ttt" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">❌ Tic-Tac-Toe</h2>
+          <select id="tttMode" class="btn dark small" onchange="resetTtt()">
+            <option value="impossible">vs. AI (Impossible)</option>
+            <option value="easy">vs. AI (Easy)</option>
+            <option value="2p">2 Players</option>
+          </select>
+          <button class="btn pink small" onclick="resetTtt()">New Game</button>
+        </div>
+        <div class="status-box" id="tttStatus">Your turn (X)</div>
+        <div class="ttt-board" id="tttBoard"></div>
+      </div>
+    </section>
+
+    <!-- MATH DUEL -->
+    <section id="math" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🧮 Quick Math Duel</h2>
+          <button class="btn pink small" onclick="startMath()">Start / Next</button>
+        </div>
+        <div class="score-bar">
+          <span class="p1">Score: <span id="mathScore">0</span></span>
+          <span class="p2">Time: <span id="mathTime">6</span>s</span>
+        </div>
+        <div class="math-eq" id="mathEq">Press Start!</div>
+        <div class="math-opts" id="mathOpts"></div>
+      </div>
+    </section>
+
+    <!-- TUG OF WAR -->
+    <section id="tow" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🪢 Tug of War</h2>
+          <button class="btn pink small" onclick="startTow()">Start / Rematch</button>
+          <button class="btn dark small" onclick="resetTowScores()">Reset Score</button>
+        </div>
+        <div class="score-bar">
+          <span class="p1">Player 1 (Key: A) — Wins: <span id="towW1">0</span></span>
+          <span class="p2">Player 2 (Key: L) — Wins: <span id="towW2">0</span></span>
+        </div>
+        <div class="status-box" id="towStatus">Press "Start / Rematch" then SPAM A vs L!</div>
+        <div class="tow-arena">
+          <div class="tow-zone left">P1 WIN</div>
+          <div class="tow-zone right">P2 WIN</div>
+          <div class="tow-center-line"></div>
+          <div class="tow-rope" id="towRope">
+            <span class="tow-flag p1f">🔴</span>
+            <div class="tow-knot"></div>
+            <span class="tow-flag p2f">🔵</span>
+          </div>
+        </div>
+        <div class="tow-buttons">
+          <button class="tow-tap p1b" onclick="pullTow(-1)">PULL P1 (A)</button>
+          <button class="tow-tap p2b" onclick="pullTow(1)">PULL P2 (L)</button>
+        </div>
+        <p class="muted" style="margin:4px 0 0;text-align:center;">
+          Tip: Holding a key down won't count—you have to spam-tap fast!
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---- Audio ----
+    let muted = false;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function beep(freq = 440, dur = 0.08, type = 'sine') {
+      if (muted) return;
+      if (!actx) actx = new AudioCtx();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    }
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+    }
+
+    // ---- Navigation ----
+    let currentScreen = 'home';
+    function showScreen(id) {
+      currentScreen = id;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
+      beep(520, 0.06);
+    }
+
+    // ---- Reaction Game ----
+    let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0, reactBest = null;
+    function toggleReactMode() {
+      reactMode = reactMode === '1p' ? '2p' : '1p';
+      document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : 'Mode: 2P (A vs L)';
+      document.getElementById('reactionBox').textContent = 'Click "Start Round" to begin!';
+      reactState = 'idle';
+      clearTimeout(reactTimer);
+    }
+    function startReaction() {
+      clearTimeout(reactTimer);
+      const box = document.getElementById('reactionBox');
+      box.className = 'reaction-box wait';
+      box.textContent = 'Wait for green...';
+      reactState = 'waiting';
+      reactTimer = setTimeout(() => {
+        box.className = 'reaction-box go';
+        box.textContent = reactMode === '1p' ? 'NOW! Click or press SPACE!' : 'NOW! P1 press A | P2 press L!';
+        reactState = 'go';
+        reactStart = performance.now();
+        beep(880, 0.12);
+      }, 1500 + Math.random() * 2500);
+    }
+    function handleReactionClick(who = 'P1') {
+      const box = document.getElementById('reactionBox');
+      if (reactState === 'waiting') {
+        clearTimeout(reactTimer);
+        reactState = 'idle';
+        box.className = 'reaction-box';
+        box.textContent = `${who} jumped too early! False start.`;
+        beep(200, 0.2, 'sawtooth');
+      } else if (reactState === 'go') {
+        const ms = Math.round(performance.now() - reactStart);
+        reactState = 'idle';
+        box.className = 'reaction-box';
+        box.textContent = reactMode === '1p' ? `${ms} ms!` : `${who} wins! (${ms} ms)`;
+        if (reactMode === '1p' && (reactBest === null || ms < reactBest)) {
+          reactBest = ms;
+          document.getElementById('reactBest').textContent = `Best: ${reactBest} ms`;
+        }
+        beep(660, 0.15);
+      }
+    }
+
+    // ---- RPS ----
+    let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsP1Pick = null, rpsP2Pick = null;
+    function toggleRpsMode() {
+      rpsMode = rpsMode === 'ai' ? '2p' : 'ai';
+      document.getElementById('rpsModeBtn').textContent = rpsMode === 'ai' ? 'Mode: vs. Computer' : 'Mode: 2 Players';
+      document.getElementById('rpsS2Label').innerHTML = (rpsMode === 'ai' ? 'AI' : 'P2') + ': <span id="rpsS2">' + rpsS2 + '</span>';
+      rpsP1Pick = rpsP2Pick = null;
+      document.getElementById('rpsStatus').textContent = rpsMode === 'ai' ? 'Pick Rock, Paper, or Scissors!' : '2P: P1 uses A/S/D, P2 uses J/K/L!';
+    }
+    function resetRps() {
+      rpsS1 = rpsS2 = 0;
+      document.getElementById('rpsS1').textContent = '0';
+      document.getElementById('rpsS2').textContent = '0';
+    }
+    function rpsWinner(a, b) {
+      if (a === b) return 0;
+      if ((a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper')) return 1;
+      return 2;
+    }
+    function finishRps(a, b) {
+      const w = rpsWinner(a, b);
+      const label = rpsMode === 'ai' ? 'AI' : 'P2';
+      let msg = `P1: ${a} vs ${label}: ${b} — `;
+      if (w === 0) msg += "Tie!";
+      else if (w === 1) { rpsS1++; msg += "P1 Wins!"; beep(700, 0.12); }
+      else { rpsS2++; msg += `${label} Wins!`; beep(260, 0.12); }
+      document.getElementById('rpsS1').textContent = rpsS1;
+      document.getElementById('rpsS2').textContent = rpsS2;
+      document.getElementById('rpsStatus').textContent = msg;
+      rpsP1Pick = rpsP2Pick = null;
+    }
+    function playRps(choice) {
+      if (rpsMode === 'ai') {
+        const opts = ['rock','paper','scissors'];
+        finishRps(choice, opts[Math.floor(Math.random()*3)]);
+      } else {
+        document.getElementById('rpsStatus').textContent = 'For secret 2-Player mode, press A/S/D (P1) and J/K/L (P2)!';
+      }
+    }
+
+    // ---- Tic-Tac-Toe ----
+    let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false;
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function checkTttWin(b) {
+      for (const [a,c,d] of wins) {
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+      }
+      return b.includes('') ? null : 'tie';
+    }
+    function minimax(b, isMax) {
+      const res = checkTttWin(b);
+      if (res === 'O') return 10;
+      if (res === 'X') return -10;
+      if (res === 'tie') return 0;
+      let best = isMax ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) {
+          b[i] = isMax ? 'O' : 'X';
+          const score = minimax(b, !isMax);
+          b[i] = '';
+          best = isMax ? Math.max(best, score) : Math.min(best, score);
+        }
+      }
+      return best;
+    }
+    function renderTtt() {
+      const el = document.getElementById('tttBoard');
+      el.innerHTML = '';
+      tttBoard.forEach((v, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'ttt-cell ' + (v ? v.toLowerCase() : '');
+        btn.textContent = v;
+        btn.onclick = () => moveTtt(i);
+        el.appendChild(btn);
+      });
+    }
+    function resetTtt() {
+      tttBoard = Array(9).fill('');
+      tttTurn = 'X';
+      tttOver = false;
+      document.getElementById('tttStatus').textContent = 'Turn: X';
+      renderTtt();
+    }
+    function moveTtt(i) {
+      if (tttOver || tttBoard[i]) return;
+      tttBoard[i] = tttTurn;
+      beep(tttTurn === 'X' ? 500 : 380, 0.06);
+      let res = checkTttWin(tttBoard);
+      if (res) return endTtt(res);
+      const mode = document.getElementById('tttMode').value;
+      if (mode === '2p') {
+        tttTurn = tttTurn === 'X' ? 'O' : 'X';
+        document.getElementById('tttStatus').textContent = `Turn: ${tttTurn}`;
+        renderTtt();
+        return;
+      }
+      renderTtt();
+      // AI move
+      let move = -1;
+      if (mode === 'easy') {
+        const empty = tttBoard.map((v,idx) => v ? null : idx).filter(v => v !== null);
+        move = empty[Math.floor(Math.random()*empty.length)];
+      } else {
+        let best = -Infinity;
+        for (let idx = 0; idx < 9; idx++) {
+          if (!tttBoard[idx]) {
+            tttBoard[idx] = 'O';
+            const sc = minimax(tttBoard, false);
+            tttBoard[idx] = '';
+            if (sc > best) { best = sc; move = idx; }
+          }
+        }
+      }
+      if (move !== -1) tttBoard[move] = 'O';
+      res = checkTttWin(tttBoard);
+      if (res) return endTtt(res);
+      document.getElementById('tttStatus').textContent = 'Your turn (X)';
+      renderTtt();
+    }
+    function endTtt(res) {
+      tttOver = true;
+      renderTtt();
+      document.getElementById('tttStatus').textContent = res === 'tie' ? "It's a Tie!" : `${res} Wins!`;
+      beep(res === 'tie' ? 350 : 720, 0.2);
+    }
+    renderTtt();
+
+    // ---- Quick Math Duel ----
+    let mathScore = 0, mathTimer = null, mathLeft = 6, mathAns = 0;
+    function startMath() {
+      clearInterval(mathTimer);
+      mathLeft = 6;
+      document.getElementById('mathTime').textContent = mathLeft;
+      const a = 2 + Math.floor(Math.random()*12);
+      const b = 2 + Math.floor(Math.random()*12);
+      const op = Math.random() < 0.5 ? '+' : '×';
+      mathAns = op === '+' ? a + b : a * b;
+      document.getElementById('mathEq').textContent = `${a} ${op} ${b} = ?`;
+      const opts = new Set([mathAns]);
+      while (opts.size < 4) opts.add(mathAns + Math.floor(Math.random()*11) - 5);
+      const shuffled = [...opts].sort(() => Math.random()-0.5);
+      const box = document.getElementById('mathOpts');
+      box.innerHTML = '';
+      shuffled.forEach(n => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = n;
+        btn.onclick = () => {
+          clearInterval(mathTimer);
+          if (n === mathAns) {
+            mathScore++;
+            document.getElementById('mathScore').textContent = mathScore;
+            beep(780, 0.1);
+            startMath();
+          } else {
+            document.getElementById('mathEq').textContent = `Wrong! Answer was ${mathAns}`;
+            beep(220, 0.18, 'sawtooth');
+          }
+        };
+        box.appendChild(btn);
+      });
+      mathTimer = setInterval(() => {
+        mathLeft--;
+        document.getElementById('mathTime').textContent = mathLeft;
+        if (mathLeft <= 0) {
+          clearInterval(mathTimer);
+          document.getElementById('mathEq').textContent = `Time's up! (${mathAns})`;
+          beep(200, 0.2, 'sawtooth');
+        }
+      }, 1000);
+    }
+
+    // ---- Tug of War ----
+    let towPos = 0; // -100 (P1 win) to +100 (P2 win)
+    let towActive = false, towW1 = 0, towW2 = 0, towCd = null;
+    function updateTowRope() {
+      document.getElementById('towRope').style.transform = `translateX(${towPos * 0.4}%)`;
+    }
+    function startTow() {
+      clearInterval(towCd);
+      towPos = 0;
+      towActive = false;
+      updateTowRope();
+      let count = 3;
+      const st = document.getElementById('towStatus');
+      st.textContent = `Get ready... ${count}`;
+      beep(440, 0.08);
+      towCd = setInterval(() => {
+        count--;
+        if (count > 0) {
+          st.textContent = `Get ready... ${count}`;
+          beep(440, 0.08);
+        } else {
+          clearInterval(towCd);
+          towActive = true;
+          st.textContent = 'PULL! SPAM A vs L!';
+          beep(880, 0.18);
+        }
+      }, 700);
+    }
+    function pullTow(dir) {
+      if (!towActive) return;
+      towPos += dir * 7;
+      updateTowRope();
+      beep(dir < 0 ? 520 : 620, 0.04, 'triangle');
+      if (towPos <= -100) {
+        towActive = false; towW1++;
+        document.getElementById('towW1').textContent = towW1;
+        document.getElementById('towStatus').textContent = '🔴 Player 1 WINS!';
+        beep(820, 0.25);
+      } else if (towPos >= 100) {
+        towActive = false; towW2++;
+        document.getElementById('towW2').textContent = towW2;
+        document.getElementById('towStatus').textContent = '🔵 Player 2 WINS!';
+        beep(820, 0.25);
+      }
+    }
+    function resetTowScores() {
+      towW1 = towW2 = 0;
+      document.getElementById('towW1').textContent = '0';
+      document.getElementById('towW2').textContent = '0';
+    }
+
+    // ---- Global Keyboard Controls ----
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (currentScreen === 'reaction') {
+        if (reactMode === '1p' && e.code === 'Space') handleReactionClick('P1');
+        if (reactMode === '2p' && k === 'a') handleReactionClick('P1');
+        if (reactMode === '2p' && k === 'l') handleReactionClick('P2');
+      } else if (currentScreen === 'rps' && rpsMode === '2p') {
+        const p1Map = { a: 'rock', s: 'paper', d: 'scissors' };
+        const p2Map = { j: 'rock', k: 'paper', l: 'scissors' };
+        if (p1Map[k]) rpsP1Pick = p1Map[k];
+        if (p2Map[k]) rpsP2Pick = p2Map[k];
+        if (rpsP1Pick && rpsP2Pick) finishRps(rpsP1Pick, rpsP2Pick);
+      } else if (currentScreen === 'tow') {
+        if (k === 'a') pullTow(-1);
+        if (k === 'l') pullTow(1);
+      }
+    });
+  </script>
+</body>
+</html>
