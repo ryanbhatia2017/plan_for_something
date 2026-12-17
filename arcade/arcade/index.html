@@ -123,20 +123,57 @@
     .reaction-box.wait { background: #c0392b; }
     .reaction-box.go { background: #27ae60; }
     /* RPS */
+    .rps-arena {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(0,0,0,0.25);
+      border-radius: 14px;
+      padding: 18px 12px;
+      margin-bottom: 10px;
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+    .rps-arena.p1-win { border-color: var(--accent); box-shadow: 0 0 18px rgba(233,69,96,0.35); }
+    .rps-arena.p2-win { border-color: var(--accent2); box-shadow: 0 0 18px rgba(67,97,238,0.35); }
+    .rps-arena.tie { border-color: var(--warn); }
+    .rps-fighter {
+      text-align: center;
+      min-width: 110px;
+    }
+    .rps-fighter-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .rps-hand {
+      font-size: 3.6rem;
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+    .rps-vs {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
     .rps-choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    .rps-btn { font-size: 1.4rem; padding: 14px 20px; }
+    .rps-btn { font-size: 1.25rem; padding: 14px 20px; }
     .status-box {
       text-align: center;
       padding: 14px;
       background: rgba(0,0,0,0.25);
       border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      min-height: 52px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      min-height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .status-box.win-p1 { background: rgba(233,69,96,0.25); color: #ff8fa3; border: 1px solid var(--accent); }
+    .status-box.win-p2 { background: rgba(67,97,238,0.25); color: #9ab2ff; border: 1px solid var(--accent2); }
+    .status-box.win-tie { background: rgba(243,156,18,0.2); color: #ffd166; border: 1px solid var(--warn); }
     /* TTT */
     .ttt-board {
       display: grid;
@@ -178,14 +215,11 @@
     /* Tug of War */
     .tow-arena {
       position: relative;
-      background: #0f172a;
-      border: 2px solid rgba(255,255,255,0.12);
+      background: linear-gradient(180deg, #1b2845 0%, #274060 58%, #2e5e32 58%, #1e3f20 100%);
+      border: 2px solid rgba(255,255,255,0.15);
       border-radius: 14px;
-      height: 150px;
+      height: 220px;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       margin: 10px 0;
     }
     .tow-zone {
@@ -194,48 +228,31 @@
       bottom: 0;
       width: 14%;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
+      padding-top: 10px;
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       letter-spacing: 1px;
-      opacity: 0.35;
     }
-    .tow-zone.left { left: 0; background: var(--accent); }
-    .tow-zone.right { right: 0; background: var(--accent2); }
+    .tow-zone.left { left: 0; background: rgba(233,69,96,0.22); border-right: 3px dashed #e94560; color: #ff8fa3; }
+    .tow-zone.right { right: 0; background: rgba(67,97,238,0.22); border-left: 3px dashed #4361ee; color: #9ab2ff; }
     .tow-center-line {
       position: absolute;
-      top: 0;
+      top: 58%;
       bottom: 0;
-      width: 3px;
-      background: rgba(255,255,255,0.3);
+      left: 50%;
+      width: 4px;
+      transform: translateX(-50%);
+      background: #fff;
+      opacity: 0.65;
     }
-    .tow-rope {
+    .tow-svg {
       position: absolute;
-      width: 82%;
-      height: 10px;
-      background: repeating-linear-gradient(45deg, #c9a66b, #c9a66b 10px, #a37f43 10px, #a37f43 20px);
-      border-radius: 99px;
-      transition: transform 0.06s linear;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
-    .tow-knot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #f1c40f;
-      border: 3px solid #fff;
-      box-shadow: 0 0 12px rgba(241,196,15,0.9);
-    }
-    .tow-flag {
-      position: absolute;
-      font-size: 1.8rem;
-      top: -34px;
-    }
-    .tow-flag.p1f { left: 8%; }
-    .tow-flag.p2f { right: 8%; }
     .tow-buttons {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -243,8 +260,8 @@
       margin-top: 10px;
     }
     .tow-tap {
-      padding: 20px 10px;
-      font-size: 1.15rem;
+      padding: 18px 10px;
+      font-size: 1.1rem;
       font-weight: 800;
       border-radius: 12px;
       border: none;
@@ -263,7 +280,7 @@
   <header>
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;">
-      <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">← Home</button>
+      <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">🏠 Home</button>
       <button class="btn dark small" id="muteBtn" onclick="toggleMute()">🔊 Sound On</button>
     </div>
   </header>
@@ -330,6 +347,17 @@
           <span class="p1">P1: <span id="rpsS1">0</span></span>
           <span class="p2" id="rpsS2Label">AI: <span id="rpsS2">0</span></span>
         </div>
+        <div class="rps-arena" id="rpsArena">
+          <div class="rps-fighter">
+            <div class="rps-fighter-label">PLAYER 1</div>
+            <div class="rps-hand" id="rpsP1Hand">❔</div>
+          </div>
+          <div class="rps-vs">VS</div>
+          <div class="rps-fighter">
+            <div class="rps-fighter-label" id="rpsP2Label">COMPUTER</div>
+            <div class="rps-hand" id="rpsP2Hand">❔</div>
+          </div>
+        </div>
         <div class="status-box" id="rpsStatus">Pick Rock, Paper, or Scissors! (2P keys: A/S/D vs J/K/L)</div>
         <div class="rps-choices">
           <button class="btn rps-btn" onclick="playRps('rock')">✊ Rock</button>
@@ -389,11 +417,75 @@
           <div class="tow-zone left">P1 WIN</div>
           <div class="tow-zone right">P2 WIN</div>
           <div class="tow-center-line"></div>
-          <div class="tow-rope" id="towRope">
-            <span class="tow-flag p1f">🔴</span>
-            <div class="tow-knot"></div>
-            <span class="tow-flag p2f">🔵</span>
-          </div>
+          <svg class="tow-svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid meet">
+            <g id="towRig" transform="translate(0, 0)">
+              <!-- Braided Rope -->
+              <line x1="170" y1="126" x2="630" y2="126" stroke="#a37f43" stroke-width="10" stroke-linecap="round" />
+              <line x1="170" y1="126" x2="630" y2="126" stroke="#d4b170" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round" />
+              <!-- Center Flag & Knot -->
+              <line x1="400" y1="126" x2="400" y2="162" stroke="#e94560" stroke-width="4" />
+              <polygon points="400,132 426,142 400,152" fill="#f1c40f" stroke="#fff" stroke-width="1.5" />
+              <circle cx="400" cy="126" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2" />
+
+              <!-- Player 1 (Red Team - Leaning Back Left) -->
+              <g id="p1Char" transform="translate(215, 0)">
+                <!-- Back Leg -->
+                <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <!-- Front Leg -->
+                <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <!-- Shoes -->
+                <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
+                <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
+                <!-- Torso (leaning back left) -->
+                <path d="M 4 138 L -18 92" stroke="#e94560" stroke-width="26" stroke-linecap="round"/>
+                <!-- Jersey stripe -->
+                <line x1="-10" y1="108" x2="2" y2="112" stroke="#fff" stroke-width="3" opacity="0.7"/>
+                <!-- Head -->
+                <circle cx="-25" cy="68" r="18" fill="#f2c6a0" stroke="#c8966e" stroke-width="2"/>
+                <!-- Headband & Hair -->
+                <path d="M -42 62 Q -25 46 -8 62" fill="#2b1e16" />
+                <rect x="-42" y="57" width="34" height="6" rx="3" fill="#e94560" />
+                <!-- Determined Eye & Brow -->
+                <circle cx="-17" cy="68" r="2.2" fill="#222" />
+                <line x1="-21" y1="63" x2="-13" y2="66" stroke="#222" stroke-width="2" />
+                <!-- Arms pulling rope -->
+                <path d="M -12 102 L 18 118 L 48 126" stroke="#f2c6a0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M -18 106 L 10 124 L 36 126" stroke="#e0b088" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <!-- Hands gripping rope -->
+                <circle cx="48" cy="126" r="6" fill="#f2c6a0" stroke="#c8966e" stroke-width="1.5"/>
+                <circle cx="36" cy="126" r="6" fill="#e0b088" stroke="#c8966e" stroke-width="1.5"/>
+              </g>
+
+              <!-- Player 2 (Blue Team - Leaning Back Right) -->
+              <g id="p2Char" transform="translate(585, 0) scale(-1, 1)">
+                <!-- Back Leg -->
+                <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <!-- Front Leg -->
+                <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <!-- Shoes -->
+                <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
+                <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
+                <!-- Torso -->
+                <path d="M 4 138 L -18 92" stroke="#4361ee" stroke-width="26" stroke-linecap="round"/>
+                <!-- Jersey stripe -->
+                <line x1="-10" y1="108" x2="2" y2="112" stroke="#fff" stroke-width="3" opacity="0.7"/>
+                <!-- Head -->
+                <circle cx="-25" cy="68" r="18" fill="#d9a077" stroke="#a66e46" stroke-width="2"/>
+                <!-- Headband & Hair -->
+                <path d="M -42 62 Q -25 46 -8 62" fill="#1a120d" />
+                <rect x="-42" y="57" width="34" height="6" rx="3" fill="#4361ee" />
+                <!-- Determined Eye & Brow -->
+                <circle cx="-17" cy="68" r="2.2" fill="#222" />
+                <line x1="-21" y1="63" x2="-13" y2="66" stroke="#222" stroke-width="2" />
+                <!-- Arms pulling rope -->
+                <path d="M -12 102 L 18 118 L 48 126" stroke="#d9a077" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M -18 106 L 10 124 L 36 126" stroke="#c68e65" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <!-- Hands gripping rope -->
+                <circle cx="48" cy="126" r="6" fill="#d9a077" stroke="#a66e46" stroke-width="1.5"/>
+                <circle cx="36" cy="126" r="6" fill="#c68e65" stroke="#a66e46" stroke-width="1.5"/>
+              </g>
+            </g>
+          </svg>
         </div>
         <div class="tow-buttons">
           <button class="tow-tap p1b" onclick="pullTow(-1)">PULL P1 (A)</button>
@@ -483,18 +575,31 @@
     }
 
     // ---- RPS ----
+    const rpsEmoji = { rock: '✊', paper: '✋', scissors: '✌️' };
     let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsP1Pick = null, rpsP2Pick = null;
     function toggleRpsMode() {
       rpsMode = rpsMode === 'ai' ? '2p' : 'ai';
       document.getElementById('rpsModeBtn').textContent = rpsMode === 'ai' ? 'Mode: vs. Computer' : 'Mode: 2 Players';
       document.getElementById('rpsS2Label').innerHTML = (rpsMode === 'ai' ? 'AI' : 'P2') + ': <span id="rpsS2">' + rpsS2 + '</span>';
+      document.getElementById('rpsP2Label').textContent = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
+      document.getElementById('rpsP1Hand').textContent = '❔';
+      document.getElementById('rpsP2Hand').textContent = '❔';
+      document.getElementById('rpsArena').className = 'rps-arena';
+      const st = document.getElementById('rpsStatus');
+      st.className = 'status-box';
+      st.textContent = rpsMode === 'ai' ? 'Pick Rock, Paper, or Scissors!' : '2P: P1 uses A/S/D, P2 uses J/K/L!';
       rpsP1Pick = rpsP2Pick = null;
-      document.getElementById('rpsStatus').textContent = rpsMode === 'ai' ? 'Pick Rock, Paper, or Scissors!' : '2P: P1 uses A/S/D, P2 uses J/K/L!';
     }
     function resetRps() {
       rpsS1 = rpsS2 = 0;
       document.getElementById('rpsS1').textContent = '0';
       document.getElementById('rpsS2').textContent = '0';
+      document.getElementById('rpsP1Hand').textContent = '❔';
+      document.getElementById('rpsP2Hand').textContent = '❔';
+      document.getElementById('rpsArena').className = 'rps-arena';
+      const st = document.getElementById('rpsStatus');
+      st.className = 'status-box';
+      st.textContent = 'Score reset! Play again!';
     }
     function rpsWinner(a, b) {
       if (a === b) return 0;
@@ -503,14 +608,30 @@
     }
     function finishRps(a, b) {
       const w = rpsWinner(a, b);
-      const label = rpsMode === 'ai' ? 'AI' : 'P2';
-      let msg = `P1: ${a} vs ${label}: ${b} — `;
-      if (w === 0) msg += "Tie!";
-      else if (w === 1) { rpsS1++; msg += "P1 Wins!"; beep(700, 0.12); }
-      else { rpsS2++; msg += `${label} Wins!`; beep(260, 0.12); }
+      const label = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
+      document.getElementById('rpsP1Hand').textContent = rpsEmoji[a];
+      document.getElementById('rpsP2Hand').textContent = rpsEmoji[b];
+      const arena = document.getElementById('rpsArena');
+      const st = document.getElementById('rpsStatus');
+      if (w === 0) {
+        arena.className = 'rps-arena tie';
+        st.className = 'status-box win-tie';
+        st.textContent = `🤝 IT'S A TIE! Both picked ${rpsEmoji[a]}`;
+      } else if (w === 1) {
+        rpsS1++;
+        arena.className = 'rps-arena p1-win';
+        st.className = 'status-box win-p1';
+        st.textContent = `🏆 PLAYER 1 WINS! (${rpsEmoji[a]} beats ${rpsEmoji[b]})`;
+        beep(700, 0.14);
+      } else {
+        rpsS2++;
+        arena.className = 'rps-arena p2-win';
+        st.className = 'status-box win-p2';
+        st.textContent = `🏆 ${label} WINS! (${rpsEmoji[b]} beats ${rpsEmoji[a]})`;
+        beep(260, 0.14);
+      }
       document.getElementById('rpsS1').textContent = rpsS1;
       document.getElementById('rpsS2').textContent = rpsS2;
-      document.getElementById('rpsStatus').textContent = msg;
       rpsP1Pick = rpsP2Pick = null;
     }
     function playRps(choice) {
@@ -518,7 +639,7 @@
         const opts = ['rock','paper','scissors'];
         finishRps(choice, opts[Math.floor(Math.random()*3)]);
       } else {
-        document.getElementById('rpsStatus').textContent = 'For secret 2-Player mode, press A/S/D (P1) and J/K/L (P2)!';
+        document.getElementById('rpsStatus').textContent = 'For 2-Player mode, press A/S/D (P1) and J/K/L (P2)!';
       }
     }
 
@@ -579,7 +700,6 @@
         return;
       }
       renderTtt();
-      // AI move
       let move = -1;
       if (mode === 'easy') {
         const empty = tttBoard.map((v,idx) => v ? null : idx).filter(v => v !== null);
@@ -604,7 +724,7 @@
     function endTtt(res) {
       tttOver = true;
       renderTtt();
-      document.getElementById('tttStatus').textContent = res === 'tie' ? "It's a Tie!" : `${res} Wins!`;
+      document.getElementById('tttStatus').textContent = res === 'tie' ? "🤝 It's a Tie!" : `🏆 ${res} Wins!`;
       beep(res === 'tie' ? 350 : 720, 0.2);
     }
     renderTtt();
@@ -657,8 +777,14 @@
     // ---- Tug of War ----
     let towPos = 0; // -100 (P1 win) to +100 (P2 win)
     let towActive = false, towW1 = 0, towW2 = 0, towCd = null;
-    function updateTowRope() {
-      document.getElementById('towRope').style.transform = `translateX(${towPos * 0.4}%)`;
+    function updateTowRope(dir = 0) {
+      document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
+      if (dir !== 0) {
+        const el = document.getElementById(dir < 0 ? 'p1Char' : 'p2Char');
+        const base = dir < 0 ? 'translate(215, 0)' : 'translate(585, 0) scale(-1, 1)';
+        el.setAttribute('transform', base + ' rotate(-4 0 190)');
+        setTimeout(() => el.setAttribute('transform', base), 60);
+      }
     }
     function startTow() {
       clearInterval(towCd);
@@ -667,6 +793,7 @@
       updateTowRope();
       let count = 3;
       const st = document.getElementById('towStatus');
+      st.className = 'status-box';
       st.textContent = `Get ready... ${count}`;
       beep(440, 0.08);
       towCd = setInterval(() => {
@@ -685,17 +812,20 @@
     function pullTow(dir) {
       if (!towActive) return;
       towPos += dir * 7;
-      updateTowRope();
+      updateTowRope(dir);
       beep(dir < 0 ? 520 : 620, 0.04, 'triangle');
+      const st = document.getElementById('towStatus');
       if (towPos <= -100) {
         towActive = false; towW1++;
         document.getElementById('towW1').textContent = towW1;
-        document.getElementById('towStatus').textContent = '🔴 Player 1 WINS!';
+        st.className = 'status-box win-p1';
+        st.textContent = '🏆 Player 1 (Red) WINS!';
         beep(820, 0.25);
       } else if (towPos >= 100) {
         towActive = false; towW2++;
         document.getElementById('towW2').textContent = towW2;
-        document.getElementById('towStatus').textContent = '🔵 Player 2 WINS!';
+        st.className = 'status-box win-p2';
+        st.textContent = '🏆 Player 2 (Blue) WINS!';
         beep(820, 0.25);
       }
     }
@@ -716,8 +846,14 @@
       } else if (currentScreen === 'rps' && rpsMode === '2p') {
         const p1Map = { a: 'rock', s: 'paper', d: 'scissors' };
         const p2Map = { j: 'rock', k: 'paper', l: 'scissors' };
-        if (p1Map[k]) rpsP1Pick = p1Map[k];
-        if (p2Map[k]) rpsP2Pick = p2Map[k];
+        if (p1Map[k]) {
+          rpsP1Pick = p1Map[k];
+          document.getElementById('rpsP1Hand').textContent = '✅';
+        }
+        if (p2Map[k]) {
+          rpsP2Pick = p2Map[k];
+          document.getElementById('rpsP2Hand').textContent = '✅';
+        }
         if (rpsP1Pick && rpsP2Pick) finishRps(rpsP1Pick, rpsP2Pick);
       } else if (currentScreen === 'tow') {
         if (k === 'a') pullTow(-1);
