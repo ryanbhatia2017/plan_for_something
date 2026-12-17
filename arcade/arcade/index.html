@@ -91,19 +91,77 @@
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
-    .score-bar {
+
+    /* ---- UPGRADED SCOREBOARD (USED ACROSS ALL GAMES) ---- */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 14, 28, 0.72);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    .score-card {
       display: flex;
-      justify-content: space-between;
-      background: rgba(0,0,0,0.25);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      margin-bottom: 12px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid transparent;
     }
-    .p1 { color: #ff6b81; }
-    .p2 { color: #6c8cff; }
+    .score-card.p1 {
+      background: rgba(233, 69, 96, 0.14);
+      border-color: rgba(233, 69, 96, 0.5);
+    }
+    .score-card.p2 {
+      background: rgba(67, 97, 238, 0.14);
+      border-color: rgba(67, 97, 238, 0.5);
+    }
+    .score-card.gold {
+      background: rgba(243, 156, 18, 0.14);
+      border-color: rgba(243, 156, 18, 0.5);
+    }
+    .score-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .score-card.p1 .score-label { color: #ff8fa3; }
+    .score-card.p2 .score-label { color: #9ab2ff; }
+    .score-card.gold .score-label { color: #ffd166; }
+    .score-value {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      font-weight: 900;
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+    .score-mid .sub-val {
+      font-size: 1.15rem;
+      color: #ffd166;
+      margin-top: 2px;
+    }
+
     /* Reaction */
     .reaction-box {
       height: 200px;
@@ -122,6 +180,7 @@
     }
     .reaction-box.wait { background: #c0392b; }
     .reaction-box.go { background: #27ae60; }
+
     /* RPS */
     .rps-arena {
       display: flex;
@@ -159,6 +218,7 @@
     }
     .rps-choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .rps-btn { font-size: 1.25rem; padding: 14px 20px; }
+
     .status-box {
       text-align: center;
       padding: 14px;
@@ -174,6 +234,7 @@
     .status-box.win-p1 { background: rgba(233,69,96,0.25); color: #ff8fa3; border: 1px solid var(--accent); }
     .status-box.win-p2 { background: rgba(67,97,238,0.25); color: #9ab2ff; border: 1px solid var(--accent2); }
     .status-box.win-tie { background: rgba(243,156,18,0.2); color: #ffd166; border: 1px solid var(--warn); }
+
     /* TTT */
     .ttt-board {
       display: grid;
@@ -198,10 +259,11 @@
     }
     .ttt-cell.x { color: var(--accent); }
     .ttt-cell.o { color: var(--accent2); }
+
     /* Math */
     .math-eq {
-      font-size: 2rem;
-      font-weight: 800;
+      font-size: 2.1rem;
+      font-weight: 900;
       text-align: center;
       margin: 12px 0;
     }
@@ -212,6 +274,7 @@
       max-width: 420px;
       margin: 0 auto;
     }
+
     /* Tug of War */
     .tow-arena {
       position: relative;
@@ -324,10 +387,21 @@
           <h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time Tester</h2>
           <button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P (Space)</button>
           <button class="btn pink small" onclick="startReaction()">Start Round</button>
+          <button class="btn dark small" onclick="resetReactScores()">Reset Score</button>
         </div>
-        <div class="score-bar">
-          <span class="p1" id="reactBest">Best: -- ms</span>
-          <span class="p2" id="reactP2Info">2P: A vs L</span>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="reactL1">Best Time (1P)</div>
+            <div class="score-value" id="reactV1">--</div>
+          </div>
+          <div class="score-mid">
+            <div id="reactMidLabel">MS</div>
+            <div class="sub-val" id="reactMidVal">⚡</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="reactL2">Last Round</div>
+            <div class="score-value" id="reactV2">--</div>
+          </div>
         </div>
         <div class="reaction-box" id="reactionBox" onclick="handleReactionClick()">
           Click "Start Round" to begin!
@@ -343,9 +417,19 @@
           <button class="btn small" id="rpsModeBtn" onclick="toggleRpsMode()">Mode: vs. Computer</button>
           <button class="btn dark small" onclick="resetRps()">Reset Score</button>
         </div>
-        <div class="score-bar">
-          <span class="p1">P1: <span id="rpsS1">0</span></span>
-          <span class="p2" id="rpsS2Label">AI: <span id="rpsS2">0</span></span>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label">Player 1</div>
+            <div class="score-value" id="rpsS1">0</div>
+          </div>
+          <div class="score-mid">
+            <div>TIES</div>
+            <div class="sub-val" id="rpsTies">0</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="rpsS2Label">Computer</div>
+            <div class="score-value" id="rpsS2">0</div>
+          </div>
         </div>
         <div class="rps-arena" id="rpsArena">
           <div class="rps-fighter">
@@ -378,6 +462,21 @@
             <option value="2p">2 Players</option>
           </select>
           <button class="btn pink small" onclick="resetTtt()">New Game</button>
+          <button class="btn dark small" onclick="resetTttScores()">Reset Score</button>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label">Player X</div>
+            <div class="score-value" id="tttWX">0</div>
+          </div>
+          <div class="score-mid">
+            <div>TIES</div>
+            <div class="sub-val" id="tttTies">0</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="tttOLabel">AI (O)</div>
+            <div class="score-value" id="tttWO">0</div>
+          </div>
         </div>
         <div class="status-box" id="tttStatus">Your turn (X)</div>
         <div class="ttt-board" id="tttBoard"></div>
@@ -390,10 +489,21 @@
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">🧮 Quick Math Duel</h2>
           <button class="btn pink small" onclick="startMath()">Start / Next</button>
+          <button class="btn dark small" onclick="resetMathScores()">Reset Score</button>
         </div>
-        <div class="score-bar">
-          <span class="p1">Score: <span id="mathScore">0</span></span>
-          <span class="p2">Time: <span id="mathTime">6</span>s</span>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label">Score</div>
+            <div class="score-value" id="mathScore">0</div>
+          </div>
+          <div class="score-mid">
+            <div>TIMER</div>
+            <div class="sub-val"><span id="mathTime">6</span>s</div>
+          </div>
+          <div class="score-card gold">
+            <div class="score-label">Best</div>
+            <div class="score-value" id="mathBest">0</div>
+          </div>
         </div>
         <div class="math-eq" id="mathEq">Press Start!</div>
         <div class="math-opts" id="mathOpts"></div>
@@ -408,9 +518,19 @@
           <button class="btn pink small" onclick="startTow()">Start / Rematch</button>
           <button class="btn dark small" onclick="resetTowScores()">Reset Score</button>
         </div>
-        <div class="score-bar">
-          <span class="p1">Player 1 (Key: A) — Wins: <span id="towW1">0</span></span>
-          <span class="p2">Player 2 (Key: L) — Wins: <span id="towW2">0</span></span>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label">Player 1 (Key: A)</div>
+            <div class="score-value" id="towW1">0</div>
+          </div>
+          <div class="score-mid">
+            <div>ROUND</div>
+            <div class="sub-val" id="towRound">1</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label">Player 2 (Key: L)</div>
+            <div class="score-value" id="towW2">0</div>
+          </div>
         </div>
         <div class="status-box" id="towStatus">Press "Start / Rematch" then SPAM A vs L!</div>
         <div class="tow-arena">
@@ -429,58 +549,38 @@
 
               <!-- Player 1 (Red Team - Leaning Back Left) -->
               <g id="p1Char" transform="translate(215, 0)">
-                <!-- Back Leg -->
                 <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Front Leg -->
                 <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Shoes -->
                 <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
                 <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
-                <!-- Torso (leaning back left) -->
                 <path d="M 4 138 L -18 92" stroke="#e94560" stroke-width="26" stroke-linecap="round"/>
-                <!-- Jersey stripe -->
                 <line x1="-10" y1="108" x2="2" y2="112" stroke="#fff" stroke-width="3" opacity="0.7"/>
-                <!-- Head -->
                 <circle cx="-25" cy="68" r="18" fill="#f2c6a0" stroke="#c8966e" stroke-width="2"/>
-                <!-- Headband & Hair -->
                 <path d="M -42 62 Q -25 46 -8 62" fill="#2b1e16" />
                 <rect x="-42" y="57" width="34" height="6" rx="3" fill="#e94560" />
-                <!-- Determined Eye & Brow -->
                 <circle cx="-17" cy="68" r="2.2" fill="#222" />
                 <line x1="-21" y1="63" x2="-13" y2="66" stroke="#222" stroke-width="2" />
-                <!-- Arms pulling rope -->
                 <path d="M -12 102 L 18 118 L 48 126" stroke="#f2c6a0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <path d="M -18 106 L 10 124 L 36 126" stroke="#e0b088" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Hands gripping rope -->
                 <circle cx="48" cy="126" r="6" fill="#f2c6a0" stroke="#c8966e" stroke-width="1.5"/>
                 <circle cx="36" cy="126" r="6" fill="#e0b088" stroke="#c8966e" stroke-width="1.5"/>
               </g>
 
               <!-- Player 2 (Blue Team - Leaning Back Right) -->
               <g id="p2Char" transform="translate(585, 0) scale(-1, 1)">
-                <!-- Back Leg -->
                 <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Front Leg -->
                 <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Shoes -->
                 <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
                 <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
-                <!-- Torso -->
                 <path d="M 4 138 L -18 92" stroke="#4361ee" stroke-width="26" stroke-linecap="round"/>
-                <!-- Jersey stripe -->
                 <line x1="-10" y1="108" x2="2" y2="112" stroke="#fff" stroke-width="3" opacity="0.7"/>
-                <!-- Head -->
                 <circle cx="-25" cy="68" r="18" fill="#d9a077" stroke="#a66e46" stroke-width="2"/>
-                <!-- Headband & Hair -->
                 <path d="M -42 62 Q -25 46 -8 62" fill="#1a120d" />
                 <rect x="-42" y="57" width="34" height="6" rx="3" fill="#4361ee" />
-                <!-- Determined Eye & Brow -->
                 <circle cx="-17" cy="68" r="2.2" fill="#222" />
                 <line x1="-21" y1="63" x2="-13" y2="66" stroke="#222" stroke-width="2" />
-                <!-- Arms pulling rope -->
                 <path d="M -12 102 L 18 118 L 48 126" stroke="#d9a077" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <path d="M -18 106 L 10 124 L 36 126" stroke="#c68e65" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Hands gripping rope -->
                 <circle cx="48" cy="126" r="6" fill="#d9a077" stroke="#a66e46" stroke-width="1.5"/>
                 <circle cx="36" cy="126" r="6" fill="#c68e65" stroke="#a66e46" stroke-width="1.5"/>
               </g>
@@ -531,13 +631,36 @@
     }
 
     // ---- Reaction Game ----
-    let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0, reactBest = null;
+    let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0;
+    let reactBest = null, reactW1 = 0, reactW2 = 0;
+    function updateReactBoard() {
+      if (reactMode === '1p') {
+        document.getElementById('reactL1').textContent = 'Best Time (1P)';
+        document.getElementById('reactV1').textContent = reactBest !== null ? reactBest + 'ms' : '--';
+        document.getElementById('reactMidLabel').textContent = 'MODE';
+        document.getElementById('reactMidVal').textContent = '1P';
+        document.getElementById('reactL2').textContent = 'Last Round';
+      } else {
+        document.getElementById('reactL1').textContent = 'Player 1 (A)';
+        document.getElementById('reactV1').textContent = reactW1;
+        document.getElementById('reactMidLabel').textContent = 'VS';
+        document.getElementById('reactMidVal').textContent = '2P';
+        document.getElementById('reactL2').textContent = 'Player 2 (L)';
+        document.getElementById('reactV2').textContent = reactW2;
+      }
+    }
     function toggleReactMode() {
       reactMode = reactMode === '1p' ? '2p' : '1p';
       document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : 'Mode: 2P (A vs L)';
       document.getElementById('reactionBox').textContent = 'Click "Start Round" to begin!';
       reactState = 'idle';
       clearTimeout(reactTimer);
+      updateReactBoard();
+    }
+    function resetReactScores() {
+      reactBest = null; reactW1 = 0; reactW2 = 0;
+      document.getElementById('reactV2').textContent = '--';
+      updateReactBoard();
     }
     function startReaction() {
       clearTimeout(reactTimer);
@@ -565,22 +688,26 @@
         const ms = Math.round(performance.now() - reactStart);
         reactState = 'idle';
         box.className = 'reaction-box';
-        box.textContent = reactMode === '1p' ? `${ms} ms!` : `${who} wins! (${ms} ms)`;
-        if (reactMode === '1p' && (reactBest === null || ms < reactBest)) {
-          reactBest = ms;
-          document.getElementById('reactBest').textContent = `Best: ${reactBest} ms`;
+        if (reactMode === '1p') {
+          box.textContent = `${ms} ms!`;
+          document.getElementById('reactV2').textContent = ms + 'ms';
+          if (reactBest === null || ms < reactBest) reactBest = ms;
+        } else {
+          box.textContent = `🏆 ${who} wins! (${ms} ms)`;
+          if (who === 'P1') reactW1++; else reactW2++;
         }
+        updateReactBoard();
         beep(660, 0.15);
       }
     }
 
     // ---- RPS ----
     const rpsEmoji = { rock: '✊', paper: '✋', scissors: '✌️' };
-    let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsP1Pick = null, rpsP2Pick = null;
+    let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsTies = 0, rpsP1Pick = null, rpsP2Pick = null;
     function toggleRpsMode() {
       rpsMode = rpsMode === 'ai' ? '2p' : 'ai';
       document.getElementById('rpsModeBtn').textContent = rpsMode === 'ai' ? 'Mode: vs. Computer' : 'Mode: 2 Players';
-      document.getElementById('rpsS2Label').innerHTML = (rpsMode === 'ai' ? 'AI' : 'P2') + ': <span id="rpsS2">' + rpsS2 + '</span>';
+      document.getElementById('rpsS2Label').textContent = rpsMode === 'ai' ? 'Computer' : 'Player 2';
       document.getElementById('rpsP2Label').textContent = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
       document.getElementById('rpsP1Hand').textContent = '❔';
       document.getElementById('rpsP2Hand').textContent = '❔';
@@ -591,9 +718,10 @@
       rpsP1Pick = rpsP2Pick = null;
     }
     function resetRps() {
-      rpsS1 = rpsS2 = 0;
+      rpsS1 = rpsS2 = rpsTies = 0;
       document.getElementById('rpsS1').textContent = '0';
       document.getElementById('rpsS2').textContent = '0';
+      document.getElementById('rpsTies').textContent = '0';
       document.getElementById('rpsP1Hand').textContent = '❔';
       document.getElementById('rpsP2Hand').textContent = '❔';
       document.getElementById('rpsArena').className = 'rps-arena';
@@ -614,6 +742,7 @@
       const arena = document.getElementById('rpsArena');
       const st = document.getElementById('rpsStatus');
       if (w === 0) {
+        rpsTies++;
         arena.className = 'rps-arena tie';
         st.className = 'status-box win-tie';
         st.textContent = `🤝 IT'S A TIE! Both picked ${rpsEmoji[a]}`;
@@ -632,6 +761,7 @@
       }
       document.getElementById('rpsS1').textContent = rpsS1;
       document.getElementById('rpsS2').textContent = rpsS2;
+      document.getElementById('rpsTies').textContent = rpsTies;
       rpsP1Pick = rpsP2Pick = null;
     }
     function playRps(choice) {
@@ -645,6 +775,7 @@
 
     // ---- Tic-Tac-Toe ----
     let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false;
+    let tttWX = 0, tttWO = 0, tttTies = 0;
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     function checkTttWin(b) {
       for (const [a,c,d] of wins) {
@@ -683,8 +814,18 @@
       tttBoard = Array(9).fill('');
       tttTurn = 'X';
       tttOver = false;
-      document.getElementById('tttStatus').textContent = 'Turn: X';
+      const mode = document.getElementById('tttMode').value;
+      document.getElementById('tttOLabel').textContent = mode === '2p' ? 'Player O' : 'AI (O)';
+      const st = document.getElementById('tttStatus');
+      st.className = 'status-box';
+      st.textContent = 'Turn: X';
       renderTtt();
+    }
+    function resetTttScores() {
+      tttWX = tttWO = tttTies = 0;
+      document.getElementById('tttWX').textContent = '0';
+      document.getElementById('tttWO').textContent = '0';
+      document.getElementById('tttTies').textContent = '0';
     }
     function moveTtt(i) {
       if (tttOver || tttBoard[i]) return;
@@ -724,13 +865,34 @@
     function endTtt(res) {
       tttOver = true;
       renderTtt();
-      document.getElementById('tttStatus').textContent = res === 'tie' ? "🤝 It's a Tie!" : `🏆 ${res} Wins!`;
+      const st = document.getElementById('tttStatus');
+      if (res === 'tie') {
+        tttTies++;
+        st.className = 'status-box win-tie';
+        st.textContent = "🤝 It's a Tie!";
+      } else if (res === 'X') {
+        tttWX++;
+        st.className = 'status-box win-p1';
+        st.textContent = '🏆 X Wins!';
+      } else {
+        tttWO++;
+        st.className = 'status-box win-p2';
+        st.textContent = '🏆 O Wins!';
+      }
+      document.getElementById('tttWX').textContent = tttWX;
+      document.getElementById('tttWO').textContent = tttWO;
+      document.getElementById('tttTies').textContent = tttTies;
       beep(res === 'tie' ? 350 : 720, 0.2);
     }
     renderTtt();
 
     // ---- Quick Math Duel ----
-    let mathScore = 0, mathTimer = null, mathLeft = 6, mathAns = 0;
+    let mathScore = 0, mathBest = 0, mathTimer = null, mathLeft = 6, mathAns = 0;
+    function resetMathScores() {
+      mathScore = 0; mathBest = 0;
+      document.getElementById('mathScore').textContent = '0';
+      document.getElementById('mathBest').textContent = '0';
+    }
     function startMath() {
       clearInterval(mathTimer);
       mathLeft = 6;
@@ -753,10 +915,14 @@
           clearInterval(mathTimer);
           if (n === mathAns) {
             mathScore++;
+            if (mathScore > mathBest) mathBest = mathScore;
             document.getElementById('mathScore').textContent = mathScore;
+            document.getElementById('mathBest').textContent = mathBest;
             beep(780, 0.1);
             startMath();
           } else {
+            mathScore = 0;
+            document.getElementById('mathScore').textContent = mathScore;
             document.getElementById('mathEq').textContent = `Wrong! Answer was ${mathAns}`;
             beep(220, 0.18, 'sawtooth');
           }
@@ -768,6 +934,8 @@
         document.getElementById('mathTime').textContent = mathLeft;
         if (mathLeft <= 0) {
           clearInterval(mathTimer);
+          mathScore = 0;
+          document.getElementById('mathScore').textContent = mathScore;
           document.getElementById('mathEq').textContent = `Time's up! (${mathAns})`;
           beep(200, 0.2, 'sawtooth');
         }
@@ -775,7 +943,7 @@
     }
 
     // ---- Tug of War ----
-    let towPos = 0; // -100 (P1 win) to +100 (P2 win)
+    let towPos = 0;
     let towActive = false, towW1 = 0, towW2 = 0, towCd = null;
     function updateTowRope(dir = 0) {
       document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
@@ -818,12 +986,14 @@
       if (towPos <= -100) {
         towActive = false; towW1++;
         document.getElementById('towW1').textContent = towW1;
+        document.getElementById('towRound').textContent = towW1 + towW2 + 1;
         st.className = 'status-box win-p1';
         st.textContent = '🏆 Player 1 (Red) WINS!';
         beep(820, 0.25);
       } else if (towPos >= 100) {
         towActive = false; towW2++;
         document.getElementById('towW2').textContent = towW2;
+        document.getElementById('towRound').textContent = towW1 + towW2 + 1;
         st.className = 'status-box win-p2';
         st.textContent = '🏆 Player 2 (Blue) WINS!';
         beep(820, 0.25);
@@ -833,6 +1003,7 @@
       towW1 = towW2 = 0;
       document.getElementById('towW1').textContent = '0';
       document.getElementById('towW2').textContent = '0';
+      document.getElementById('towRound').textContent = '1';
     }
 
     // ---- Global Keyboard Controls ----
