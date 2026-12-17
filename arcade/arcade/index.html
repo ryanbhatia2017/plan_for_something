@@ -28,7 +28,7 @@
     }
     header {
       width: 100%;
-      max-width: 900px;
+      max-width: 960px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -36,7 +36,7 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.5px; }
     h1 span { color: var(--accent); }
     .btn {
       background: var(--accent2);
@@ -53,10 +53,10 @@
     .btn:active { transform: scale(0.96); }
     .btn.pink { background: var(--accent); }
     .btn.dark { background: #263357; }
-    .btn.small { padding: 7px 12px; font-size: 0.85rem; }
+    .btn.small { padding: 8px 14px; font-size: 0.88rem; }
     .container {
       width: 100%;
-      max-width: 900px;
+      max-width: 960px;
     }
     .grid {
       display: grid;
@@ -66,12 +66,12 @@
     .card {
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.35);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .game-card {
       cursor: pointer;
@@ -81,8 +81,8 @@
       transform: translateY(-3px);
       border-color: var(--accent);
     }
-    .game-emoji { font-size: 2rem; }
-    .game-title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+    .game-emoji { font-size: 2.2rem; }
+    .game-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
     .game-desc { color: var(--muted); font-size: 0.9rem; margin: 0; }
     .screen { display: none; }
     .screen.active { display: block; }
@@ -91,75 +91,122 @@
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+    }
+    .goal-bar {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(0,0,0,0.28);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .goal-bar.show { display: flex; }
+    .custom-goal-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .custom-goal-wrap.show { display: inline-flex; }
+    .goal-input {
+      width: 96px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
-    /* ---- UPGRADED SCOREBOARD (USED ACROSS ALL GAMES) ---- */
+    /* ---- BIG STADIUM SCOREBOARD (ALL 5 GAMES) ---- */
     .scoreboard {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      background: rgba(10, 14, 28, 0.72);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
+      align-items: stretch;
+      gap: 14px;
+      background: linear-gradient(180deg, #0b1022 0%, #101935 100%);
+      border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: inset 0 2px 14px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.35);
     }
     .score-card {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 16px 14px;
+      border-radius: 14px;
       border: 2px solid transparent;
+      min-height: 112px;
     }
     .score-card.p1 {
-      background: rgba(233, 69, 96, 0.14);
-      border-color: rgba(233, 69, 96, 0.5);
+      background: linear-gradient(180deg, rgba(233, 69, 96, 0.25) 0%, rgba(233, 69, 96, 0.08) 100%);
+      border-color: rgba(233, 69, 96, 0.85);
+      box-shadow: 0 0 20px rgba(233, 69, 96, 0.22);
     }
     .score-card.p2 {
-      background: rgba(67, 97, 238, 0.14);
-      border-color: rgba(67, 97, 238, 0.5);
+      background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%);
+      border-color: rgba(67, 97, 238, 0.85);
+      box-shadow: 0 0 20px rgba(67, 97, 238, 0.22);
     }
     .score-card.gold {
-      background: rgba(243, 156, 18, 0.14);
-      border-color: rgba(243, 156, 18, 0.5);
+      background: linear-gradient(180deg, rgba(243, 156, 18, 0.25) 0%, rgba(243, 156, 18, 0.08) 100%);
+      border-color: rgba(243, 156, 18, 0.85);
+      box-shadow: 0 0 20px rgba(243, 156, 18, 0.22);
     }
     .score-label {
-      font-size: 0.75rem;
+      font-size: 0.9rem;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 2px;
+      margin-bottom: 6px;
     }
-    .score-card.p1 .score-label { color: #ff8fa3; }
-    .score-card.p2 .score-label { color: #9ab2ff; }
-    .score-card.gold .score-label { color: #ffd166; }
+    .score-card.p1 .score-label { color: #ff9eb0; }
+    .score-card.p2 .score-label { color: #a8c0ff; }
+    .score-card.gold .score-label { color: #ffe08a; }
     .score-value {
-      font-size: 2rem;
+      font-size: 3.4rem;
       font-weight: 900;
-      line-height: 1.05;
+      line-height: 1;
       color: #fff;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(255,255,255,0.28);
     }
     .score-mid {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0 8px;
-      font-weight: 900;
-      color: var(--muted);
-      font-size: 0.9rem;
-      letter-spacing: 1px;
+      min-width: 110px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
     }
-    .score-mid .sub-val {
-      font-size: 1.15rem;
+    .score-mid-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .score-mid-val {
+      font-size: 2.3rem;
+      font-weight: 900;
       color: #ffd166;
-      margin-top: 2px;
+      line-height: 1.1;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.35);
+    }
+    @media (max-width: 580px) {
+      .score-value { font-size: 2.4rem; }
+      .score-mid { min-width: 80px; padding: 8px; }
+      .score-mid-val { font-size: 1.7rem; }
     }
 
     /* Reaction */
@@ -169,8 +216,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.4rem;
-      font-weight: 700;
+      font-size: 1.5rem;
+      font-weight: 800;
       text-align: center;
       padding: 16px;
       user-select: none;
@@ -186,46 +233,29 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      background: rgba(0,0,0,0.25);
+      background: rgba(0,0,0,0.28);
       border-radius: 14px;
       padding: 18px 12px;
-      margin-bottom: 10px;
       border: 2px solid transparent;
       transition: border-color 0.2s ease;
     }
     .rps-arena.p1-win { border-color: var(--accent); box-shadow: 0 0 18px rgba(233,69,96,0.35); }
     .rps-arena.p2-win { border-color: var(--accent2); box-shadow: 0 0 18px rgba(67,97,238,0.35); }
     .rps-arena.tie { border-color: var(--warn); }
-    .rps-fighter {
-      text-align: center;
-      min-width: 110px;
-    }
-    .rps-fighter-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .rps-hand {
-      font-size: 3.6rem;
-      line-height: 1;
-      transition: transform 0.15s ease;
-    }
-    .rps-vs {
-      font-size: 1.4rem;
-      font-weight: 900;
-      color: var(--muted);
-    }
+    .rps-fighter { text-align: center; min-width: 110px; }
+    .rps-fighter-label { font-size: 0.85rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .rps-hand { font-size: 3.8rem; line-height: 1; }
+    .rps-vs { font-size: 1.5rem; font-weight: 900; color: var(--muted); }
     .rps-choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    .rps-btn { font-size: 1.25rem; padding: 14px 20px; }
+    .rps-btn { font-size: 1.25rem; padding: 14px 22px; }
 
     .status-box {
       text-align: center;
       padding: 14px;
-      background: rgba(0,0,0,0.25);
+      background: rgba(0,0,0,0.28);
       border-radius: 12px;
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.18rem;
+      font-weight: 800;
       min-height: 54px;
       display: flex;
       align-items: center;
@@ -238,18 +268,18 @@
     /* TTT */
     .ttt-board {
       display: grid;
-      grid-template-columns: repeat(3, 96px);
+      grid-template-columns: repeat(3, 98px);
       gap: 8px;
       justify-content: center;
-      margin: 12px auto;
+      margin: 8px auto;
     }
     .ttt-cell {
-      width: 96px;
-      height: 96px;
+      width: 98px;
+      height: 98px;
       background: #0f172a;
       border: 2px solid rgba(255,255,255,0.12);
       border-radius: 14px;
-      font-size: 2.6rem;
+      font-size: 2.7rem;
       font-weight: 800;
       color: var(--text);
       cursor: pointer;
@@ -262,16 +292,16 @@
 
     /* Math */
     .math-eq {
-      font-size: 2.1rem;
+      font-size: 2.4rem;
       font-weight: 900;
       text-align: center;
-      margin: 12px 0;
+      margin: 10px 0;
     }
     .math-opts {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      max-width: 420px;
+      max-width: 440px;
       margin: 0 auto;
     }
 
@@ -283,7 +313,6 @@
       border-radius: 14px;
       height: 220px;
       overflow: hidden;
-      margin: 10px 0;
     }
     .tow-zone {
       position: absolute;
@@ -295,7 +324,7 @@
       justify-content: center;
       padding-top: 10px;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       letter-spacing: 1px;
     }
     .tow-zone.left { left: 0; background: rgba(233,69,96,0.22); border-right: 3px dashed #e94560; color: #ff8fa3; }
@@ -310,21 +339,11 @@
       background: #fff;
       opacity: 0.65;
     }
-    .tow-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .tow-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 10px;
-    }
+    .tow-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .tow-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .tow-tap {
       padding: 18px 10px;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 800;
       border-radius: 12px;
       border: none;
@@ -355,7 +374,7 @@
         <div class="card game-card" onclick="showScreen('reaction')">
           <div class="game-emoji">⚡</div>
           <h2 class="game-title">Reaction-Time Tester</h2>
-          <p class="game-desc">Wait for green and tap fast! 2-Player or vs. Computer.</p>
+          <p class="game-desc">Wait for green and tap fast! 1P, 2P, or vs. Computer Goal.</p>
         </div>
         <div class="card game-card" onclick="showScreen('rps')">
           <div class="game-emoji">✊</div>
@@ -389,18 +408,33 @@
           <button class="btn pink small" onclick="startReaction()">Start Round</button>
           <button class="btn dark small" onclick="resetReactScores()">Reset Score</button>
         </div>
+        <div class="goal-bar" id="reactGoalBar">
+          <span class="muted" style="font-weight:700;">Goal Level:</span>
+          <select id="reactGoalPreset" class="btn dark small" onchange="changeGoalPreset()">
+            <option value="260">Easy (260 ms)</option>
+            <option value="215" selected>Medium (215 ms)</option>
+            <option value="195">Hard (195 ms)</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="customGoalWrap">
+            <input type="number" id="reactGoalInput" class="goal-input" value="180" min="50" max="2000" step="5" onkeydown="if(event.key==='Enter'){updateReactGoal();}" />
+            <span class="muted">ms</span>
+            <button class="btn small" onclick="updateReactGoal()">Set Goal</button>
+          </span>
+          <span class="muted" id="reactGoalHint" style="margin-left:auto;">Beat 215 ms to pass!</span>
+        </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label" id="reactL1">Best Time (1P)</div>
+            <div class="score-label" id="reactL1">Best Time</div>
             <div class="score-value" id="reactV1">--</div>
           </div>
           <div class="score-mid">
-            <div id="reactMidLabel">MS</div>
-            <div class="sub-val" id="reactMidVal">⚡</div>
+            <div class="score-mid-label" id="reactMidLabel">LAST MS</div>
+            <div class="score-mid-val" id="reactMidVal">--</div>
           </div>
           <div class="score-card p2">
-            <div class="score-label" id="reactL2">Last Round</div>
-            <div class="score-value" id="reactV2">--</div>
+            <div class="score-label" id="reactL2">Rounds</div>
+            <div class="score-value" id="reactV2">0</div>
           </div>
         </div>
         <div class="reaction-box" id="reactionBox" onclick="handleReactionClick()">
@@ -423,8 +457,8 @@
             <div class="score-value" id="rpsS1">0</div>
           </div>
           <div class="score-mid">
-            <div>TIES</div>
-            <div class="sub-val" id="rpsTies">0</div>
+            <div class="score-mid-label">TIES</div>
+            <div class="score-mid-val" id="rpsTies">0</div>
           </div>
           <div class="score-card p2">
             <div class="score-label" id="rpsS2Label">Computer</div>
@@ -470,8 +504,8 @@
             <div class="score-value" id="tttWX">0</div>
           </div>
           <div class="score-mid">
-            <div>TIES</div>
-            <div class="sub-val" id="tttTies">0</div>
+            <div class="score-mid-label">TIES</div>
+            <div class="score-mid-val" id="tttTies">0</div>
           </div>
           <div class="score-card p2">
             <div class="score-label" id="tttOLabel">AI (O)</div>
@@ -497,8 +531,8 @@
             <div class="score-value" id="mathScore">0</div>
           </div>
           <div class="score-mid">
-            <div>TIMER</div>
-            <div class="sub-val"><span id="mathTime">6</span>s</div>
+            <div class="score-mid-label">TIMER</div>
+            <div class="score-mid-val"><span id="mathTime">6</span>s</div>
           </div>
           <div class="score-card gold">
             <div class="score-label">Best</div>
@@ -520,15 +554,15 @@
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label">Player 1 (Key: A)</div>
+            <div class="score-label">Player 1 (A)</div>
             <div class="score-value" id="towW1">0</div>
           </div>
           <div class="score-mid">
-            <div>ROUND</div>
-            <div class="sub-val" id="towRound">1</div>
+            <div class="score-mid-label">ROUND</div>
+            <div class="score-mid-val" id="towRound">1</div>
           </div>
           <div class="score-card p2">
-            <div class="score-label">Player 2 (Key: L)</div>
+            <div class="score-label">Player 2 (L)</div>
             <div class="score-value" id="towW2">0</div>
           </div>
         </div>
@@ -539,15 +573,13 @@
           <div class="tow-center-line"></div>
           <svg class="tow-svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid meet">
             <g id="towRig" transform="translate(0, 0)">
-              <!-- Braided Rope -->
               <line x1="170" y1="126" x2="630" y2="126" stroke="#a37f43" stroke-width="10" stroke-linecap="round" />
               <line x1="170" y1="126" x2="630" y2="126" stroke="#d4b170" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round" />
-              <!-- Center Flag & Knot -->
               <line x1="400" y1="126" x2="400" y2="162" stroke="#e94560" stroke-width="4" />
               <polygon points="400,132 426,142 400,152" fill="#f1c40f" stroke="#fff" stroke-width="1.5" />
               <circle cx="400" cy="126" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2" />
 
-              <!-- Player 1 (Red Team - Leaning Back Left) -->
+              <!-- Player 1 (Red Team) -->
               <g id="p1Char" transform="translate(215, 0)">
                 <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -566,7 +598,7 @@
                 <circle cx="36" cy="126" r="6" fill="#e0b088" stroke="#c8966e" stroke-width="1.5"/>
               </g>
 
-              <!-- Player 2 (Blue Team - Leaning Back Right) -->
+              <!-- Player 2 (Blue Team) -->
               <g id="p2Char" transform="translate(585, 0) scale(-1, 1)">
                 <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -632,49 +664,103 @@
 
     // ---- Reaction Game ----
     let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0;
-    let reactBest = null, reactW1 = 0, reactW2 = 0;
+    let reactBest = null, reactLast = null, reactRounds = 0, reactW1 = 0, reactW2 = 0;
+    let reactGoal = 215, reactPass = 0, reactFail = 0;
+
+    function changeGoalPreset() {
+      const val = document.getElementById('reactGoalPreset').value;
+      const wrap = document.getElementById('customGoalWrap');
+      if (val === 'custom') {
+        wrap.classList.add('show');
+        updateReactGoal();
+      } else {
+        wrap.classList.remove('show');
+        reactGoal = parseInt(val, 10);
+        document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`;
+        updateReactBoard();
+      }
+    }
+    function updateReactGoal() {
+      let val = parseInt(document.getElementById('reactGoalInput').value, 10);
+      if (isNaN(val) || val < 50) val = 195;
+      reactGoal = val;
+      document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`;
+      updateReactBoard();
+      beep(620, 0.06);
+    }
+    function getTrickyDelay() {
+      // Mixes unpredictable short, medium, and long waits so players can't rhythm-tap
+      const roll = Math.random();
+      if (roll < 0.25) return 850 + Math.random() * 650;      // quick surprise
+      if (roll < 0.70) return 1500 + Math.random() * 1900;     // normal variable
+      return 3400 + Math.random() * 2200;                      // long suspense
+    }
     function updateReactBoard() {
       if (reactMode === '1p') {
-        document.getElementById('reactL1').textContent = 'Best Time (1P)';
-        document.getElementById('reactV1').textContent = reactBest !== null ? reactBest + 'ms' : '--';
-        document.getElementById('reactMidLabel').textContent = 'MODE';
-        document.getElementById('reactMidVal').textContent = '1P';
-        document.getElementById('reactL2').textContent = 'Last Round';
-      } else {
+        document.getElementById('reactL1').textContent = 'Best Time';
+        document.getElementById('reactV1').textContent = reactBest !== null ? reactBest : '--';
+        document.getElementById('reactMidLabel').textContent = 'LAST MS';
+        document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
+        document.getElementById('reactL2').textContent = 'Rounds';
+        document.getElementById('reactV2').textContent = reactRounds;
+      } else if (reactMode === '2p') {
         document.getElementById('reactL1').textContent = 'Player 1 (A)';
         document.getElementById('reactV1').textContent = reactW1;
-        document.getElementById('reactMidLabel').textContent = 'VS';
-        document.getElementById('reactMidVal').textContent = '2P';
+        document.getElementById('reactMidLabel').textContent = 'LAST MS';
+        document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
         document.getElementById('reactL2').textContent = 'Player 2 (L)';
         document.getElementById('reactV2').textContent = reactW2;
+      } else {
+        document.getElementById('reactL1').textContent = 'Your Time (ms)';
+        document.getElementById('reactV1').textContent = reactLast !== null ? reactLast : '--';
+        document.getElementById('reactMidLabel').textContent = 'PASS / FAIL';
+        document.getElementById('reactMidVal').textContent = `${reactPass}-${reactFail}`;
+        document.getElementById('reactL2').textContent = 'Goal (ms)';
+        document.getElementById('reactV2').textContent = reactGoal;
       }
     }
     function toggleReactMode() {
-      reactMode = reactMode === '1p' ? '2p' : '1p';
-      document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : 'Mode: 2P (A vs L)';
+      if (reactMode === '1p') reactMode = '2p';
+      else if (reactMode === '2p') reactMode = 'ai';
+      else reactMode = '1p';
+
+      const btn = document.getElementById('reactModeBtn');
+      const bar = document.getElementById('reactGoalBar');
+      if (reactMode === '1p') {
+        btn.textContent = 'Mode: 1P (Space)';
+        bar.classList.remove('show');
+      } else if (reactMode === '2p') {
+        btn.textContent = 'Mode: 2P (A vs L)';
+        bar.classList.remove('show');
+      } else {
+        btn.textContent = 'Mode: vs. Computer (Goal)';
+        bar.classList.add('show');
+      }
       document.getElementById('reactionBox').textContent = 'Click "Start Round" to begin!';
       reactState = 'idle';
       clearTimeout(reactTimer);
       updateReactBoard();
     }
     function resetReactScores() {
-      reactBest = null; reactW1 = 0; reactW2 = 0;
-      document.getElementById('reactV2').textContent = '--';
+      reactBest = null; reactLast = null; reactRounds = 0; reactW1 = 0; reactW2 = 0;
+      reactPass = 0; reactFail = 0;
       updateReactBoard();
     }
     function startReaction() {
       clearTimeout(reactTimer);
       const box = document.getElementById('reactionBox');
       box.className = 'reaction-box wait';
-      box.textContent = 'Wait for green...';
+      box.textContent = 'Wait for green... (tricky timing!)';
       reactState = 'waiting';
       reactTimer = setTimeout(() => {
         box.className = 'reaction-box go';
-        box.textContent = reactMode === '1p' ? 'NOW! Click or press SPACE!' : 'NOW! P1 press A | P2 press L!';
+        box.textContent = reactMode === '2p'
+          ? 'NOW! P1 press A | P2 press L!'
+          : 'NOW! Click or press SPACE!';
         reactState = 'go';
         reactStart = performance.now();
         beep(880, 0.12);
-      }, 1500 + Math.random() * 2500);
+      }, getTrickyDelay());
     }
     function handleReactionClick(who = 'P1') {
       const box = document.getElementById('reactionBox');
@@ -683,21 +769,35 @@
         reactState = 'idle';
         box.className = 'reaction-box';
         box.textContent = `${who} jumped too early! False start.`;
+        if (reactMode === 'ai') reactFail++;
+        updateReactBoard();
         beep(200, 0.2, 'sawtooth');
       } else if (reactState === 'go') {
         const ms = Math.round(performance.now() - reactStart);
         reactState = 'idle';
+        reactLast = ms;
+        reactRounds++;
         box.className = 'reaction-box';
         if (reactMode === '1p') {
           box.textContent = `${ms} ms!`;
-          document.getElementById('reactV2').textContent = ms + 'ms';
           if (reactBest === null || ms < reactBest) reactBest = ms;
-        } else {
+          beep(660, 0.15);
+        } else if (reactMode === '2p') {
           box.textContent = `🏆 ${who} wins! (${ms} ms)`;
           if (who === 'P1') reactW1++; else reactW2++;
+          beep(660, 0.15);
+        } else {
+          if (ms <= reactGoal) {
+            reactPass++;
+            box.textContent = `✅ PASS! You got ${ms} ms (Goal: ${reactGoal} ms)`;
+            beep(780, 0.18);
+          } else {
+            reactFail++;
+            box.textContent = `❌ FAIL! You got ${ms} ms (Goal: ${reactGoal} ms)`;
+            beep(220, 0.22, 'sawtooth');
+          }
         }
         updateReactBoard();
-        beep(660, 0.15);
       }
     }
 
@@ -943,8 +1043,7 @@
     }
 
     // ---- Tug of War ----
-    let towPos = 0;
-    let towActive = false, towW1 = 0, towW2 = 0, towCd = null;
+    let towPos = 0, towActive = false, towW1 = 0, towW2 = 0, towCd = null;
     function updateTowRope(dir = 0) {
       document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
       if (dir !== 0) {
@@ -1009,9 +1108,13 @@
     // ---- Global Keyboard Controls ----
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       if (currentScreen === 'reaction') {
-        if (reactMode === '1p' && e.code === 'Space') handleReactionClick('P1');
+        if ((reactMode === '1p' || reactMode === 'ai') && e.code === 'Space') {
+          e.preventDefault();
+          handleReactionClick('P1');
+        }
         if (reactMode === '2p' && k === 'a') handleReactionClick('P1');
         if (reactMode === '2p' && k === 'l') handleReactionClick('P2');
       } else if (currentScreen === 'rps' && rpsMode === '2p') {
