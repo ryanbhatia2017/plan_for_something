@@ -126,7 +126,7 @@
       width: 160px;
     }
 
-    /* ---- BIG STADIUM SCOREBOARD (ALL 5 GAMES) ---- */
+    /* ---- BIG STADIUM SCOREBOARD ---- */
     .scoreboard {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -295,19 +295,21 @@
     .ttt-cell.x { color: var(--accent); }
     .ttt-cell.o { color: var(--accent2); }
 
-    /* Math */
-    .math-eq {
-      font-size: 2.4rem;
-      font-weight: 900;
-      text-align: center;
-      margin: 10px 0;
+    /* Ping Pong */
+    .pong-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.16);
+      background: #0b2545;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.45);
     }
-    .math-opts {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      max-width: 440px;
-      margin: 0 auto;
+    .pong-canvas {
+      display: block;
+      width: 100%;
+      height: 340px;
+      touch-action: none;
     }
 
     /* Tug of War */
@@ -391,10 +393,10 @@
           <h2 class="game-title">Tic-Tac-Toe</h2>
           <p class="game-desc">Easy, Medium, Hard, Impossible, Custom AI, or 2-Player.</p>
         </div>
-        <div class="card game-card" onclick="showScreen('math')">
-          <div class="game-emoji">🧮</div>
-          <h2 class="game-title">Quick Math Duel</h2>
-          <p class="game-desc">Beat the 6-second timer in fast equation races.</p>
+        <div class="card game-card" onclick="showScreen('pong')">
+          <div class="game-emoji">🏓</div>
+          <h2 class="game-title">Ping Pong</h2>
+          <p class="game-desc">2-Player table rally over a center net! W/A/S/D vs Arrow Keys.</p>
         </div>
         <div class="card game-card" onclick="showScreen('tow')">
           <div class="game-emoji">🪢</div>
@@ -531,30 +533,35 @@
       </div>
     </section>
 
-    <!-- MATH DUEL -->
-    <section id="math" class="screen">
+    <!-- PING PONG -->
+    <section id="pong" class="screen">
       <div class="card">
         <div class="controls-row">
-          <h2 style="margin:0;margin-right:auto;">🧮 Quick Math Duel</h2>
-          <button class="btn pink small" onclick="startMath()">Start / Next</button>
-          <button class="btn dark small" onclick="resetMathScores()">Reset Score</button>
+          <h2 style="margin:0;margin-right:auto;">🏓 Ping Pong</h2>
+          <button class="btn pink small" onclick="startPongServe()">Serve / Restart Rally</button>
+          <button class="btn dark small" onclick="resetPongScores()">Reset Score</button>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label">Score</div>
-            <div class="score-value" id="mathScore">0</div>
+            <div class="score-label">P1 (W A S D)</div>
+            <div class="score-value" id="pongS1">0</div>
           </div>
           <div class="score-mid">
-            <div class="score-mid-label">TIMER</div>
-            <div class="score-mid-val"><span id="mathTime">6</span>s</div>
+            <div class="score-mid-label">RALLY</div>
+            <div class="score-mid-val" id="pongRally">0</div>
           </div>
-          <div class="score-card gold">
-            <div class="score-label">Best</div>
-            <div class="score-value" id="mathBest">0</div>
+          <div class="score-card p2">
+            <div class="score-label">P2 (Arrow Keys)</div>
+            <div class="score-value" id="pongS2">0</div>
           </div>
         </div>
-        <div class="math-eq" id="mathEq">Press Start!</div>
-        <div class="math-opts" id="mathOpts"></div>
+        <div class="status-box" id="pongStatus">Press "Serve / Restart Rally" or Space to serve!</div>
+        <div class="pong-wrap">
+          <canvas id="pongCanvas" class="pong-canvas" width="900" height="340"></canvas>
+        </div>
+        <p class="muted" style="margin:4px 0 0;text-align:center;">
+          P1: <strong>W / S</strong> up &amp; down, <strong>A / D</strong> forward &amp; back • P2: <strong>↑ / ↓</strong> up &amp; down, <strong>← / →</strong> forward &amp; back. If the ball falls off a side, the opponent scores!
+        </p>
       </div>
     </section>
 
@@ -946,15 +953,13 @@
       const empty = tttBoard.map((v, idx) => v ? null : idx).filter(v => v !== null);
       if (!empty.length) return -1;
 
-      // Smartness chance (0.0 to 1.0)
       let smartChance = 1.0;
       if (mode === 'easy') smartChance = 0.25;
       else if (mode === 'medium') smartChance = 0.60;
-      else if (mode === 'hard') smartChance = 0.92; // tiny chance to slip so it's beatable!
+      else if (mode === 'hard') smartChance = 0.92;
       else if (mode === 'impossible') smartChance = 1.0;
       else if (mode === 'custom') smartChance = parseInt(document.getElementById('tttCustomRange').value, 10) / 100;
 
-      // Randomize tie-breaking among best moves so the AI isn't predictable
       if (Math.random() < smartChance) {
         const bestMoves = getBestTttMoves(tttBoard);
         return bestMoves[Math.floor(Math.random() * bestMoves.length)];
@@ -1034,61 +1039,225 @@
     }
     renderTtt();
 
-    // ---- Quick Math Duel ----
-    let mathScore = 0, mathBest = 0, mathTimer = null, mathLeft = 6, mathAns = 0;
-    function resetMathScores() {
-      mathScore = 0; mathBest = 0;
-      document.getElementById('mathScore').textContent = '0';
-      document.getElementById('mathBest').textContent = '0';
+    // ---- Ping Pong ----
+    const pongCanvas = document.getElementById('pongCanvas');
+    const pctx = pongCanvas.getContext('2d');
+    const W = pongCanvas.width, H = pongCanvas.height;
+    const netX = W / 2, netTop = H * 0.56, netHeight = H * 0.44;
+    const padW = 14, padH = 74;
+
+    let pongS1 = 0, pongS2 = 0, pongRally = 0, pongRunning = false;
+    let p1 = { x: 55, y: H / 2 - padH / 2 };
+    let p2 = { x: W - 55 - padW, y: H / 2 - padH / 2 };
+    let ball = { x: W / 2, y: H * 0.35, r: 10, vx: 0, vy: 0 };
+    const keysDown = new Set();
+
+    function resetBallPosition(dir = 1) {
+      ball.x = W / 2;
+      ball.y = H * 0.28;
+      ball.vx = dir * 5.4;
+      ball.vy = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 1.8);
+      pongRally = 0;
+      document.getElementById('pongRally').textContent = pongRally;
     }
-    function startMath() {
-      clearInterval(mathTimer);
-      mathLeft = 6;
-      document.getElementById('mathTime').textContent = mathLeft;
-      const a = 2 + Math.floor(Math.random()*12);
-      const b = 2 + Math.floor(Math.random()*12);
-      const op = Math.random() < 0.5 ? '+' : '×';
-      mathAns = op === '+' ? a + b : a * b;
-      document.getElementById('mathEq').textContent = `${a} ${op} ${b} = ?`;
-      const opts = new Set([mathAns]);
-      while (opts.size < 4) opts.add(mathAns + Math.floor(Math.random()*11) - 5);
-      const shuffled = [...opts].sort(() => Math.random()-0.5);
-      const box = document.getElementById('mathOpts');
-      box.innerHTML = '';
-      shuffled.forEach(n => {
-        const btn = document.createElement('button');
-        btn.className = 'btn';
-        btn.textContent = n;
-        btn.onclick = () => {
-          clearInterval(mathTimer);
-          if (n === mathAns) {
-            mathScore++;
-            if (mathScore > mathBest) mathBest = mathScore;
-            document.getElementById('mathScore').textContent = mathScore;
-            document.getElementById('mathBest').textContent = mathBest;
-            beep(780, 0.1);
-            startMath();
-          } else {
-            mathScore = 0;
-            document.getElementById('mathScore').textContent = mathScore;
-            document.getElementById('mathEq').textContent = `Wrong! Answer was ${mathAns}`;
-            beep(220, 0.18, 'sawtooth');
-          }
-        };
-        box.appendChild(btn);
-      });
-      mathTimer = setInterval(() => {
-        mathLeft--;
-        document.getElementById('mathTime').textContent = mathLeft;
-        if (mathLeft <= 0) {
-          clearInterval(mathTimer);
-          mathScore = 0;
-          document.getElementById('mathScore').textContent = mathScore;
-          document.getElementById('mathEq').textContent = `Time's up! (${mathAns})`;
-          beep(200, 0.2, 'sawtooth');
+
+    function startPongServe() {
+      p1.x = 55; p1.y = H / 2 - padH / 2;
+      p2.x = W - 55 - padW; p2.y = H / 2 - padH / 2;
+      resetBallPosition(Math.random() < 0.5 ? -1 : 1);
+      pongRunning = true;
+      const st = document.getElementById('pongStatus');
+      st.className = 'status-box';
+      st.textContent = 'RALLY ON! W/A/S/D vs Arrow Keys!';
+      beep(660, 0.1);
+    }
+
+    function resetPongScores() {
+      pongS1 = 0; pongS2 = 0; pongRally = 0; pongRunning = false;
+      document.getElementById('pongS1').textContent = '0';
+      document.getElementById('pongS2').textContent = '0';
+      document.getElementById('pongRally').textContent = '0';
+      resetBallPosition(1);
+      ball.vx = 0; ball.vy = 0;
+      const st = document.getElementById('pongStatus');
+      st.className = 'status-box';
+      st.textContent = 'Scores reset! Press "Serve / Restart Rally" to play!';
+    }
+
+    function awardPongPoint(winner) {
+      pongRunning = false;
+      ball.vx = 0; ball.vy = 0;
+      const st = document.getElementById('pongStatus');
+      if (winner === 1) {
+        pongS1++;
+        document.getElementById('pongS1').textContent = pongS1;
+        st.className = 'status-box win-p1';
+        st.textContent = '🏆 Player 1 scores! Ball fell past Player 2!';
+        beep(740, 0.18);
+      } else {
+        pongS2++;
+        document.getElementById('pongS2').textContent = pongS2;
+        st.className = 'status-box win-p2';
+        st.textContent = '🏆 Player 2 scores! Ball fell past Player 1!';
+        beep(740, 0.18);
+      }
+    }
+
+    function updatePong() {
+      const speed = 6.5;
+      if (pongRunning) {
+        // Player 1: W/S up/down, A/D left/right (up to net)
+        if (keysDown.has('w')) p1.y -= speed;
+        if (keysDown.has('s')) p1.y += speed;
+        if (keysDown.has('a')) p1.x -= speed * 0.75;
+        if (keysDown.has('d')) p1.x += speed * 0.75;
+
+        // Player 2: ArrowUp/ArrowDown up/down, ArrowLeft/ArrowRight left/right (from net)
+        if (keysDown.has('arrowup')) p2.y -= speed;
+        if (keysDown.has('arrowdown')) p2.y += speed;
+        if (keysDown.has('arrowleft')) p2.x -= speed * 0.75;
+        if (keysDown.has('arrowright')) p2.x += speed * 0.75;
+
+        // Clamp paddles inside each player's half
+        p1.x = Math.max(18, Math.min(netX - padW - 14, p1.x));
+        p1.y = Math.max(12, Math.min(H - padH - 12, p1.y));
+        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x));
+        p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
+
+        // Move ball
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // Top & bottom wall bounce
+        if (ball.y - ball.r < 10) {
+          ball.y = 10 + ball.r;
+          ball.vy = Math.abs(ball.vy);
+          beep(360, 0.05);
+        } else if (ball.y + ball.r > H - 10) {
+          ball.y = H - 10 - ball.r;
+          ball.vy = -Math.abs(ball.vy);
+          beep(360, 0.05);
         }
-      }, 1000);
+
+        // Center net collision
+        const netHalf = 4;
+        if (ball.y + ball.r > netTop && Math.abs(ball.x - netX) < ball.r + netHalf) {
+          if (ball.vx > 0) {
+            ball.x = netX - ball.r - netHalf;
+            ball.vx = -Math.abs(ball.vx) * 0.85;
+          } else {
+            ball.x = netX + ball.r + netHalf;
+            ball.vx = Math.abs(ball.vx) * 0.85;
+          }
+          beep(250, 0.06, 'sawtooth');
+        }
+
+        // Paddle 1 hit
+        if (
+          ball.vx < 0 &&
+          ball.x - ball.r <= p1.x + padW &&
+          ball.x + ball.r >= p1.x &&
+          ball.y + ball.r >= p1.y &&
+          ball.y - ball.r <= p1.y + padH
+        ) {
+          const hitOffset = (ball.y - (p1.y + padH / 2)) / (padH / 2);
+          const newSpeed = Math.min(11.5, Math.hypot(ball.vx, ball.vy) * 1.04 + 0.25);
+          ball.vx = Math.abs(newSpeed * Math.cos(hitOffset * 0.65));
+          ball.vy = newSpeed * Math.sin(hitOffset * 0.65);
+          ball.x = p1.x + padW + ball.r;
+          pongRally++;
+          document.getElementById('pongRally').textContent = pongRally;
+          beep(560, 0.06, 'triangle');
+        }
+
+        // Paddle 2 hit
+        if (
+          ball.vx > 0 &&
+          ball.x + ball.r >= p2.x &&
+          ball.x - ball.r <= p2.x + padW &&
+          ball.y + ball.r >= p2.y &&
+          ball.y - ball.r <= p2.y + padH
+        ) {
+          const hitOffset = (ball.y - (p2.y + padH / 2)) / (padH / 2);
+          const newSpeed = Math.min(11.5, Math.hypot(ball.vx, ball.vy) * 1.04 + 0.25);
+          ball.vx = -Math.abs(newSpeed * Math.cos(hitOffset * 0.65));
+          ball.vy = newSpeed * Math.sin(hitOffset * 0.65);
+          ball.x = p2.x - ball.r;
+          pongRally++;
+          document.getElementById('pongRally').textContent = pongRally;
+          beep(620, 0.06, 'triangle');
+        }
+
+        // Ball falls off left or right edge -> opponent gets point
+        if (ball.x + ball.r < 0) {
+          awardPongPoint(2);
+        } else if (ball.x - ball.r > W) {
+          awardPongPoint(1);
+        }
+      }
+
+      drawPong();
+      requestAnimationFrame(updatePong);
     }
+
+    function drawPong() {
+      pctx.clearRect(0, 0, W, H);
+
+      // Table surface
+      pctx.fillStyle = '#0f3460';
+      pctx.fillRect(0, 0, W, H);
+
+      // Center table line & outer border
+      pctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      pctx.lineWidth = 3;
+      pctx.strokeRect(10, 10, W - 20, H - 20);
+      pctx.beginPath();
+      pctx.moveTo(netX, 10);
+      pctx.lineTo(netX, H - 10);
+      pctx.stroke();
+
+      // Net in the middle
+      pctx.fillStyle = 'rgba(255,255,255,0.14)';
+      pctx.fillRect(netX - 4, netTop, 8, netHeight);
+      pctx.strokeStyle = '#ffffff';
+      pctx.lineWidth = 4;
+      pctx.beginPath();
+      pctx.moveTo(netX, netTop);
+      pctx.lineTo(netX, H);
+      pctx.stroke();
+
+      // Net mesh lines
+      pctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      pctx.lineWidth = 1.5;
+      for (let y = netTop + 14; y < H; y += 16) {
+        pctx.beginPath();
+        pctx.moveTo(netX - 6, y);
+        pctx.lineTo(netX + 6, y);
+        pctx.stroke();
+      }
+
+      // Paddle 1 (Red)
+      pctx.fillStyle = '#e94560';
+      pctx.beginPath();
+      pctx.roundRect(p1.x, p1.y, padW, padH, 7);
+      pctx.fill();
+
+      // Paddle 2 (Blue)
+      pctx.fillStyle = '#4361ee';
+      pctx.beginPath();
+      pctx.roundRect(p2.x, p2.y, padW, padH, 7);
+      pctx.fill();
+
+      // Ping Pong Ball
+      pctx.fillStyle = '#fff';
+      pctx.beginPath();
+      pctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.strokeStyle = '#ffd166';
+      pctx.lineWidth = 2;
+      pctx.stroke();
+    }
+    requestAnimationFrame(updatePong);
 
     // ---- Tug of War ----
     let towPos = 0, towActive = false, towW1 = 0, towW2 = 0, towCd = null;
@@ -1155,9 +1324,14 @@
 
     // ---- Global Keyboard Controls ----
     window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
+      if (currentScreen === 'pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
+        e.preventDefault();
+        keysDown.add(k);
+        if (k === ' ' && !e.repeat && !pongRunning) startPongServe();
+      }
+      if (e.repeat) return;
       if (currentScreen === 'reaction') {
         if ((reactMode === '1p' || reactMode === 'ai') && e.code === 'Space') {
           e.preventDefault();
@@ -1181,6 +1355,10 @@
         if (k === 'a') pullTow(-1);
         if (k === 'l') pullTow(1);
       }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keysDown.delete(e.key.toLowerCase());
     });
   </script>
 </body>
