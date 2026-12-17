@@ -120,6 +120,11 @@
       font-weight: 700;
       font-size: 0.92rem;
     }
+    .ttt-slider {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 160px;
+    }
 
     /* ---- BIG STADIUM SCOREBOARD (ALL 5 GAMES) ---- */
     .scoreboard {
@@ -384,7 +389,7 @@
         <div class="card game-card" onclick="showScreen('ttt')">
           <div class="game-emoji">❌</div>
           <h2 class="game-title">Tic-Tac-Toe</h2>
-          <p class="game-desc">2-Player or test yourself against the Impossible AI.</p>
+          <p class="game-desc">Easy, Medium, Hard, Impossible, Custom AI, or 2-Player.</p>
         </div>
         <div class="card game-card" onclick="showScreen('math')">
           <div class="game-emoji">🧮</div>
@@ -490,13 +495,22 @@
       <div class="card">
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">❌ Tic-Tac-Toe</h2>
-          <select id="tttMode" class="btn dark small" onchange="resetTtt()">
-            <option value="impossible">vs. AI (Impossible)</option>
+          <select id="tttMode" class="btn dark small" onchange="onTttModeChange()">
+            <option value="hard">vs. AI (Hard — Almost Impossible)</option>
+            <option value="impossible">vs. AI (Impossible — 100%)</option>
+            <option value="medium">vs. AI (Medium)</option>
             <option value="easy">vs. AI (Easy)</option>
+            <option value="custom">vs. AI (Custom %)</option>
             <option value="2p">2 Players</option>
           </select>
           <button class="btn pink small" onclick="resetTtt()">New Game</button>
           <button class="btn dark small" onclick="resetTttScores()">Reset Score</button>
+        </div>
+        <div class="goal-bar" id="tttCustomBar">
+          <span class="muted" style="font-weight:700;">AI Smartness:</span>
+          <input type="range" id="tttCustomRange" class="ttt-slider" min="0" max="100" value="75" oninput="updateTttCustomLabel()" />
+          <strong id="tttCustomVal" style="color:#ffd166;min-width:44px;">75%</strong>
+          <span class="muted" style="margin-left:auto;">Higher % = smarter & harder to beat</span>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
@@ -689,11 +703,10 @@
       beep(620, 0.06);
     }
     function getTrickyDelay() {
-      // Mixes unpredictable short, medium, and long waits so players can't rhythm-tap
       const roll = Math.random();
-      if (roll < 0.25) return 850 + Math.random() * 650;      // quick surprise
-      if (roll < 0.70) return 1500 + Math.random() * 1900;     // normal variable
-      return 3400 + Math.random() * 2200;                      // long suspense
+      if (roll < 0.25) return 850 + Math.random() * 650;
+      if (roll < 0.70) return 1500 + Math.random() * 1900;
+      return 3400 + Math.random() * 2200;
     }
     function updateReactBoard() {
       if (reactMode === '1p') {
@@ -877,6 +890,18 @@
     let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false;
     let tttWX = 0, tttWO = 0, tttTies = 0;
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function onTttModeChange() {
+      const mode = document.getElementById('tttMode').value;
+      const bar = document.getElementById('tttCustomBar');
+      if (mode === 'custom') bar.classList.add('show');
+      else bar.classList.remove('show');
+      resetTtt();
+    }
+    function updateTttCustomLabel() {
+      const val = document.getElementById('tttCustomRange').value;
+      document.getElementById('tttCustomVal').textContent = `${val}%`;
+    }
     function checkTttWin(b) {
       for (const [a,c,d] of wins) {
         if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
@@ -898,6 +923,43 @@
         }
       }
       return best;
+    }
+    function getBestTttMoves(b) {
+      let best = -Infinity;
+      let bestMoves = [];
+      for (let idx = 0; idx < 9; idx++) {
+        if (!b[idx]) {
+          b[idx] = 'O';
+          const sc = minimax(b, false);
+          b[idx] = '';
+          if (sc > best) {
+            best = sc;
+            bestMoves = [idx];
+          } else if (sc === best) {
+            bestMoves.push(idx);
+          }
+        }
+      }
+      return bestMoves;
+    }
+    function pickTttAiMove(mode) {
+      const empty = tttBoard.map((v, idx) => v ? null : idx).filter(v => v !== null);
+      if (!empty.length) return -1;
+
+      // Smartness chance (0.0 to 1.0)
+      let smartChance = 1.0;
+      if (mode === 'easy') smartChance = 0.25;
+      else if (mode === 'medium') smartChance = 0.60;
+      else if (mode === 'hard') smartChance = 0.92; // tiny chance to slip so it's beatable!
+      else if (mode === 'impossible') smartChance = 1.0;
+      else if (mode === 'custom') smartChance = parseInt(document.getElementById('tttCustomRange').value, 10) / 100;
+
+      // Randomize tie-breaking among best moves so the AI isn't predictable
+      if (Math.random() < smartChance) {
+        const bestMoves = getBestTttMoves(tttBoard);
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+      }
+      return empty[Math.floor(Math.random() * empty.length)];
     }
     function renderTtt() {
       const el = document.getElementById('tttBoard');
@@ -941,21 +1003,7 @@
         return;
       }
       renderTtt();
-      let move = -1;
-      if (mode === 'easy') {
-        const empty = tttBoard.map((v,idx) => v ? null : idx).filter(v => v !== null);
-        move = empty[Math.floor(Math.random()*empty.length)];
-      } else {
-        let best = -Infinity;
-        for (let idx = 0; idx < 9; idx++) {
-          if (!tttBoard[idx]) {
-            tttBoard[idx] = 'O';
-            const sc = minimax(tttBoard, false);
-            tttBoard[idx] = '';
-            if (sc > best) { best = sc; move = idx; }
-          }
-        }
-      }
+      const move = pickTttAiMove(mode);
       if (move !== -1) tttBoard[move] = 'O';
       res = checkTttWin(tttBoard);
       if (res) return endTtt(res);
