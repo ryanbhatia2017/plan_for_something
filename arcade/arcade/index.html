@@ -55,6 +55,7 @@
     .btn.green { background: #1e9e5a; }
     .btn.dark { background: #263357; }
     .btn.small { padding: 7px 12px; font-size: 0.85rem; }
+    .btn.tiny { padding: 5px 8px; font-size: 0.78rem; border-radius: 7px; }
     .container {
       width: 100%;
       max-width: 980px;
@@ -151,7 +152,7 @@
     .dot.off { background: var(--warn); box-shadow: none; }
     .online-panel {
       display: none;
-      margin-top: 10px;
+      margin-top: 4px;
       background: #101935;
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 16px;
@@ -160,7 +161,7 @@
     .online-panel.show { display: block; }
     .online-cols {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 14px;
       margin-top: 10px;
     }
@@ -168,6 +169,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       background: rgba(0,0,0,0.28);
       padding: 9px 12px;
@@ -175,6 +177,7 @@
       margin-bottom: 8px;
       font-size: 0.9rem;
     }
+    .invite-btns { display: flex; gap: 4px; flex-wrap: wrap; }
     .invite-banner {
       display: none;
       align-items: center;
@@ -218,10 +221,6 @@
       background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%);
       border-color: rgba(67, 97, 238, 0.85);
     }
-    .score-card.gold {
-      background: linear-gradient(180deg, rgba(243, 156, 18, 0.25) 0%, rgba(243, 156, 18, 0.08) 100%);
-      border-color: rgba(243, 156, 18, 0.85);
-    }
     .score-label {
       font-size: 0.9rem;
       font-weight: 800;
@@ -231,7 +230,6 @@
     }
     .score-card.p1 .score-label { color: #ff9eb0; }
     .score-card.p2 .score-label { color: #a8c0ff; }
-    .score-card.gold .score-label { color: #ffe08a; }
     .score-value {
       font-size: 3.4rem;
       font-weight: 900;
@@ -414,7 +412,7 @@
         <div class="card game-card" onclick="showScreen('reaction')">
           <div class="game-emoji">⚡</div>
           <h2 class="game-title">Reaction-Time Tester</h2>
-          <p class="game-desc">Wait for green and tap fast! 1P, 2P, or vs. Computer Goal.</p>
+          <p class="game-desc">1P, 2P, Goal vs. AI, or live Online Duel!</p>
         </div>
         <div class="card game-card" onclick="showScreen('rps')">
           <div class="game-emoji">✊</div>
@@ -429,12 +427,12 @@
         <div class="card game-card" onclick="showScreen('pong')">
           <div class="game-emoji">🏓</div>
           <h2 class="game-title">Ping Pong</h2>
-          <p class="game-desc">2-Player table rally over a center net! W/A/S/D vs Arrow Keys.</p>
+          <p class="game-desc">Local 2P or live Online Table Rally over the net!</p>
         </div>
         <div class="card game-card" onclick="showScreen('tow')">
           <div class="game-emoji">🪢</div>
           <h2 class="game-title">Tug of War</h2>
-          <p class="game-desc">Spam A vs L on one keyboard! First side to cross wins.</p>
+          <p class="game-desc">Local A vs L or live Online Spam Battle!</p>
         </div>
       </div>
     </section>
@@ -574,7 +572,7 @@
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label">P1 (W A S D)</div>
+            <div class="score-label" id="pongL1">P1 (W A S D)</div>
             <div class="score-value" id="pongS1">0</div>
           </div>
           <div class="score-mid">
@@ -582,7 +580,7 @@
             <div class="score-mid-val" id="pongRally">0</div>
           </div>
           <div class="score-card p2">
-            <div class="score-label">P2 (Arrow Keys)</div>
+            <div class="score-label" id="pongL2">P2 (Arrow Keys)</div>
             <div class="score-value" id="pongS2">0</div>
           </div>
         </div>
@@ -590,6 +588,9 @@
         <div class="pong-wrap">
           <canvas id="pongCanvas" class="pong-canvas" width="900" height="340"></canvas>
         </div>
+        <p class="muted" style="margin:4px 0 0;text-align:center;">
+          Local: P1 <strong>W/A/S/D</strong> vs P2 <strong>Arrow Keys</strong> • Online: Use <strong>W/A/S/D</strong> or <strong>Arrow Keys</strong> to move your own paddle!
+        </p>
       </div>
     </section>
 
@@ -603,7 +604,7 @@
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label">Player 1 (A)</div>
+            <div class="score-label" id="towL1">Player 1 (A)</div>
             <div class="score-value" id="towW1">0</div>
           </div>
           <div class="score-mid">
@@ -611,7 +612,7 @@
             <div class="score-mid-val" id="towRound">1</div>
           </div>
           <div class="score-card p2">
-            <div class="score-label">Player 2 (L)</div>
+            <div class="score-label" id="towL2">Player 2 (L)</div>
             <div class="score-value" id="towW2">0</div>
           </div>
         </div>
@@ -660,7 +661,7 @@
     </section>
   </div>
 
-  <!-- Firebase Compat SDK (works cleanly in single-file GitHub Pages) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -675,8 +676,7 @@
       if (!actx) actx = new AudioCtx();
       const o = actx.createOscillator();
       const g = actx.createGain();
-      o.type = type;
-      o.frequency.value = freq;
+      o.type = type; o.frequency.value = freq;
       g.gain.setValueAtTime(0.08, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
       o.connect(g); g.connect(actx.destination);
@@ -698,7 +698,7 @@
       beep(520, 0.06);
     }
 
-    // ---- Firebase Online, Friends & Match Invites ----
+    // ---- Firebase Online, Friends & ALL 5 Games Live Invites ----
     const firebaseConfig = {
       apiKey: "AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",
       authDomain: "ryans-game-arcade.firebaseapp.com",
@@ -713,25 +713,19 @@
     const fbAuth = firebase.auth();
     const fbDb = firebase.database();
 
-    let myUid = null;
-    let myCode = null;
+    let myUid = null, myCode = null;
     let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
-    let onlinePlayersMap = {};
-    let friendsMap = {};
-    let pendingInvite = null;
+    let onlinePlayersMap = {}, friendsMap = {}, pendingInvite = null;
     let activeMatch = null; // { roomId, game, role: 'host'|'guest', opponentUid, opponentName }
     let matchRef = null;
+    let lastPongSync = 0;
 
-    function toggleOnlinePanel() {
-      document.getElementById('onlinePanel').classList.toggle('show');
-    }
-
+    function toggleOnlinePanel() { document.getElementById('onlinePanel').classList.toggle('show'); }
     function copyFriendCode() {
       if (!myCode) return;
       navigator.clipboard?.writeText(myCode);
       alert(`Copied friend code: ${myCode}`);
     }
-
     function saveDisplayName() {
       const val = document.getElementById('nameInput').value.trim();
       if (!val || !myUid) return;
@@ -741,22 +735,13 @@
       updatePresenceGame(currentScreen);
       beep(660, 0.08);
     }
-
     function updatePresenceGame(screenId) {
       if (!myUid) return;
       const gameLabel = activeMatch ? `In ${activeMatch.game.toUpperCase()} match` : (screenId === 'home' ? 'In Lobby' : screenId);
       const pRef = fbDb.ref(`presence/${myUid}`);
-      pRef.set({
-        uid: myUid,
-        code: myCode,
-        name: myName,
-        game: gameLabel,
-        online: true,
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      });
+      pRef.set({ uid: myUid, code: myCode, name: myName, game: gameLabel, online: true, updatedAt: firebase.database.ServerValue.TIMESTAMP });
       pRef.onDisconnect().remove();
     }
-
     function sendFriendRequest() {
       const rawCode = document.getElementById('addFriendInput').value.trim().toUpperCase();
       if (!rawCode || !myUid) return;
@@ -764,49 +749,32 @@
       fbDb.ref(`codes/${rawCode}`).once('value', snap => {
         const targetUid = snap.val();
         if (!targetUid) return alert('Friend code not found. Make sure they opened the arcade once!');
-        fbDb.ref(`friendRequests/${targetUid}/${myUid}`).set({
-          fromUid: myUid,
-          fromCode: myCode,
-          fromName: myName
-        });
+        fbDb.ref(`friendRequests/${targetUid}/${myUid}`).set({ fromUid: myUid, fromCode: myCode, fromName: myName });
         document.getElementById('addFriendInput').value = '';
         alert('Friend request sent!');
       });
     }
-
     function acceptFriendRequest(fromUid, fromName, fromCode) {
       fbDb.ref(`friends/${myUid}/${fromUid}`).set({ uid: fromUid, name: fromName, code: fromCode });
       fbDb.ref(`friends/${fromUid}/${myUid}`).set({ uid: myUid, name: myName, code: myCode });
       fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove();
     }
-
-    function declineFriendRequest(fromUid) {
-      fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove();
-    }
+    function declineFriendRequest(fromUid) { fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove(); }
 
     function sendGameInvite(targetUid, game) {
       if (!myUid || targetUid === myUid) return;
       const roomId = `room_${myUid.slice(0,6)}_${targetUid.slice(0,6)}_${Date.now()}`;
-      fbDb.ref(`invites/${targetUid}`).set({
-        fromUid: myUid,
-        fromName: myName,
-        game,
-        roomId,
-        createdAt: Date.now()
-      });
+      fbDb.ref(`invites/${targetUid}`).set({ fromUid: myUid, fromName: myName, game, roomId, createdAt: Date.now() });
       joinOnlineMatch(roomId, game, 'host', targetUid, onlinePlayersMap[targetUid]?.name || 'Friend');
-      alert(`Invite sent for ${game.toUpperCase()}! Waiting for them to accept...`);
+      document.getElementById('onlinePanel').classList.remove('show');
     }
-
     function acceptInvite() {
       if (!pendingInvite) return;
-      const inv = pendingInvite;
-      pendingInvite = null;
+      const inv = pendingInvite; pendingInvite = null;
       document.getElementById('inviteBanner').classList.remove('show');
       fbDb.ref(`invites/${myUid}`).remove();
       joinOnlineMatch(inv.roomId, inv.game, 'guest', inv.fromUid, inv.fromName);
     }
-
     function declineInvite() {
       pendingInvite = null;
       document.getElementById('inviteBanner').classList.remove('show');
@@ -819,17 +787,16 @@
       document.getElementById('leaveMatchBtn').style.display = 'inline-block';
       showScreen(game);
       matchRef = fbDb.ref(`matches/${roomId}`);
+      const p1Name = role === 'host' ? myName : opponentName;
+      const p2Name = role === 'guest' ? myName : opponentName;
 
       if (game === 'ttt') {
         document.getElementById('tttMode').value = '2p';
-        document.getElementById('tttXLabel').textContent = role === 'host' ? `${myName} (X)` : `${opponentName} (X)`;
-        document.getElementById('tttOLabel').textContent = role === 'guest' ? `${myName} (O)` : `${opponentName} (O)`;
-        if (role === 'host') {
-          matchRef.set({ board: Array(9).fill(''), turn: 'X', status: 'Online match started!' });
-        }
+        document.getElementById('tttXLabel').textContent = `${p1Name} (X)`;
+        document.getElementById('tttOLabel').textContent = `${p2Name} (O)`;
+        if (role === 'host') matchRef.set({ board: Array(9).fill(''), turn: 'X' });
         matchRef.on('value', snap => {
-          const data = snap.val();
-          if (!data) return;
+          const data = snap.val(); if (!data) return;
           tttBoard = data.board || Array(9).fill('');
           tttTurn = data.turn || 'X';
           tttOver = !!checkTttWin(tttBoard);
@@ -846,28 +813,106 @@
       } else if (game === 'rps') {
         rpsMode = 'online';
         document.getElementById('rpsModeBtn').textContent = 'Mode: Online Match';
-        document.getElementById('rpsS1Label').textContent = role === 'host' ? myName : opponentName;
-        document.getElementById('rpsS2Label').textContent = role === 'guest' ? myName : opponentName;
-        document.getElementById('rpsP1Label').textContent = (role === 'host' ? myName : opponentName).toUpperCase();
-        document.getElementById('rpsP2Label').textContent = (role === 'guest' ? myName : opponentName).toUpperCase();
-        if (role === 'host') {
-          matchRef.set({ p1: null, p2: null, round: 1 });
-        }
+        document.getElementById('rpsS1Label').textContent = p1Name;
+        document.getElementById('rpsS2Label').textContent = p2Name;
+        document.getElementById('rpsP1Label').textContent = p1Name.toUpperCase();
+        document.getElementById('rpsP2Label').textContent = p2Name.toUpperCase();
+        if (role === 'host') matchRef.set({ p1: null, p2: null, round: 1 });
         matchRef.on('value', snap => {
-          const data = snap.val();
-          if (!data) return;
+          const data = snap.val(); if (!data) return;
           document.getElementById('rpsP1Hand').textContent = data.p1 ? (data.p2 ? rpsEmoji[data.p1] : '✅') : '❔';
           document.getElementById('rpsP2Hand').textContent = data.p2 ? (data.p1 ? rpsEmoji[data.p2] : '✅') : '❔';
           if (data.p1 && data.p2) {
             const w = rpsWinner(data.p1, data.p2);
-            const st = document.getElementById('rpsStatus');
-            if (w === 0) st.textContent = `🤝 Tie! (${rpsEmoji[data.p1]} vs ${rpsEmoji[data.p2]})`;
-            else if (w === 1) st.textContent = `🏆 ${role === 'host' ? myName : opponentName} wins round!`;
-            else st.textContent = `🏆 ${role === 'guest' ? myName : opponentName} wins round!`;
-            if (role === 'host') {
-              setTimeout(() => matchRef.update({ p1: null, p2: null, round: (data.round || 1) + 1 }), 1800);
-            }
+            document.getElementById('rpsStatus').textContent = w === 0 ? `🤝 Tie!` : (w === 1 ? `🏆 ${p1Name} wins!` : `🏆 ${p2Name} wins!`);
+            if (role === 'host') setTimeout(() => matchRef && matchRef.update({ p1: null, p2: null, round: (data.round || 1) + 1 }), 1800);
           }
+        });
+      } else if (game === 'reaction') {
+        reactMode = 'online';
+        document.getElementById('reactModeBtn').textContent = 'Mode: Online Duel';
+        document.getElementById('reactGoalBar').classList.remove('show');
+        document.getElementById('reactL1').textContent = p1Name;
+        document.getElementById('reactL2').textContent = p2Name;
+        document.getElementById('reactMidLabel').textContent = 'STATUS';
+        document.getElementById('reactMidVal').textContent = 'LIVE';
+        if (role === 'host') matchRef.set({ state: 'idle', s1: 0, s2: 0, goAt: 0, p1Time: null, p2Time: null, msg: 'Host: click Start Round!' });
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          document.getElementById('reactV1').textContent = d.s1 || 0;
+          document.getElementById('reactV2').textContent = d.s2 || 0;
+          const box = document.getElementById('reactionBox');
+          clearTimeout(reactTimer);
+          if (d.state === 'waiting') {
+            reactState = 'waiting';
+            box.className = 'reaction-box wait';
+            box.textContent = 'Wait for green... (Online Duel)';
+            const delay = Math.max(0, (d.goAt || Date.now()) - Date.now());
+            reactTimer = setTimeout(() => {
+              if (activeMatch && activeMatch.game === 'reaction') {
+                reactState = 'go';
+                reactStart = performance.now();
+                box.className = 'reaction-box go';
+                box.textContent = 'NOW! Click or press SPACE!';
+                beep(880, 0.12);
+              }
+            }, delay);
+          } else if (d.state === 'done' || d.state === 'idle') {
+            reactState = 'idle';
+            box.className = 'reaction-box';
+            box.textContent = d.msg || 'Click "Start Round" to duel!';
+          }
+        });
+      } else if (game === 'pong') {
+        document.getElementById('pongL1').textContent = p1Name;
+        document.getElementById('pongL2').textContent = p2Name;
+        document.getElementById('pongStatus').textContent = role === 'host'
+          ? 'You are Left Paddle (Red) — press Serve / Space!'
+          : 'You are Right Paddle (Blue) — move with W/S or Arrows!';
+        if (role === 'host') {
+          matchRef.set({
+            running: false, s1: 0, s2: 0, rally: 0,
+            bx: W / 2, by: H * 0.28,
+            p1x: 55, p1y: H / 2 - padH / 2,
+            p2x: W - 55 - padW, p2y: H / 2 - padH / 2,
+            status: 'Press "Serve / Restart Rally" or Space!'
+          });
+        }
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          if (role === 'guest') {
+            pongRunning = !!d.running;
+            ball.x = d.bx ?? ball.x;
+            ball.y = d.by ?? ball.y;
+            p1.x = d.p1x ?? p1.x;
+            p1.y = d.p1y ?? p1.y;
+            pongS1 = d.s1 || 0; pongS2 = d.s2 || 0; pongRally = d.rally || 0;
+            document.getElementById('pongS1').textContent = pongS1;
+            document.getElementById('pongS2').textContent = pongS2;
+            document.getElementById('pongRally').textContent = pongRally;
+            if (d.status) document.getElementById('pongStatus').textContent = d.status;
+          } else {
+            p2.x = d.p2x ?? p2.x;
+            p2.y = d.p2y ?? p2.y;
+          }
+        });
+      } else if (game === 'tow') {
+        document.getElementById('towL1').textContent = `${p1Name} (Red)`;
+        document.getElementById('towL2').textContent = `${p2Name} (Blue)`;
+        if (role === 'host') {
+          matchRef.set({ pos: 0, w1: 0, w2: 0, active: false, status: 'Host: click Start / Rematch!' });
+        }
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          towPos = d.pos || 0;
+          towW1 = d.w1 || 0;
+          towW2 = d.w2 || 0;
+          towActive = !!d.active;
+          document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
+          document.getElementById('towW1').textContent = towW1;
+          document.getElementById('towW2').textContent = towW2;
+          document.getElementById('towRound').textContent = towW1 + towW2 + 1;
+          document.getElementById('towStatus').textContent = d.status || 'SPAM your pull key or button!';
         });
       }
     }
@@ -877,48 +922,47 @@
       matchRef = null;
       activeMatch = null;
       document.getElementById('leaveMatchBtn').style.display = 'none';
-      if (rpsMode === 'online') {
-        rpsMode = 'ai';
-        document.getElementById('rpsModeBtn').textContent = 'Mode: vs. Computer';
-      }
+      if (rpsMode === 'online') { rpsMode = 'ai'; document.getElementById('rpsModeBtn').textContent = 'Mode: vs. Computer'; }
+      if (reactMode === 'online') { reactMode = '1p'; document.getElementById('reactModeBtn').textContent = 'Mode: 1P (Space)'; }
       updatePresenceGame(currentScreen);
+    }
+
+    function inviteButtonsHtml(uid) {
+      return `<div class="invite-btns">
+        <button class="btn tiny" onclick="sendGameInvite('${uid}','pong')">🏓 Pong</button>
+        <button class="btn pink tiny" onclick="sendGameInvite('${uid}','reaction')">⚡ React</button>
+        <button class="btn green tiny" onclick="sendGameInvite('${uid}','tow')">🪢 Tow</button>
+        <button class="btn dark tiny" onclick="sendGameInvite('${uid}','ttt')">❌ TTT</button>
+        <button class="btn dark tiny" onclick="sendGameInvite('${uid}','rps')">✊ RPS</button>
+      </div>`;
     }
 
     function renderOnlineUI() {
       const players = Object.values(onlinePlayersMap);
       document.getElementById('onlineCountText').textContent = `(${players.length} online)`;
       const listEl = document.getElementById('onlinePlayersList');
-      if (!players.length) {
-        listEl.innerHTML = '<p class="muted">No one else online right now.</p>';
-      } else {
-        listEl.innerHTML = players.map(p => {
-          const isMe = p.uid === myUid;
-          return `<div class="roster-item">
-            <div><strong>${escapeHtml(p.name)}</strong> ${isMe ? '(You)' : ''}<br><span class="muted">${escapeHtml(p.game || 'In Lobby')} • Code: ${escapeHtml(p.code || '')}</span></div>
-            ${isMe ? '' : `<div style="display:flex;gap:4px;">
-              <button class="btn small" onclick="sendGameInvite('${p.uid}','ttt')">Invite TTT</button>
-              <button class="btn pink small" onclick="sendGameInvite('${p.uid}','rps')">Invite RPS</button>
-            </div>`}
-          </div>`;
-        }).join('');
-      }
+      listEl.innerHTML = !players.length
+        ? '<p class="muted">No one else online right now.</p>'
+        : players.map(p => {
+            const isMe = p.uid === myUid;
+            return `<div class="roster-item">
+              <div><strong>${escapeHtml(p.name)}</strong> ${isMe ? '(You)' : ''}<br><span class="muted">${escapeHtml(p.game || 'In Lobby')} • ${escapeHtml(p.code || '')}</span></div>
+              ${isMe ? '' : inviteButtonsHtml(p.uid)}
+            </div>`;
+          }).join('');
 
       const friendsEl = document.getElementById('friendsList');
       const friends = Object.values(friendsMap);
-      if (!friends.length) {
-        friendsEl.innerHTML = '<p class="muted">No friends yet. Share your code or add a friend!</p>';
-      } else {
-        friendsEl.innerHTML = friends.map(f => {
-          const live = onlinePlayersMap[f.uid];
-          const status = live ? `🟢 ${escapeHtml(live.game || 'Online')}` : '⚪ Offline';
-          return `<div class="roster-item">
-            <div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${status}</span></div>
-            ${live ? `<button class="btn small" onclick="sendGameInvite('${f.uid}','ttt')">Play TTT</button>` : ''}
-          </div>`;
-        }).join('');
-      }
+      friendsEl.innerHTML = !friends.length
+        ? '<p class="muted">No friends yet. Share your code or add a friend!</p>'
+        : friends.map(f => {
+            const live = onlinePlayersMap[f.uid];
+            return `<div class="roster-item">
+              <div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${live ? `🟢 ${escapeHtml(live.game || 'Online')}` : '⚪ Offline'}</span></div>
+              ${live ? inviteButtonsHtml(f.uid) : ''}
+            </div>`;
+          }).join('');
     }
-
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
@@ -928,41 +972,25 @@
       document.getElementById('nameInput').value = myName;
       document.getElementById('onlineDot').classList.remove('off');
       document.getElementById('onlineStatusText').textContent = 'Connected';
-
       fbDb.ref(`users/${myUid}/code`).once('value', snap => {
-        if (snap.val()) {
-          myCode = snap.val();
-        } else {
-          myCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-          fbDb.ref(`users/${myUid}`).set({ name: myName, code: myCode });
-        }
+        if (snap.val()) myCode = snap.val();
+        else { myCode = Math.random().toString(36).substring(2, 8).toUpperCase(); fbDb.ref(`users/${myUid}`).set({ name: myName, code: myCode }); }
         fbDb.ref(`codes/${myCode}`).set(myUid);
         document.getElementById('myFriendCode').textContent = myCode;
         updatePresenceGame(currentScreen);
       });
-
-      fbDb.ref('presence').on('value', snap => {
-        onlinePlayersMap = snap.val() || {};
-        renderOnlineUI();
-      });
-
-      fbDb.ref(`friends/${myUid}`).on('value', snap => {
-        friendsMap = snap.val() || {};
-        renderOnlineUI();
-      });
-
+      fbDb.ref('presence').on('value', snap => { onlinePlayersMap = snap.val() || {}; renderOnlineUI(); });
+      fbDb.ref(`friends/${myUid}`).on('value', snap => { friendsMap = snap.val() || {}; renderOnlineUI(); });
       fbDb.ref(`friendRequests/${myUid}`).on('value', snap => {
         const reqs = Object.values(snap.val() || {});
-        const el = document.getElementById('friendRequestsList');
-        el.innerHTML = reqs.map(r => `<div class="roster-item">
+        document.getElementById('friendRequestsList').innerHTML = reqs.map(r => `<div class="roster-item">
           <div><strong>${escapeHtml(r.fromName)}</strong> wants to be friends!</div>
           <div style="display:flex;gap:4px;">
-            <button class="btn green small" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button>
-            <button class="btn dark small" onclick="declineFriendRequest('${r.fromUid}')">Decline</button>
+            <button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button>
+            <button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button>
           </div>
         </div>`).join('');
       });
-
       fbDb.ref(`invites/${myUid}`).on('value', snap => {
         const inv = snap.val();
         if (inv && Date.now() - (inv.createdAt || 0) < 120000) {
@@ -975,7 +1003,7 @@
         }
       });
     }).catch(err => {
-      document.getElementById('onlineStatusText').textContent = 'Offline mode (check Firebase Auth/DB)';
+      document.getElementById('onlineStatusText').textContent = 'Offline mode';
       console.warn(err);
     });
 
@@ -1004,38 +1032,38 @@
     }
     function updateReactBoard() {
       if (reactMode === '1p') {
-        document.getElementById('reactL1').textContent = 'Best Time';
-        document.getElementById('reactV1').textContent = reactBest !== null ? reactBest : '--';
-        document.getElementById('reactMidLabel').textContent = 'LAST MS';
-        document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
-        document.getElementById('reactL2').textContent = 'Rounds';
-        document.getElementById('reactV2').textContent = reactRounds;
+        document.getElementById('reactL1').textContent = 'Best Time'; document.getElementById('reactV1').textContent = reactBest !== null ? reactBest : '--';
+        document.getElementById('reactMidLabel').textContent = 'LAST MS'; document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
+        document.getElementById('reactL2').textContent = 'Rounds'; document.getElementById('reactV2').textContent = reactRounds;
       } else if (reactMode === '2p') {
-        document.getElementById('reactL1').textContent = 'Player 1 (A)';
-        document.getElementById('reactV1').textContent = reactW1;
-        document.getElementById('reactMidLabel').textContent = 'LAST MS';
-        document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
-        document.getElementById('reactL2').textContent = 'Player 2 (L)';
-        document.getElementById('reactV2').textContent = reactW2;
-      } else {
-        document.getElementById('reactL1').textContent = 'Your Time (ms)';
-        document.getElementById('reactV1').textContent = reactLast !== null ? reactLast : '--';
-        document.getElementById('reactMidLabel').textContent = 'PASS / FAIL';
-        document.getElementById('reactMidVal').textContent = `${reactPass}-${reactFail}`;
-        document.getElementById('reactL2').textContent = 'Goal (ms)';
-        document.getElementById('reactV2').textContent = reactGoal;
+        document.getElementById('reactL1').textContent = 'Player 1 (A)'; document.getElementById('reactV1').textContent = reactW1;
+        document.getElementById('reactMidLabel').textContent = 'LAST MS'; document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
+        document.getElementById('reactL2').textContent = 'Player 2 (L)'; document.getElementById('reactV2').textContent = reactW2;
+      } else if (reactMode === 'ai') {
+        document.getElementById('reactL1').textContent = 'Your Time (ms)'; document.getElementById('reactV1').textContent = reactLast !== null ? reactLast : '--';
+        document.getElementById('reactMidLabel').textContent = 'PASS / FAIL'; document.getElementById('reactMidVal').textContent = `${reactPass}-${reactFail}`;
+        document.getElementById('reactL2').textContent = 'Goal (ms)'; document.getElementById('reactV2').textContent = reactGoal;
       }
     }
     function toggleReactMode() {
+      if (activeMatch && activeMatch.game === 'reaction') return;
       reactMode = reactMode === '1p' ? '2p' : (reactMode === '2p' ? 'ai' : '1p');
-      const btn = document.getElementById('reactModeBtn');
-      const bar = document.getElementById('reactGoalBar');
-      btn.textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : (reactMode === '2p' ? 'Mode: 2P (A vs L)' : 'Mode: vs. Computer (Goal)');
-      bar.classList.toggle('show', reactMode === 'ai');
+      document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : (reactMode === '2p' ? 'Mode: 2P (A vs L)' : 'Mode: vs. Computer (Goal)');
+      document.getElementById('reactGoalBar').classList.toggle('show', reactMode === 'ai');
       updateReactBoard();
     }
-    function resetReactScores() { reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0; updateReactBoard(); }
+    function resetReactScores() {
+      if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
+        matchRef.update({ s1: 0, s2: 0, state: 'idle', msg: 'Scores reset! Click Start Round!' });
+        return;
+      }
+      reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0; updateReactBoard();
+    }
     function startReaction() {
+      if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
+        matchRef.update({ state: 'waiting', goAt: Date.now() + Math.round(getTrickyDelay()), msg: 'Wait for green...' });
+        return;
+      }
       clearTimeout(reactTimer);
       const box = document.getElementById('reactionBox');
       box.className = 'reaction-box wait'; box.textContent = 'Wait for green...';
@@ -1047,6 +1075,32 @@
       }, getTrickyDelay());
     }
     function handleReactionClick(who = 'P1') {
+      if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
+        const isHost = activeMatch.role === 'host';
+        if (reactState === 'waiting') {
+          matchRef.transaction(d => {
+            if (!d || d.state !== 'waiting') return d;
+            d.state = 'done';
+            if (isHost) { d.s2 = (d.s2 || 0) + 1; d.msg = `${myName} false-started! ${activeMatch.opponentName} wins round!`; }
+            else { d.s1 = (d.s1 || 0) + 1; d.msg = `${myName} false-started! ${activeMatch.opponentName} wins round!`; }
+            return d;
+          });
+          beep(200, 0.2, 'sawtooth');
+        } else if (reactState === 'go') {
+          const ms = Math.round(performance.now() - reactStart);
+          reactState = 'idle';
+          matchRef.transaction(d => {
+            if (!d || d.state !== 'waiting') return d;
+            d.state = 'done';
+            if (isHost) d.s1 = (d.s1 || 0) + 1;
+            else d.s2 = (d.s2 || 0) + 1;
+            d.msg = `🏆 ${myName} wins in ${ms} ms!`;
+            return d;
+          });
+          beep(700, 0.16);
+        }
+        return;
+      }
       const box = document.getElementById('reactionBox');
       if (reactState === 'waiting') {
         clearTimeout(reactTimer); reactState = 'idle'; box.className = 'reaction-box';
@@ -1076,33 +1130,23 @@
       document.getElementById('rpsP2Label').textContent = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
     }
     function resetRps() { rpsS1 = rpsS2 = rpsTies = 0; document.getElementById('rpsS1').textContent = document.getElementById('rpsS2').textContent = document.getElementById('rpsTies').textContent = '0'; }
-    function rpsWinner(a, b) {
-      if (a === b) return 0;
-      return ((a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper')) ? 1 : 2;
-    }
+    function rpsWinner(a, b) { if (a === b) return 0; return ((a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper')) ? 1 : 2; }
     function finishRps(a, b) {
       const w = rpsWinner(a, b);
       document.getElementById('rpsP1Hand').textContent = rpsEmoji[a];
       document.getElementById('rpsP2Hand').textContent = rpsEmoji[b];
       if (w === 0) rpsTies++; else if (w === 1) rpsS1++; else rpsS2++;
-      document.getElementById('rpsS1').textContent = rpsS1;
-      document.getElementById('rpsS2').textContent = rpsS2;
-      document.getElementById('rpsTies').textContent = rpsTies;
+      document.getElementById('rpsS1').textContent = rpsS1; document.getElementById('rpsS2').textContent = rpsS2; document.getElementById('rpsTies').textContent = rpsTies;
       document.getElementById('rpsStatus').textContent = w === 0 ? "🤝 Tie!" : (w === 1 ? "🏆 Player 1 Wins!" : "🏆 Player 2 / AI Wins!");
     }
     function playRps(choice) {
       if (activeMatch && activeMatch.game === 'rps' && matchRef) {
-        const field = activeMatch.role === 'host' ? 'p1' : 'p2';
-        matchRef.update({ [field]: choice });
+        matchRef.update({ [activeMatch.role === 'host' ? 'p1' : 'p2']: choice });
         document.getElementById('rpsStatus').textContent = 'Pick locked in! Waiting for friend...';
         return;
       }
-      if (rpsMode === 'ai') {
-        const opts = ['rock','paper','scissors'];
-        finishRps(choice, opts[Math.floor(Math.random()*3)]);
-      } else {
-        document.getElementById('rpsStatus').textContent = '2P mode: use A/S/D vs J/K/L!';
-      }
+      if (rpsMode === 'ai') finishRps(choice, ['rock','paper','scissors'][Math.floor(Math.random()*3)]);
+      else document.getElementById('rpsStatus').textContent = '2P mode: use A/S/D vs J/K/L!';
     }
 
     // ---- Tic-Tac-Toe ----
@@ -1110,10 +1154,7 @@
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     function onTttModeChange() { document.getElementById('tttCustomBar').classList.toggle('show', document.getElementById('tttMode').value === 'custom'); resetTtt(); }
     function updateTttCustomLabel() { document.getElementById('tttCustomVal').textContent = `${document.getElementById('tttCustomRange').value}%`; }
-    function checkTttWin(b) {
-      for (const [a,c,d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-      return b.includes('') ? null : 'tie';
-    }
+    function checkTttWin(b) { for (const [a,c,d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.includes('') ? null : 'tie'; }
     function minimax(b, isMax) {
       const res = checkTttWin(b);
       if (res === 'O') return 10; if (res === 'X') return -10; if (res === 'tie') return 0;
@@ -1137,9 +1178,7 @@
     }
     function resetTtt() {
       tttBoard = Array(9).fill(''); tttTurn = 'X'; tttOver = false;
-      if (activeMatch && activeMatch.game === 'ttt' && matchRef) {
-        matchRef.set({ board: tttBoard, turn: 'X' });
-      }
+      if (activeMatch && activeMatch.game === 'ttt' && matchRef) matchRef.set({ board: tttBoard, turn: 'X' });
       renderTtt();
     }
     function resetTttScores() { tttWX = tttWO = tttTies = 0; document.getElementById('tttWX').textContent = document.getElementById('tttWO').textContent = document.getElementById('tttTies').textContent = '0'; }
@@ -1149,8 +1188,7 @@
         const myMark = activeMatch.role === 'host' ? 'X' : 'O';
         if (tttTurn !== myMark) return;
         tttBoard[i] = myMark;
-        const nextTurn = myMark === 'X' ? 'O' : 'X';
-        matchRef.update({ board: tttBoard, turn: nextTurn });
+        matchRef.update({ board: tttBoard, turn: myMark === 'X' ? 'O' : 'X' });
         return;
       }
       tttBoard[i] = tttTurn;
@@ -1169,22 +1207,64 @@
     }
     renderTtt();
 
-    // ---- Ping Pong ----
+    // ---- Ping Pong (Local + Online) ----
     const pongCanvas = document.getElementById('pongCanvas'), pctx = pongCanvas.getContext('2d');
     const W = pongCanvas.width, H = pongCanvas.height, netX = W/2, netTop = H*0.56, padW = 14, padH = 74;
     let pongS1 = 0, pongS2 = 0, pongRally = 0, pongRunning = false;
     let p1 = { x: 55, y: H/2 - padH/2 }, p2 = { x: W - 55 - padW, y: H/2 - padH/2 };
     let ball = { x: W/2, y: H*0.28, r: 10, vx: 0, vy: 0 };
     const keysDown = new Set();
-    function startPongServe() { p1.x = 55; p1.y = H/2 - padH/2; p2.x = W - 55 - padW; p2.y = H/2 - padH/2; ball.x = W/2; ball.y = H*0.28; ball.vx = (Math.random()<0.5?-1:1)*5.4; ball.vy = (Math.random()<0.5?-1:1)*3.2; pongRally = 0; pongRunning = true; }
-    function resetPongScores() { pongS1 = pongS2 = pongRally = 0; pongRunning = false; ball.vx = ball.vy = 0; document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = document.getElementById('pongRally').textContent = '0'; }
+
+    function startPongServe() {
+      p1.x = 55; p1.y = H/2 - padH/2; p2.x = W - 55 - padW; p2.y = H/2 - padH/2;
+      ball.x = W/2; ball.y = H*0.28; ball.vx = (Math.random()<0.5?-1:1)*5.4; ball.vy = (Math.random()<0.5?-1:1)*3.2;
+      pongRally = 0; pongRunning = true;
+      document.getElementById('pongStatus').textContent = 'RALLY ON!';
+      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host' && matchRef) {
+        matchRef.update({ running: true, bx: ball.x, by: ball.y, rally: 0, status: 'RALLY ON!' });
+      }
+    }
+    function resetPongScores() {
+      pongS1 = pongS2 = pongRally = 0; pongRunning = false; ball.vx = ball.vy = 0;
+      document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = document.getElementById('pongRally').textContent = '0';
+      if (activeMatch && activeMatch.game === 'pong' && matchRef) {
+        matchRef.update({ running: false, s1: 0, s2: 0, rally: 0, status: 'Scores reset!' });
+      }
+    }
     function updatePong() {
       const sp = 6.5;
-      if (pongRunning) {
+      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
+      const isGuest = isOnlinePong && activeMatch.role === 'guest';
+
+      if (isOnlinePong) {
+        if (isGuest) {
+          // Guest moves their own (right) paddle with W/A/S/D or Arrows
+          if (keysDown.has('w') || keysDown.has('arrowup')) p2.y -= sp;
+          if (keysDown.has('s') || keysDown.has('arrowdown')) p2.y += sp;
+          if (keysDown.has('a') || keysDown.has('arrowleft')) p2.x -= sp * 0.75;
+          if (keysDown.has('d') || keysDown.has('arrowright')) p2.x += sp * 0.75;
+          p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x));
+          p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
+          if (Date.now() - lastPongSync > 45) {
+            lastPongSync = Date.now();
+            matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
+          }
+        } else {
+          // Host moves left paddle with W/A/S/D or Arrows
+          if (keysDown.has('w') || keysDown.has('arrowup')) p1.y -= sp;
+          if (keysDown.has('s') || keysDown.has('arrowdown')) p1.y += sp;
+          if (keysDown.has('a') || keysDown.has('arrowleft')) p1.x -= sp * 0.75;
+          if (keysDown.has('d') || keysDown.has('arrowright')) p1.x += sp * 0.75;
+        }
+      } else if (pongRunning) {
+        // Local 2P
         if (keysDown.has('w')) p1.y -= sp; if (keysDown.has('s')) p1.y += sp;
         if (keysDown.has('a')) p1.x -= sp*0.75; if (keysDown.has('d')) p1.x += sp*0.75;
         if (keysDown.has('arrowup')) p2.y -= sp; if (keysDown.has('arrowdown')) p2.y += sp;
         if (keysDown.has('arrowleft')) p2.x -= sp*0.75; if (keysDown.has('arrowright')) p2.x += sp*0.75;
+      }
+
+      if (!isGuest && pongRunning) {
         p1.x = Math.max(18, Math.min(netX - padW - 14, p1.x)); p1.y = Math.max(12, Math.min(H - padH - 12, p1.y));
         p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x)); p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
         ball.x += ball.vx; ball.y += ball.vy;
@@ -1193,9 +1273,21 @@
         if (ball.y + ball.r > netTop && Math.abs(ball.x - netX) < ball.r + 4) ball.vx = -ball.vx * 0.85;
         if (ball.vx < 0 && ball.x - ball.r <= p1.x + padW && ball.y + ball.r >= p1.y && ball.y - ball.r <= p1.y + padH) { ball.vx = Math.abs(ball.vx)*1.04; pongRally++; document.getElementById('pongRally').textContent = pongRally; }
         if (ball.vx > 0 && ball.x + ball.r >= p2.x && ball.y + ball.r >= p2.y && ball.y - ball.r <= p2.y + padH) { ball.vx = -Math.abs(ball.vx)*1.04; pongRally++; document.getElementById('pongRally').textContent = pongRally; }
-        if (ball.x + ball.r < 0) { pongRunning = false; pongS2++; document.getElementById('pongS2').textContent = pongS2; }
-        else if (ball.x - ball.r > W) { pongRunning = false; pongS1++; document.getElementById('pongS1').textContent = pongS1; }
+
+        if (ball.x + ball.r < 0) {
+          pongRunning = false; pongS2++; document.getElementById('pongS2').textContent = pongS2;
+          document.getElementById('pongStatus').textContent = 'Point Player 2!';
+          if (isOnlinePong) matchRef.update({ running: false, s2: pongS2, status: 'Point Player 2!' });
+        } else if (ball.x - ball.r > W) {
+          pongRunning = false; pongS1++; document.getElementById('pongS1').textContent = pongS1;
+          document.getElementById('pongStatus').textContent = 'Point Player 1!';
+          if (isOnlinePong) matchRef.update({ running: false, s1: pongS1, status: 'Point Player 1!' });
+        } else if (isOnlinePong && Date.now() - lastPongSync > 45) {
+          lastPongSync = Date.now();
+          matchRef.update({ bx: Math.round(ball.x), by: Math.round(ball.y), p1x: Math.round(p1.x), p1y: Math.round(p1.y), rally: pongRally });
+        }
       }
+
       pctx.clearRect(0, 0, W, H);
       pctx.fillStyle = '#0f3460'; pctx.fillRect(0, 0, W, H);
       pctx.fillStyle = 'rgba(255,255,255,0.22)'; pctx.fillRect(netX - 3, netTop, 6, H - netTop);
@@ -1206,30 +1298,61 @@
     }
     requestAnimationFrame(updatePong);
 
-    // ---- Tug of War ----
+    // ---- Tug of War (Local + Online) ----
     let towPos = 0, towActive = false, towW1 = 0, towW2 = 0, towCd = null;
     function startTow() {
       clearInterval(towCd); towPos = 0; towActive = false;
       document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
-      let c = 3; document.getElementById('towStatus').textContent = `Get ready... ${c}`;
-      towCd = setInterval(() => { if (--c > 0) document.getElementById('towStatus').textContent = `Get ready... ${c}`; else { clearInterval(towCd); towActive = true; document.getElementById('towStatus').textContent = 'PULL! SPAM A vs L!'; } }, 700);
+      let c = 3;
+      const isOnlineTow = activeMatch && activeMatch.game === 'tow' && matchRef;
+      if (isOnlineTow) matchRef.update({ pos: 0, active: false, status: `Get ready... ${c}` });
+      else document.getElementById('towStatus').textContent = `Get ready... ${c}`;
+      towCd = setInterval(() => {
+        if (--c > 0) {
+          if (isOnlineTow) matchRef.update({ status: `Get ready... ${c}` });
+          else document.getElementById('towStatus').textContent = `Get ready... ${c}`;
+        } else {
+          clearInterval(towCd); towActive = true;
+          if (isOnlineTow) matchRef.update({ active: true, status: 'PULL! SPAM A, L, or Button!' });
+          else document.getElementById('towStatus').textContent = 'PULL! SPAM A vs L!';
+        }
+      }, 700);
     }
     function pullTow(dir) {
-      if (!towActive) return; towPos += dir * 7;
+      if (!towActive) return;
+      if (activeMatch && activeMatch.game === 'tow' && matchRef) {
+        const myDir = activeMatch.role === 'host' ? -1 : 1;
+        matchRef.transaction(d => {
+          if (!d || !d.active) return d;
+          d.pos = (d.pos || 0) + myDir * 7;
+          if (d.pos <= -100) { d.active = false; d.w1 = (d.w1 || 0) + 1; d.status = `🏆 Red Team WINS!`; }
+          else if (d.pos >= 100) { d.active = false; d.w2 = (d.w2 || 0) + 1; d.status = `🏆 Blue Team WINS!`; }
+          return d;
+        });
+        beep(myDir < 0 ? 520 : 620, 0.04, 'triangle');
+        return;
+      }
+      towPos += dir * 7;
       document.getElementById('towRig').setAttribute('transform', `translate(${towPos*1.15},0)`);
       if (towPos <= -100) { towActive = false; towW1++; document.getElementById('towW1').textContent = towW1; document.getElementById('towStatus').textContent = '🏆 Player 1 WINS!'; }
       else if (towPos >= 100) { towActive = false; towW2++; document.getElementById('towW2').textContent = towW2; document.getElementById('towStatus').textContent = '🏆 Player 2 WINS!'; }
     }
-    function resetTowScores() { towW1 = towW2 = 0; document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0'; }
+    function resetTowScores() {
+      towW1 = towW2 = 0; document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0';
+      if (activeMatch && activeMatch.game === 'tow' && matchRef) matchRef.update({ w1: 0, w2: 0, pos: 0, active: false, status: 'Scores reset!' });
+    }
 
     // ---- Controls ----
     window.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
-      if (currentScreen === 'pong') { keysDown.add(k); if (k === ' ' && !pongRunning) startPongServe(); }
+      if (currentScreen === 'pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
+        e.preventDefault(); keysDown.add(k);
+        if (k === ' ' && !e.repeat && !pongRunning) startPongServe();
+      }
       if (e.repeat) return;
       if (currentScreen === 'reaction') {
-        if ((reactMode === '1p' || reactMode === 'ai') && e.code === 'Space') { e.preventDefault(); handleReactionClick('P1'); }
+        if ((reactMode === '1p' || reactMode === 'ai' || reactMode === 'online') && e.code === 'Space') { e.preventDefault(); handleReactionClick('P1'); }
         if (reactMode === '2p' && k === 'a') handleReactionClick('P1');
         if (reactMode === '2p' && k === 'l') handleReactionClick('P2');
       } else if (currentScreen === 'rps' && rpsMode === '2p') {
@@ -1237,7 +1360,8 @@
         if (m1[k]) rpsP1Pick = m1[k]; if (m2[k]) rpsP2Pick = m2[k];
         if (rpsP1Pick && rpsP2Pick) { finishRps(rpsP1Pick, rpsP2Pick); rpsP1Pick = rpsP2Pick = null; }
       } else if (currentScreen === 'tow') {
-        if (k === 'a') pullTow(-1); if (k === 'l') pullTow(1);
+        if (k === 'a' || k === ' ') pullTow(-1);
+        if (k === 'l') pullTow(1);
       }
     });
     window.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
