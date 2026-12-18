@@ -28,11 +28,11 @@
     }
     header {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 10px;
       flex-wrap: wrap;
     }
@@ -52,11 +52,15 @@
     .btn:hover { opacity: 0.92; }
     .btn:active { transform: scale(0.96); }
     .btn.pink { background: var(--accent); }
+    .btn.green { background: #1e9e5a; }
     .btn.dark { background: #263357; }
-    .btn.small { padding: 8px 14px; font-size: 0.88rem; }
+    .btn.small { padding: 7px 12px; font-size: 0.85rem; }
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
     .grid {
       display: grid;
@@ -67,7 +71,7 @@
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 12px 34px rgba(0,0,0,0.35);
       display: flex;
       flex-direction: column;
@@ -104,14 +108,10 @@
       border: 1px solid rgba(255,255,255,0.1);
     }
     .goal-bar.show { display: flex; }
-    .custom-goal-wrap {
-      display: none;
-      align-items: center;
-      gap: 6px;
-    }
+    .custom-goal-wrap { display: none; align-items: center; gap: 6px; }
     .custom-goal-wrap.show { display: inline-flex; }
     .goal-input {
-      width: 96px;
+      width: 110px;
       padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.25);
@@ -120,11 +120,73 @@
       font-weight: 700;
       font-size: 0.92rem;
     }
-    .ttt-slider {
-      accent-color: var(--accent);
-      cursor: pointer;
-      width: 160px;
+    .ttt-slider { accent-color: var(--accent); cursor: pointer; width: 160px; }
+
+    /* Online bar & drawers */
+    .online-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 16, 34, 0.9);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 10px 16px;
     }
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--win);
+      box-shadow: 0 0 10px var(--win);
+    }
+    .dot.off { background: var(--warn); box-shadow: none; }
+    .online-panel {
+      display: none;
+      margin-top: 10px;
+      background: #101935;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .online-panel.show { display: block; }
+    .online-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.28);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .invite-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(67, 97, 238, 0.25);
+      border: 2px solid var(--accent2);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .invite-banner.show { display: flex; }
 
     /* ---- BIG STADIUM SCOREBOARD ---- */
     .scoreboard {
@@ -151,17 +213,14 @@
     .score-card.p1 {
       background: linear-gradient(180deg, rgba(233, 69, 96, 0.25) 0%, rgba(233, 69, 96, 0.08) 100%);
       border-color: rgba(233, 69, 96, 0.85);
-      box-shadow: 0 0 20px rgba(233, 69, 96, 0.22);
     }
     .score-card.p2 {
       background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%);
       border-color: rgba(67, 97, 238, 0.85);
-      box-shadow: 0 0 20px rgba(67, 97, 238, 0.22);
     }
     .score-card.gold {
       background: linear-gradient(180deg, rgba(243, 156, 18, 0.25) 0%, rgba(243, 156, 18, 0.08) 100%);
       border-color: rgba(243, 156, 18, 0.85);
-      box-shadow: 0 0 20px rgba(243, 156, 18, 0.22);
     }
     .score-label {
       font-size: 0.9rem;
@@ -179,7 +238,6 @@
       line-height: 1;
       color: #fff;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 18px rgba(255,255,255,0.28);
     }
     .score-mid {
       display: flex;
@@ -192,22 +250,8 @@
       background: rgba(255,255,255,0.05);
       border: 1px solid rgba(255,255,255,0.12);
     }
-    .score-mid-label {
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .score-mid-val {
-      font-size: 2.3rem;
-      font-weight: 900;
-      color: #ffd166;
-      line-height: 1.1;
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 14px rgba(255, 209, 102, 0.35);
-    }
+    .score-mid-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
+    .score-mid-val { font-size: 2.3rem; font-weight: 900; color: #ffd166; line-height: 1.1; margin-top: 4px; }
     @media (max-width: 580px) {
       .score-value { font-size: 2.4rem; }
       .score-mid { min-width: 80px; padding: 8px; }
@@ -228,7 +272,6 @@
       user-select: none;
       cursor: pointer;
       background: #2b2d42;
-      transition: background 0.1s ease;
     }
     .reaction-box.wait { background: #c0392b; }
     .reaction-box.go { background: #27ae60; }
@@ -242,10 +285,9 @@
       border-radius: 14px;
       padding: 18px 12px;
       border: 2px solid transparent;
-      transition: border-color 0.2s ease;
     }
-    .rps-arena.p1-win { border-color: var(--accent); box-shadow: 0 0 18px rgba(233,69,96,0.35); }
-    .rps-arena.p2-win { border-color: var(--accent2); box-shadow: 0 0 18px rgba(67,97,238,0.35); }
+    .rps-arena.p1-win { border-color: var(--accent); }
+    .rps-arena.p2-win { border-color: var(--accent2); }
     .rps-arena.tie { border-color: var(--warn); }
     .rps-fighter { text-align: center; min-width: 110px; }
     .rps-fighter-label { font-size: 0.85rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
@@ -271,110 +313,101 @@
     .status-box.win-tie { background: rgba(243,156,18,0.2); color: #ffd166; border: 1px solid var(--warn); }
 
     /* TTT */
-    .ttt-board {
-      display: grid;
-      grid-template-columns: repeat(3, 98px);
-      gap: 8px;
-      justify-content: center;
-      margin: 8px auto;
-    }
+    .ttt-board { display: grid; grid-template-columns: repeat(3, 98px); gap: 8px; justify-content: center; margin: 8px auto; }
     .ttt-cell {
-      width: 98px;
-      height: 98px;
-      background: #0f172a;
-      border: 2px solid rgba(255,255,255,0.12);
-      border-radius: 14px;
-      font-size: 2.7rem;
-      font-weight: 800;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 98px; height: 98px; background: #0f172a; border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 14px; font-size: 2.7rem; font-weight: 800; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .ttt-cell.x { color: var(--accent); }
     .ttt-cell.o { color: var(--accent2); }
 
     /* Ping Pong */
     .pong-wrap {
-      position: relative;
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.16);
-      background: #0b2545;
-      box-shadow: inset 0 0 30px rgba(0,0,0,0.45);
+      position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.16); background: #0b2545;
     }
-    .pong-canvas {
-      display: block;
-      width: 100%;
-      height: 340px;
-      touch-action: none;
-    }
+    .pong-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
 
     /* Tug of War */
     .tow-arena {
       position: relative;
       background: linear-gradient(180deg, #1b2845 0%, #274060 58%, #2e5e32 58%, #1e3f20 100%);
-      border: 2px solid rgba(255,255,255,0.15);
-      border-radius: 14px;
-      height: 220px;
-      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.15); border-radius: 14px; height: 220px; overflow: hidden;
     }
     .tow-zone {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 14%;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 10px;
-      font-weight: 800;
-      font-size: 0.8rem;
-      letter-spacing: 1px;
+      position: absolute; top: 0; bottom: 0; width: 14%; display: flex;
+      align-items: flex-start; justify-content: center; padding-top: 10px;
+      font-weight: 800; font-size: 0.8rem; letter-spacing: 1px;
     }
     .tow-zone.left { left: 0; background: rgba(233,69,96,0.22); border-right: 3px dashed #e94560; color: #ff8fa3; }
     .tow-zone.right { right: 0; background: rgba(67,97,238,0.22); border-left: 3px dashed #4361ee; color: #9ab2ff; }
-    .tow-center-line {
-      position: absolute;
-      top: 58%;
-      bottom: 0;
-      left: 50%;
-      width: 4px;
-      transform: translateX(-50%);
-      background: #fff;
-      opacity: 0.65;
-    }
+    .tow-center-line { position: absolute; top: 58%; bottom: 0; left: 50%; width: 4px; transform: translateX(-50%); background: #fff; opacity: 0.65; }
     .tow-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .tow-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tow-tap {
-      padding: 18px 10px;
-      font-size: 1.15rem;
-      font-weight: 800;
-      border-radius: 12px;
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-    }
+    .tow-tap { padding: 18px 10px; font-size: 1.15rem; font-weight: 800; border-radius: 12px; border: none; color: #fff; cursor: pointer; }
     .tow-tap.p1b { background: var(--accent); }
     .tow-tap.p2b { background: var(--accent2); }
-    .tow-tap:active { transform: scale(0.95); }
     .muted { color: var(--muted); font-size: 0.88rem; }
   </style>
 </head>
 <body>
   <header>
     <h1>Ryan's <span>Game Arcade</span></h1>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">🏠 Home</button>
+      <button class="btn small" id="onlineBtn" onclick="toggleOnlinePanel()">🌐 Online &amp; Friends</button>
       <button class="btn dark small" id="muteBtn" onclick="toggleMute()">🔊 Sound On</button>
     </div>
   </header>
 
   <div class="container">
+    <!-- LIVE ONLINE BAR -->
+    <div class="online-bar">
+      <div class="online-pill">
+        <span class="dot off" id="onlineDot"></span>
+        <span id="onlineStatusText">Connecting...</span>
+        <span style="color:#ffd166;" id="onlineCountText">(0 online)</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="muted">Code: <strong id="myFriendCode" style="color:#fff;">------</strong></span>
+        <button class="btn dark small" onclick="copyFriendCode()">Copy Code</button>
+        <button class="btn pink small" id="leaveMatchBtn" onclick="leaveOnlineMatch()" style="display:none;">Leave Match</button>
+      </div>
+    </div>
+
+    <!-- INCOMING INVITE BANNER -->
+    <div class="invite-banner" id="inviteBanner">
+      <div id="inviteText">Friend invited you to play!</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn green small" onclick="acceptInvite()">Accept &amp; Join</button>
+        <button class="btn dark small" onclick="declineInvite()">Decline</button>
+      </div>
+    </div>
+
+    <!-- ONLINE & FRIENDS DRAWER -->
+    <div class="online-panel" id="onlinePanel">
+      <div class="controls-row">
+        <label class="muted" style="font-weight:700;">Name:</label>
+        <input id="nameInput" class="goal-input" style="width:150px;" maxlength="16" placeholder="Your name" />
+        <button class="btn small" onclick="saveDisplayName()">Save Name</button>
+        <span class="muted" style="margin-left:auto;">Add Friend by Code:</span>
+        <input id="addFriendInput" class="goal-input" style="width:120px;text-transform:uppercase;" maxlength="8" placeholder="ABC123" />
+        <button class="btn green small" onclick="sendFriendRequest()">Add Friend</button>
+      </div>
+      <div class="online-cols">
+        <div>
+          <h3 style="margin:0 0 8px;">👥 Friends &amp; Requests</h3>
+          <div id="friendRequestsList"></div>
+          <div id="friendsList"><p class="muted">No friends yet. Share your code or add a friend!</p></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;">🟢 Online Now</h3>
+          <div id="onlinePlayersList"><p class="muted">Loading online players...</p></div>
+        </div>
+      </div>
+    </div>
+
     <!-- HOME -->
     <section id="home" class="screen active">
       <div class="grid">
@@ -386,12 +419,12 @@
         <div class="card game-card" onclick="showScreen('rps')">
           <div class="game-emoji">✊</div>
           <h2 class="game-title">Rock, Paper, Scissors</h2>
-          <p class="game-desc">Classic showdown! Secret 2-Player keys or vs. AI.</p>
+          <p class="game-desc">Local 2P, vs. AI, or live Online Matches!</p>
         </div>
         <div class="card game-card" onclick="showScreen('ttt')">
           <div class="game-emoji">❌</div>
           <h2 class="game-title">Tic-Tac-Toe</h2>
-          <p class="game-desc">Easy, Medium, Hard, Impossible, Custom AI, or 2-Player.</p>
+          <p class="game-desc">AI levels, local 2P, or live Online Matches!</p>
         </div>
         <div class="card game-card" onclick="showScreen('pong')">
           <div class="game-emoji">🏓</div>
@@ -444,9 +477,7 @@
             <div class="score-value" id="reactV2">0</div>
           </div>
         </div>
-        <div class="reaction-box" id="reactionBox" onclick="handleReactionClick()">
-          Click "Start Round" to begin!
-        </div>
+        <div class="reaction-box" id="reactionBox" onclick="handleReactionClick()">Click "Start Round" to begin!</div>
       </div>
     </section>
 
@@ -460,7 +491,7 @@
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label">Player 1</div>
+            <div class="score-label" id="rpsS1Label">Player 1</div>
             <div class="score-value" id="rpsS1">0</div>
           </div>
           <div class="score-mid">
@@ -474,7 +505,7 @@
         </div>
         <div class="rps-arena" id="rpsArena">
           <div class="rps-fighter">
-            <div class="rps-fighter-label">PLAYER 1</div>
+            <div class="rps-fighter-label" id="rpsP1Label">PLAYER 1</div>
             <div class="rps-hand" id="rpsP1Hand">❔</div>
           </div>
           <div class="rps-vs">VS</div>
@@ -512,11 +543,11 @@
           <span class="muted" style="font-weight:700;">AI Smartness:</span>
           <input type="range" id="tttCustomRange" class="ttt-slider" min="0" max="100" value="75" oninput="updateTttCustomLabel()" />
           <strong id="tttCustomVal" style="color:#ffd166;min-width:44px;">75%</strong>
-          <span class="muted" style="margin-left:auto;">Higher % = smarter & harder to beat</span>
+          <span class="muted" style="margin-left:auto;">Higher % = smarter &amp; harder to beat</span>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label">Player X</div>
+            <div class="score-label" id="tttXLabel">Player X</div>
             <div class="score-value" id="tttWX">0</div>
           </div>
           <div class="score-mid">
@@ -559,9 +590,6 @@
         <div class="pong-wrap">
           <canvas id="pongCanvas" class="pong-canvas" width="900" height="340"></canvas>
         </div>
-        <p class="muted" style="margin:4px 0 0;text-align:center;">
-          P1: <strong>W / S</strong> up &amp; down, <strong>A / D</strong> forward &amp; back • P2: <strong>↑ / ↓</strong> up &amp; down, <strong>← / →</strong> forward &amp; back. If the ball falls off a side, the opponent scores!
-        </p>
       </div>
     </section>
 
@@ -599,43 +627,27 @@
               <line x1="400" y1="126" x2="400" y2="162" stroke="#e94560" stroke-width="4" />
               <polygon points="400,132 426,142 400,152" fill="#f1c40f" stroke="#fff" stroke-width="1.5" />
               <circle cx="400" cy="126" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2" />
-
-              <!-- Player 1 (Red Team) -->
               <g id="p1Char" transform="translate(215, 0)">
                 <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
                 <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
                 <path d="M 4 138 L -18 92" stroke="#e94560" stroke-width="26" stroke-linecap="round"/>
-                <line x1="-10" y1="108" x2="2" y2="112" stroke="#fff" stroke-width="3" opacity="0.7"/>
                 <circle cx="-25" cy="68" r="18" fill="#f2c6a0" stroke="#c8966e" stroke-width="2"/>
                 <path d="M -42 62 Q -25 46 -8 62" fill="#2b1e16" />
                 <rect x="-42" y="57" width="34" height="6" rx="3" fill="#e94560" />
-                <circle cx="-17" cy="68" r="2.2" fill="#222" />
-                <line x1="-21" y1="63" x2="-13" y2="66" stroke="#222" stroke-width="2" />
                 <path d="M -12 102 L 18 118 L 48 126" stroke="#f2c6a0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <path d="M -18 106 L 10 124 L 36 126" stroke="#e0b088" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <circle cx="48" cy="126" r="6" fill="#f2c6a0" stroke="#c8966e" stroke-width="1.5"/>
-                <circle cx="36" cy="126" r="6" fill="#e0b088" stroke="#c8966e" stroke-width="1.5"/>
               </g>
-
-              <!-- Player 2 (Blue Team) -->
               <g id="p2Char" transform="translate(585, 0) scale(-1, 1)">
                 <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
                 <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
                 <path d="M 4 138 L -18 92" stroke="#4361ee" stroke-width="26" stroke-linecap="round"/>
-                <line x1="-10" y1="108" x2="2" y2="112" stroke="#fff" stroke-width="3" opacity="0.7"/>
                 <circle cx="-25" cy="68" r="18" fill="#d9a077" stroke="#a66e46" stroke-width="2"/>
                 <path d="M -42 62 Q -25 46 -8 62" fill="#1a120d" />
                 <rect x="-42" y="57" width="34" height="6" rx="3" fill="#4361ee" />
-                <circle cx="-17" cy="68" r="2.2" fill="#222" />
-                <line x1="-21" y1="63" x2="-13" y2="66" stroke="#222" stroke-width="2" />
                 <path d="M -12 102 L 18 118 L 48 126" stroke="#d9a077" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <path d="M -18 106 L 10 124 L 36 126" stroke="#c68e65" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <circle cx="48" cy="126" r="6" fill="#d9a077" stroke="#a66e46" stroke-width="1.5"/>
-                <circle cx="36" cy="126" r="6" fill="#c68e65" stroke="#a66e46" stroke-width="1.5"/>
               </g>
             </g>
           </svg>
@@ -644,12 +656,14 @@
           <button class="tow-tap p1b" onclick="pullTow(-1)">PULL P1 (A)</button>
           <button class="tow-tap p2b" onclick="pullTow(1)">PULL P2 (L)</button>
         </div>
-        <p class="muted" style="margin:4px 0 0;text-align:center;">
-          Tip: Holding a key down won't count—you have to spam-tap fast!
-        </p>
       </div>
     </section>
   </div>
+
+  <!-- Firebase Compat SDK (works cleanly in single-file GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
     // ---- Audio ----
@@ -680,26 +694,300 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       document.getElementById('homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
+      updatePresenceGame(id);
       beep(520, 0.06);
     }
+
+    // ---- Firebase Online, Friends & Match Invites ----
+    const firebaseConfig = {
+      apiKey: "AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",
+      authDomain: "ryans-game-arcade.firebaseapp.com",
+      databaseURL: "https://ryans-game-arcade-default-rtdb.firebaseio.com",
+      projectId: "ryans-game-arcade",
+      storageBucket: "ryans-game-arcade.firebasestorage.app",
+      messagingSenderId: "205624291825",
+      appId: "1:205624291825:web:5bbd72ef944354e8b95450"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth();
+    const fbDb = firebase.database();
+
+    let myUid = null;
+    let myCode = null;
+    let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
+    let onlinePlayersMap = {};
+    let friendsMap = {};
+    let pendingInvite = null;
+    let activeMatch = null; // { roomId, game, role: 'host'|'guest', opponentUid, opponentName }
+    let matchRef = null;
+
+    function toggleOnlinePanel() {
+      document.getElementById('onlinePanel').classList.toggle('show');
+    }
+
+    function copyFriendCode() {
+      if (!myCode) return;
+      navigator.clipboard?.writeText(myCode);
+      alert(`Copied friend code: ${myCode}`);
+    }
+
+    function saveDisplayName() {
+      const val = document.getElementById('nameInput').value.trim();
+      if (!val || !myUid) return;
+      myName = val.slice(0, 16);
+      localStorage.setItem('ryan_arcade_name', myName);
+      fbDb.ref(`users/${myUid}/name`).set(myName);
+      updatePresenceGame(currentScreen);
+      beep(660, 0.08);
+    }
+
+    function updatePresenceGame(screenId) {
+      if (!myUid) return;
+      const gameLabel = activeMatch ? `In ${activeMatch.game.toUpperCase()} match` : (screenId === 'home' ? 'In Lobby' : screenId);
+      const pRef = fbDb.ref(`presence/${myUid}`);
+      pRef.set({
+        uid: myUid,
+        code: myCode,
+        name: myName,
+        game: gameLabel,
+        online: true,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      pRef.onDisconnect().remove();
+    }
+
+    function sendFriendRequest() {
+      const rawCode = document.getElementById('addFriendInput').value.trim().toUpperCase();
+      if (!rawCode || !myUid) return;
+      if (rawCode === myCode) return alert("That's your own code!");
+      fbDb.ref(`codes/${rawCode}`).once('value', snap => {
+        const targetUid = snap.val();
+        if (!targetUid) return alert('Friend code not found. Make sure they opened the arcade once!');
+        fbDb.ref(`friendRequests/${targetUid}/${myUid}`).set({
+          fromUid: myUid,
+          fromCode: myCode,
+          fromName: myName
+        });
+        document.getElementById('addFriendInput').value = '';
+        alert('Friend request sent!');
+      });
+    }
+
+    function acceptFriendRequest(fromUid, fromName, fromCode) {
+      fbDb.ref(`friends/${myUid}/${fromUid}`).set({ uid: fromUid, name: fromName, code: fromCode });
+      fbDb.ref(`friends/${fromUid}/${myUid}`).set({ uid: myUid, name: myName, code: myCode });
+      fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove();
+    }
+
+    function declineFriendRequest(fromUid) {
+      fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove();
+    }
+
+    function sendGameInvite(targetUid, game) {
+      if (!myUid || targetUid === myUid) return;
+      const roomId = `room_${myUid.slice(0,6)}_${targetUid.slice(0,6)}_${Date.now()}`;
+      fbDb.ref(`invites/${targetUid}`).set({
+        fromUid: myUid,
+        fromName: myName,
+        game,
+        roomId,
+        createdAt: Date.now()
+      });
+      joinOnlineMatch(roomId, game, 'host', targetUid, onlinePlayersMap[targetUid]?.name || 'Friend');
+      alert(`Invite sent for ${game.toUpperCase()}! Waiting for them to accept...`);
+    }
+
+    function acceptInvite() {
+      if (!pendingInvite) return;
+      const inv = pendingInvite;
+      pendingInvite = null;
+      document.getElementById('inviteBanner').classList.remove('show');
+      fbDb.ref(`invites/${myUid}`).remove();
+      joinOnlineMatch(inv.roomId, inv.game, 'guest', inv.fromUid, inv.fromName);
+    }
+
+    function declineInvite() {
+      pendingInvite = null;
+      document.getElementById('inviteBanner').classList.remove('show');
+      if (myUid) fbDb.ref(`invites/${myUid}`).remove();
+    }
+
+    function joinOnlineMatch(roomId, game, role, opponentUid, opponentName) {
+      if (matchRef) matchRef.off();
+      activeMatch = { roomId, game, role, opponentUid, opponentName };
+      document.getElementById('leaveMatchBtn').style.display = 'inline-block';
+      showScreen(game);
+      matchRef = fbDb.ref(`matches/${roomId}`);
+
+      if (game === 'ttt') {
+        document.getElementById('tttMode').value = '2p';
+        document.getElementById('tttXLabel').textContent = role === 'host' ? `${myName} (X)` : `${opponentName} (X)`;
+        document.getElementById('tttOLabel').textContent = role === 'guest' ? `${myName} (O)` : `${opponentName} (O)`;
+        if (role === 'host') {
+          matchRef.set({ board: Array(9).fill(''), turn: 'X', status: 'Online match started!' });
+        }
+        matchRef.on('value', snap => {
+          const data = snap.val();
+          if (!data) return;
+          tttBoard = data.board || Array(9).fill('');
+          tttTurn = data.turn || 'X';
+          tttOver = !!checkTttWin(tttBoard);
+          renderTtt();
+          const st = document.getElementById('tttStatus');
+          if (tttOver) {
+            const res = checkTttWin(tttBoard);
+            st.textContent = res === 'tie' ? "🤝 Online Tie!" : `🏆 ${res} Wins Online!`;
+          } else {
+            const myMark = role === 'host' ? 'X' : 'O';
+            st.textContent = tttTurn === myMark ? `Your turn (${myMark}) — Online` : `Waiting for ${opponentName}...`;
+          }
+        });
+      } else if (game === 'rps') {
+        rpsMode = 'online';
+        document.getElementById('rpsModeBtn').textContent = 'Mode: Online Match';
+        document.getElementById('rpsS1Label').textContent = role === 'host' ? myName : opponentName;
+        document.getElementById('rpsS2Label').textContent = role === 'guest' ? myName : opponentName;
+        document.getElementById('rpsP1Label').textContent = (role === 'host' ? myName : opponentName).toUpperCase();
+        document.getElementById('rpsP2Label').textContent = (role === 'guest' ? myName : opponentName).toUpperCase();
+        if (role === 'host') {
+          matchRef.set({ p1: null, p2: null, round: 1 });
+        }
+        matchRef.on('value', snap => {
+          const data = snap.val();
+          if (!data) return;
+          document.getElementById('rpsP1Hand').textContent = data.p1 ? (data.p2 ? rpsEmoji[data.p1] : '✅') : '❔';
+          document.getElementById('rpsP2Hand').textContent = data.p2 ? (data.p1 ? rpsEmoji[data.p2] : '✅') : '❔';
+          if (data.p1 && data.p2) {
+            const w = rpsWinner(data.p1, data.p2);
+            const st = document.getElementById('rpsStatus');
+            if (w === 0) st.textContent = `🤝 Tie! (${rpsEmoji[data.p1]} vs ${rpsEmoji[data.p2]})`;
+            else if (w === 1) st.textContent = `🏆 ${role === 'host' ? myName : opponentName} wins round!`;
+            else st.textContent = `🏆 ${role === 'guest' ? myName : opponentName} wins round!`;
+            if (role === 'host') {
+              setTimeout(() => matchRef.update({ p1: null, p2: null, round: (data.round || 1) + 1 }), 1800);
+            }
+          }
+        });
+      }
+    }
+
+    function leaveOnlineMatch() {
+      if (matchRef) matchRef.off();
+      matchRef = null;
+      activeMatch = null;
+      document.getElementById('leaveMatchBtn').style.display = 'none';
+      if (rpsMode === 'online') {
+        rpsMode = 'ai';
+        document.getElementById('rpsModeBtn').textContent = 'Mode: vs. Computer';
+      }
+      updatePresenceGame(currentScreen);
+    }
+
+    function renderOnlineUI() {
+      const players = Object.values(onlinePlayersMap);
+      document.getElementById('onlineCountText').textContent = `(${players.length} online)`;
+      const listEl = document.getElementById('onlinePlayersList');
+      if (!players.length) {
+        listEl.innerHTML = '<p class="muted">No one else online right now.</p>';
+      } else {
+        listEl.innerHTML = players.map(p => {
+          const isMe = p.uid === myUid;
+          return `<div class="roster-item">
+            <div><strong>${escapeHtml(p.name)}</strong> ${isMe ? '(You)' : ''}<br><span class="muted">${escapeHtml(p.game || 'In Lobby')} • Code: ${escapeHtml(p.code || '')}</span></div>
+            ${isMe ? '' : `<div style="display:flex;gap:4px;">
+              <button class="btn small" onclick="sendGameInvite('${p.uid}','ttt')">Invite TTT</button>
+              <button class="btn pink small" onclick="sendGameInvite('${p.uid}','rps')">Invite RPS</button>
+            </div>`}
+          </div>`;
+        }).join('');
+      }
+
+      const friendsEl = document.getElementById('friendsList');
+      const friends = Object.values(friendsMap);
+      if (!friends.length) {
+        friendsEl.innerHTML = '<p class="muted">No friends yet. Share your code or add a friend!</p>';
+      } else {
+        friendsEl.innerHTML = friends.map(f => {
+          const live = onlinePlayersMap[f.uid];
+          const status = live ? `🟢 ${escapeHtml(live.game || 'Online')}` : '⚪ Offline';
+          return `<div class="roster-item">
+            <div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${status}</span></div>
+            ${live ? `<button class="btn small" onclick="sendGameInvite('${f.uid}','ttt')">Play TTT</button>` : ''}
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    fbAuth.signInAnonymously().then(cred => {
+      myUid = cred.user.uid;
+      document.getElementById('nameInput').value = myName;
+      document.getElementById('onlineDot').classList.remove('off');
+      document.getElementById('onlineStatusText').textContent = 'Connected';
+
+      fbDb.ref(`users/${myUid}/code`).once('value', snap => {
+        if (snap.val()) {
+          myCode = snap.val();
+        } else {
+          myCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+          fbDb.ref(`users/${myUid}`).set({ name: myName, code: myCode });
+        }
+        fbDb.ref(`codes/${myCode}`).set(myUid);
+        document.getElementById('myFriendCode').textContent = myCode;
+        updatePresenceGame(currentScreen);
+      });
+
+      fbDb.ref('presence').on('value', snap => {
+        onlinePlayersMap = snap.val() || {};
+        renderOnlineUI();
+      });
+
+      fbDb.ref(`friends/${myUid}`).on('value', snap => {
+        friendsMap = snap.val() || {};
+        renderOnlineUI();
+      });
+
+      fbDb.ref(`friendRequests/${myUid}`).on('value', snap => {
+        const reqs = Object.values(snap.val() || {});
+        const el = document.getElementById('friendRequestsList');
+        el.innerHTML = reqs.map(r => `<div class="roster-item">
+          <div><strong>${escapeHtml(r.fromName)}</strong> wants to be friends!</div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn green small" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button>
+            <button class="btn dark small" onclick="declineFriendRequest('${r.fromUid}')">Decline</button>
+          </div>
+        </div>`).join('');
+      });
+
+      fbDb.ref(`invites/${myUid}`).on('value', snap => {
+        const inv = snap.val();
+        if (inv && Date.now() - (inv.createdAt || 0) < 120000) {
+          pendingInvite = inv;
+          document.getElementById('inviteText').textContent = `🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;
+          document.getElementById('inviteBanner').classList.add('show');
+        } else {
+          pendingInvite = null;
+          document.getElementById('inviteBanner').classList.remove('show');
+        }
+      });
+    }).catch(err => {
+      document.getElementById('onlineStatusText').textContent = 'Offline mode (check Firebase Auth/DB)';
+      console.warn(err);
+    });
 
     // ---- Reaction Game ----
     let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0;
     let reactBest = null, reactLast = null, reactRounds = 0, reactW1 = 0, reactW2 = 0;
     let reactGoal = 215, reactPass = 0, reactFail = 0;
-
     function changeGoalPreset() {
       const val = document.getElementById('reactGoalPreset').value;
       const wrap = document.getElementById('customGoalWrap');
-      if (val === 'custom') {
-        wrap.classList.add('show');
-        updateReactGoal();
-      } else {
-        wrap.classList.remove('show');
-        reactGoal = parseInt(val, 10);
-        document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`;
-        updateReactBoard();
-      }
+      if (val === 'custom') { wrap.classList.add('show'); updateReactGoal(); }
+      else { wrap.classList.remove('show'); reactGoal = parseInt(val, 10); document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`; updateReactBoard(); }
     }
     function updateReactGoal() {
       let val = parseInt(document.getElementById('reactGoalInput').value, 10);
@@ -707,12 +995,11 @@
       reactGoal = val;
       document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`;
       updateReactBoard();
-      beep(620, 0.06);
     }
     function getTrickyDelay() {
-      const roll = Math.random();
-      if (roll < 0.25) return 850 + Math.random() * 650;
-      if (roll < 0.70) return 1500 + Math.random() * 1900;
+      const r = Math.random();
+      if (r < 0.25) return 850 + Math.random() * 650;
+      if (r < 0.70) return 1500 + Math.random() * 1900;
       return 3400 + Math.random() * 2200;
     }
     function updateReactBoard() {
@@ -740,84 +1027,42 @@
       }
     }
     function toggleReactMode() {
-      if (reactMode === '1p') reactMode = '2p';
-      else if (reactMode === '2p') reactMode = 'ai';
-      else reactMode = '1p';
-
+      reactMode = reactMode === '1p' ? '2p' : (reactMode === '2p' ? 'ai' : '1p');
       const btn = document.getElementById('reactModeBtn');
       const bar = document.getElementById('reactGoalBar');
-      if (reactMode === '1p') {
-        btn.textContent = 'Mode: 1P (Space)';
-        bar.classList.remove('show');
-      } else if (reactMode === '2p') {
-        btn.textContent = 'Mode: 2P (A vs L)';
-        bar.classList.remove('show');
-      } else {
-        btn.textContent = 'Mode: vs. Computer (Goal)';
-        bar.classList.add('show');
-      }
-      document.getElementById('reactionBox').textContent = 'Click "Start Round" to begin!';
-      reactState = 'idle';
-      clearTimeout(reactTimer);
+      btn.textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : (reactMode === '2p' ? 'Mode: 2P (A vs L)' : 'Mode: vs. Computer (Goal)');
+      bar.classList.toggle('show', reactMode === 'ai');
       updateReactBoard();
     }
-    function resetReactScores() {
-      reactBest = null; reactLast = null; reactRounds = 0; reactW1 = 0; reactW2 = 0;
-      reactPass = 0; reactFail = 0;
-      updateReactBoard();
-    }
+    function resetReactScores() { reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0; updateReactBoard(); }
     function startReaction() {
       clearTimeout(reactTimer);
       const box = document.getElementById('reactionBox');
-      box.className = 'reaction-box wait';
-      box.textContent = 'Wait for green... (tricky timing!)';
+      box.className = 'reaction-box wait'; box.textContent = 'Wait for green...';
       reactState = 'waiting';
       reactTimer = setTimeout(() => {
         box.className = 'reaction-box go';
-        box.textContent = reactMode === '2p'
-          ? 'NOW! P1 press A | P2 press L!'
-          : 'NOW! Click or press SPACE!';
-        reactState = 'go';
-        reactStart = performance.now();
-        beep(880, 0.12);
+        box.textContent = reactMode === '2p' ? 'NOW! P1 press A | P2 press L!' : 'NOW! Click or press SPACE!';
+        reactState = 'go'; reactStart = performance.now(); beep(880, 0.12);
       }, getTrickyDelay());
     }
     function handleReactionClick(who = 'P1') {
       const box = document.getElementById('reactionBox');
       if (reactState === 'waiting') {
-        clearTimeout(reactTimer);
-        reactState = 'idle';
-        box.className = 'reaction-box';
-        box.textContent = `${who} jumped too early! False start.`;
+        clearTimeout(reactTimer); reactState = 'idle'; box.className = 'reaction-box';
+        box.textContent = `${who} jumped too early!`;
         if (reactMode === 'ai') reactFail++;
-        updateReactBoard();
-        beep(200, 0.2, 'sawtooth');
+        updateReactBoard(); beep(200, 0.2, 'sawtooth');
       } else if (reactState === 'go') {
         const ms = Math.round(performance.now() - reactStart);
-        reactState = 'idle';
-        reactLast = ms;
-        reactRounds++;
-        box.className = 'reaction-box';
-        if (reactMode === '1p') {
-          box.textContent = `${ms} ms!`;
-          if (reactBest === null || ms < reactBest) reactBest = ms;
-          beep(660, 0.15);
-        } else if (reactMode === '2p') {
-          box.textContent = `🏆 ${who} wins! (${ms} ms)`;
-          if (who === 'P1') reactW1++; else reactW2++;
-          beep(660, 0.15);
-        } else {
-          if (ms <= reactGoal) {
-            reactPass++;
-            box.textContent = `✅ PASS! You got ${ms} ms (Goal: ${reactGoal} ms)`;
-            beep(780, 0.18);
-          } else {
-            reactFail++;
-            box.textContent = `❌ FAIL! You got ${ms} ms (Goal: ${reactGoal} ms)`;
-            beep(220, 0.22, 'sawtooth');
-          }
+        reactState = 'idle'; reactLast = ms; reactRounds++; box.className = 'reaction-box';
+        if (reactMode === '1p') { box.textContent = `${ms} ms!`; if (reactBest === null || ms < reactBest) reactBest = ms; }
+        else if (reactMode === '2p') { box.textContent = `🏆 ${who} wins! (${ms} ms)`; if (who === 'P1') reactW1++; else reactW2++; }
+        else {
+          if (ms <= reactGoal) { reactPass++; box.textContent = `✅ PASS! ${ms} ms (Goal: ${reactGoal} ms)`; }
+          else { reactFail++; box.textContent = `❌ FAIL! ${ms} ms (Goal: ${reactGoal} ms)`; }
         }
-        updateReactBoard();
+        updateReactBoard(); beep(660, 0.15);
       }
     }
 
@@ -829,537 +1074,173 @@
       document.getElementById('rpsModeBtn').textContent = rpsMode === 'ai' ? 'Mode: vs. Computer' : 'Mode: 2 Players';
       document.getElementById('rpsS2Label').textContent = rpsMode === 'ai' ? 'Computer' : 'Player 2';
       document.getElementById('rpsP2Label').textContent = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
-      document.getElementById('rpsP1Hand').textContent = '❔';
-      document.getElementById('rpsP2Hand').textContent = '❔';
-      document.getElementById('rpsArena').className = 'rps-arena';
-      const st = document.getElementById('rpsStatus');
-      st.className = 'status-box';
-      st.textContent = rpsMode === 'ai' ? 'Pick Rock, Paper, or Scissors!' : '2P: P1 uses A/S/D, P2 uses J/K/L!';
-      rpsP1Pick = rpsP2Pick = null;
     }
-    function resetRps() {
-      rpsS1 = rpsS2 = rpsTies = 0;
-      document.getElementById('rpsS1').textContent = '0';
-      document.getElementById('rpsS2').textContent = '0';
-      document.getElementById('rpsTies').textContent = '0';
-      document.getElementById('rpsP1Hand').textContent = '❔';
-      document.getElementById('rpsP2Hand').textContent = '❔';
-      document.getElementById('rpsArena').className = 'rps-arena';
-      const st = document.getElementById('rpsStatus');
-      st.className = 'status-box';
-      st.textContent = 'Score reset! Play again!';
-    }
+    function resetRps() { rpsS1 = rpsS2 = rpsTies = 0; document.getElementById('rpsS1').textContent = document.getElementById('rpsS2').textContent = document.getElementById('rpsTies').textContent = '0'; }
     function rpsWinner(a, b) {
       if (a === b) return 0;
-      if ((a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper')) return 1;
-      return 2;
+      return ((a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper')) ? 1 : 2;
     }
     function finishRps(a, b) {
       const w = rpsWinner(a, b);
-      const label = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
       document.getElementById('rpsP1Hand').textContent = rpsEmoji[a];
       document.getElementById('rpsP2Hand').textContent = rpsEmoji[b];
-      const arena = document.getElementById('rpsArena');
-      const st = document.getElementById('rpsStatus');
-      if (w === 0) {
-        rpsTies++;
-        arena.className = 'rps-arena tie';
-        st.className = 'status-box win-tie';
-        st.textContent = `🤝 IT'S A TIE! Both picked ${rpsEmoji[a]}`;
-      } else if (w === 1) {
-        rpsS1++;
-        arena.className = 'rps-arena p1-win';
-        st.className = 'status-box win-p1';
-        st.textContent = `🏆 PLAYER 1 WINS! (${rpsEmoji[a]} beats ${rpsEmoji[b]})`;
-        beep(700, 0.14);
-      } else {
-        rpsS2++;
-        arena.className = 'rps-arena p2-win';
-        st.className = 'status-box win-p2';
-        st.textContent = `🏆 ${label} WINS! (${rpsEmoji[b]} beats ${rpsEmoji[a]})`;
-        beep(260, 0.14);
-      }
+      if (w === 0) rpsTies++; else if (w === 1) rpsS1++; else rpsS2++;
       document.getElementById('rpsS1').textContent = rpsS1;
       document.getElementById('rpsS2').textContent = rpsS2;
       document.getElementById('rpsTies').textContent = rpsTies;
-      rpsP1Pick = rpsP2Pick = null;
+      document.getElementById('rpsStatus').textContent = w === 0 ? "🤝 Tie!" : (w === 1 ? "🏆 Player 1 Wins!" : "🏆 Player 2 / AI Wins!");
     }
     function playRps(choice) {
+      if (activeMatch && activeMatch.game === 'rps' && matchRef) {
+        const field = activeMatch.role === 'host' ? 'p1' : 'p2';
+        matchRef.update({ [field]: choice });
+        document.getElementById('rpsStatus').textContent = 'Pick locked in! Waiting for friend...';
+        return;
+      }
       if (rpsMode === 'ai') {
         const opts = ['rock','paper','scissors'];
         finishRps(choice, opts[Math.floor(Math.random()*3)]);
       } else {
-        document.getElementById('rpsStatus').textContent = 'For 2-Player mode, press A/S/D (P1) and J/K/L (P2)!';
+        document.getElementById('rpsStatus').textContent = '2P mode: use A/S/D vs J/K/L!';
       }
     }
 
     // ---- Tic-Tac-Toe ----
-    let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false;
-    let tttWX = 0, tttWO = 0, tttTies = 0;
+    let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false, tttWX = 0, tttWO = 0, tttTies = 0;
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-
-    function onTttModeChange() {
-      const mode = document.getElementById('tttMode').value;
-      const bar = document.getElementById('tttCustomBar');
-      if (mode === 'custom') bar.classList.add('show');
-      else bar.classList.remove('show');
-      resetTtt();
-    }
-    function updateTttCustomLabel() {
-      const val = document.getElementById('tttCustomRange').value;
-      document.getElementById('tttCustomVal').textContent = `${val}%`;
-    }
+    function onTttModeChange() { document.getElementById('tttCustomBar').classList.toggle('show', document.getElementById('tttMode').value === 'custom'); resetTtt(); }
+    function updateTttCustomLabel() { document.getElementById('tttCustomVal').textContent = `${document.getElementById('tttCustomRange').value}%`; }
     function checkTttWin(b) {
-      for (const [a,c,d] of wins) {
-        if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-      }
+      for (const [a,c,d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
       return b.includes('') ? null : 'tie';
     }
     function minimax(b, isMax) {
       const res = checkTttWin(b);
-      if (res === 'O') return 10;
-      if (res === 'X') return -10;
-      if (res === 'tie') return 0;
+      if (res === 'O') return 10; if (res === 'X') return -10; if (res === 'tie') return 0;
       let best = isMax ? -Infinity : Infinity;
-      for (let i = 0; i < 9; i++) {
-        if (!b[i]) {
-          b[i] = isMax ? 'O' : 'X';
-          const score = minimax(b, !isMax);
-          b[i] = '';
-          best = isMax ? Math.max(best, score) : Math.min(best, score);
-        }
-      }
+      for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = isMax ? 'O' : 'X'; const sc = minimax(b, !isMax); b[i] = ''; best = isMax ? Math.max(best, sc) : Math.min(best, sc); }
       return best;
     }
-    function getBestTttMoves(b) {
-      let best = -Infinity;
-      let bestMoves = [];
-      for (let idx = 0; idx < 9; idx++) {
-        if (!b[idx]) {
-          b[idx] = 'O';
-          const sc = minimax(b, false);
-          b[idx] = '';
-          if (sc > best) {
-            best = sc;
-            bestMoves = [idx];
-          } else if (sc === best) {
-            bestMoves.push(idx);
-          }
-        }
-      }
-      return bestMoves;
-    }
     function pickTttAiMove(mode) {
-      const empty = tttBoard.map((v, idx) => v ? null : idx).filter(v => v !== null);
-      if (!empty.length) return -1;
-
-      let smartChance = 1.0;
-      if (mode === 'easy') smartChance = 0.25;
-      else if (mode === 'medium') smartChance = 0.60;
-      else if (mode === 'hard') smartChance = 0.92;
-      else if (mode === 'impossible') smartChance = 1.0;
-      else if (mode === 'custom') smartChance = parseInt(document.getElementById('tttCustomRange').value, 10) / 100;
-
+      const empty = tttBoard.map((v,i)=>v?null:i).filter(v=>v!==null);
+      let smartChance = mode === 'easy' ? 0.25 : mode === 'medium' ? 0.6 : mode === 'hard' ? 0.92 : mode === 'custom' ? parseInt(document.getElementById('tttCustomRange').value,10)/100 : 1;
       if (Math.random() < smartChance) {
-        const bestMoves = getBestTttMoves(tttBoard);
-        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        let best = -Infinity, moves = [];
+        for (const i of empty) { tttBoard[i] = 'O'; const sc = minimax(tttBoard, false); tttBoard[i] = ''; if (sc > best) { best = sc; moves = [i]; } else if (sc === best) moves.push(i); }
+        return moves[Math.floor(Math.random()*moves.length)];
       }
-      return empty[Math.floor(Math.random() * empty.length)];
+      return empty[Math.floor(Math.random()*empty.length)];
     }
     function renderTtt() {
-      const el = document.getElementById('tttBoard');
-      el.innerHTML = '';
-      tttBoard.forEach((v, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'ttt-cell ' + (v ? v.toLowerCase() : '');
-        btn.textContent = v;
-        btn.onclick = () => moveTtt(i);
-        el.appendChild(btn);
-      });
+      const el = document.getElementById('tttBoard'); el.innerHTML = '';
+      tttBoard.forEach((v,i) => { const b = document.createElement('button'); b.className = 'ttt-cell ' + (v?v.toLowerCase():''); b.textContent = v; b.onclick = () => moveTtt(i); el.appendChild(b); });
     }
     function resetTtt() {
-      tttBoard = Array(9).fill('');
-      tttTurn = 'X';
-      tttOver = false;
-      const mode = document.getElementById('tttMode').value;
-      document.getElementById('tttOLabel').textContent = mode === '2p' ? 'Player O' : 'AI (O)';
-      const st = document.getElementById('tttStatus');
-      st.className = 'status-box';
-      st.textContent = 'Turn: X';
-      renderTtt();
-    }
-    function resetTttScores() {
-      tttWX = tttWO = tttTies = 0;
-      document.getElementById('tttWX').textContent = '0';
-      document.getElementById('tttWO').textContent = '0';
-      document.getElementById('tttTies').textContent = '0';
-    }
-    function moveTtt(i) {
-      if (tttOver || tttBoard[i]) return;
-      tttBoard[i] = tttTurn;
-      beep(tttTurn === 'X' ? 500 : 380, 0.06);
-      let res = checkTttWin(tttBoard);
-      if (res) return endTtt(res);
-      const mode = document.getElementById('tttMode').value;
-      if (mode === '2p') {
-        tttTurn = tttTurn === 'X' ? 'O' : 'X';
-        document.getElementById('tttStatus').textContent = `Turn: ${tttTurn}`;
-        renderTtt();
-        return;
+      tttBoard = Array(9).fill(''); tttTurn = 'X'; tttOver = false;
+      if (activeMatch && activeMatch.game === 'ttt' && matchRef) {
+        matchRef.set({ board: tttBoard, turn: 'X' });
       }
       renderTtt();
-      const move = pickTttAiMove(mode);
-      if (move !== -1) tttBoard[move] = 'O';
-      res = checkTttWin(tttBoard);
-      if (res) return endTtt(res);
-      document.getElementById('tttStatus').textContent = 'Your turn (X)';
+    }
+    function resetTttScores() { tttWX = tttWO = tttTies = 0; document.getElementById('tttWX').textContent = document.getElementById('tttWO').textContent = document.getElementById('tttTies').textContent = '0'; }
+    function moveTtt(i) {
+      if (tttOver || tttBoard[i]) return;
+      if (activeMatch && activeMatch.game === 'ttt' && matchRef) {
+        const myMark = activeMatch.role === 'host' ? 'X' : 'O';
+        if (tttTurn !== myMark) return;
+        tttBoard[i] = myMark;
+        const nextTurn = myMark === 'X' ? 'O' : 'X';
+        matchRef.update({ board: tttBoard, turn: nextTurn });
+        return;
+      }
+      tttBoard[i] = tttTurn;
+      let res = checkTttWin(tttBoard); if (res) return endTtt(res);
+      const mode = document.getElementById('tttMode').value;
+      if (mode === '2p') { tttTurn = tttTurn === 'X' ? 'O' : 'X'; renderTtt(); return; }
+      const m = pickTttAiMove(mode); if (m !== undefined) tttBoard[m] = 'O';
+      res = checkTttWin(tttBoard); if (res) return endTtt(res);
       renderTtt();
     }
     function endTtt(res) {
-      tttOver = true;
-      renderTtt();
-      const st = document.getElementById('tttStatus');
-      if (res === 'tie') {
-        tttTies++;
-        st.className = 'status-box win-tie';
-        st.textContent = "🤝 It's a Tie!";
-      } else if (res === 'X') {
-        tttWX++;
-        st.className = 'status-box win-p1';
-        st.textContent = '🏆 X Wins!';
-      } else {
-        tttWO++;
-        st.className = 'status-box win-p2';
-        st.textContent = '🏆 O Wins!';
-      }
-      document.getElementById('tttWX').textContent = tttWX;
-      document.getElementById('tttWO').textContent = tttWO;
-      document.getElementById('tttTies').textContent = tttTies;
-      beep(res === 'tie' ? 350 : 720, 0.2);
+      tttOver = true; renderTtt();
+      if (res === 'tie') tttTies++; else if (res === 'X') tttWX++; else tttWO++;
+      document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttWO').textContent = tttWO; document.getElementById('tttTies').textContent = tttTies;
+      document.getElementById('tttStatus').textContent = res === 'tie' ? "🤝 Tie!" : `🏆 ${res} Wins!`;
     }
     renderTtt();
 
     // ---- Ping Pong ----
-    const pongCanvas = document.getElementById('pongCanvas');
-    const pctx = pongCanvas.getContext('2d');
-    const W = pongCanvas.width, H = pongCanvas.height;
-    const netX = W / 2, netTop = H * 0.56, netHeight = H * 0.44;
-    const padW = 14, padH = 74;
-
+    const pongCanvas = document.getElementById('pongCanvas'), pctx = pongCanvas.getContext('2d');
+    const W = pongCanvas.width, H = pongCanvas.height, netX = W/2, netTop = H*0.56, padW = 14, padH = 74;
     let pongS1 = 0, pongS2 = 0, pongRally = 0, pongRunning = false;
-    let p1 = { x: 55, y: H / 2 - padH / 2 };
-    let p2 = { x: W - 55 - padW, y: H / 2 - padH / 2 };
-    let ball = { x: W / 2, y: H * 0.35, r: 10, vx: 0, vy: 0 };
+    let p1 = { x: 55, y: H/2 - padH/2 }, p2 = { x: W - 55 - padW, y: H/2 - padH/2 };
+    let ball = { x: W/2, y: H*0.28, r: 10, vx: 0, vy: 0 };
     const keysDown = new Set();
-
-    function resetBallPosition(dir = 1) {
-      ball.x = W / 2;
-      ball.y = H * 0.28;
-      ball.vx = dir * 5.4;
-      ball.vy = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 1.8);
-      pongRally = 0;
-      document.getElementById('pongRally').textContent = pongRally;
-    }
-
-    function startPongServe() {
-      p1.x = 55; p1.y = H / 2 - padH / 2;
-      p2.x = W - 55 - padW; p2.y = H / 2 - padH / 2;
-      resetBallPosition(Math.random() < 0.5 ? -1 : 1);
-      pongRunning = true;
-      const st = document.getElementById('pongStatus');
-      st.className = 'status-box';
-      st.textContent = 'RALLY ON! W/A/S/D vs Arrow Keys!';
-      beep(660, 0.1);
-    }
-
-    function resetPongScores() {
-      pongS1 = 0; pongS2 = 0; pongRally = 0; pongRunning = false;
-      document.getElementById('pongS1').textContent = '0';
-      document.getElementById('pongS2').textContent = '0';
-      document.getElementById('pongRally').textContent = '0';
-      resetBallPosition(1);
-      ball.vx = 0; ball.vy = 0;
-      const st = document.getElementById('pongStatus');
-      st.className = 'status-box';
-      st.textContent = 'Scores reset! Press "Serve / Restart Rally" to play!';
-    }
-
-    function awardPongPoint(winner) {
-      pongRunning = false;
-      ball.vx = 0; ball.vy = 0;
-      const st = document.getElementById('pongStatus');
-      if (winner === 1) {
-        pongS1++;
-        document.getElementById('pongS1').textContent = pongS1;
-        st.className = 'status-box win-p1';
-        st.textContent = '🏆 Player 1 scores! Ball fell past Player 2!';
-        beep(740, 0.18);
-      } else {
-        pongS2++;
-        document.getElementById('pongS2').textContent = pongS2;
-        st.className = 'status-box win-p2';
-        st.textContent = '🏆 Player 2 scores! Ball fell past Player 1!';
-        beep(740, 0.18);
-      }
-    }
-
+    function startPongServe() { p1.x = 55; p1.y = H/2 - padH/2; p2.x = W - 55 - padW; p2.y = H/2 - padH/2; ball.x = W/2; ball.y = H*0.28; ball.vx = (Math.random()<0.5?-1:1)*5.4; ball.vy = (Math.random()<0.5?-1:1)*3.2; pongRally = 0; pongRunning = true; }
+    function resetPongScores() { pongS1 = pongS2 = pongRally = 0; pongRunning = false; ball.vx = ball.vy = 0; document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = document.getElementById('pongRally').textContent = '0'; }
     function updatePong() {
-      const speed = 6.5;
+      const sp = 6.5;
       if (pongRunning) {
-        // Player 1: W/S up/down, A/D left/right (up to net)
-        if (keysDown.has('w')) p1.y -= speed;
-        if (keysDown.has('s')) p1.y += speed;
-        if (keysDown.has('a')) p1.x -= speed * 0.75;
-        if (keysDown.has('d')) p1.x += speed * 0.75;
-
-        // Player 2: ArrowUp/ArrowDown up/down, ArrowLeft/ArrowRight left/right (from net)
-        if (keysDown.has('arrowup')) p2.y -= speed;
-        if (keysDown.has('arrowdown')) p2.y += speed;
-        if (keysDown.has('arrowleft')) p2.x -= speed * 0.75;
-        if (keysDown.has('arrowright')) p2.x += speed * 0.75;
-
-        // Clamp paddles inside each player's half
-        p1.x = Math.max(18, Math.min(netX - padW - 14, p1.x));
-        p1.y = Math.max(12, Math.min(H - padH - 12, p1.y));
-        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x));
-        p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
-
-        // Move ball
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-
-        // Top & bottom wall bounce
-        if (ball.y - ball.r < 10) {
-          ball.y = 10 + ball.r;
-          ball.vy = Math.abs(ball.vy);
-          beep(360, 0.05);
-        } else if (ball.y + ball.r > H - 10) {
-          ball.y = H - 10 - ball.r;
-          ball.vy = -Math.abs(ball.vy);
-          beep(360, 0.05);
-        }
-
-        // Center net collision
-        const netHalf = 4;
-        if (ball.y + ball.r > netTop && Math.abs(ball.x - netX) < ball.r + netHalf) {
-          if (ball.vx > 0) {
-            ball.x = netX - ball.r - netHalf;
-            ball.vx = -Math.abs(ball.vx) * 0.85;
-          } else {
-            ball.x = netX + ball.r + netHalf;
-            ball.vx = Math.abs(ball.vx) * 0.85;
-          }
-          beep(250, 0.06, 'sawtooth');
-        }
-
-        // Paddle 1 hit
-        if (
-          ball.vx < 0 &&
-          ball.x - ball.r <= p1.x + padW &&
-          ball.x + ball.r >= p1.x &&
-          ball.y + ball.r >= p1.y &&
-          ball.y - ball.r <= p1.y + padH
-        ) {
-          const hitOffset = (ball.y - (p1.y + padH / 2)) / (padH / 2);
-          const newSpeed = Math.min(11.5, Math.hypot(ball.vx, ball.vy) * 1.04 + 0.25);
-          ball.vx = Math.abs(newSpeed * Math.cos(hitOffset * 0.65));
-          ball.vy = newSpeed * Math.sin(hitOffset * 0.65);
-          ball.x = p1.x + padW + ball.r;
-          pongRally++;
-          document.getElementById('pongRally').textContent = pongRally;
-          beep(560, 0.06, 'triangle');
-        }
-
-        // Paddle 2 hit
-        if (
-          ball.vx > 0 &&
-          ball.x + ball.r >= p2.x &&
-          ball.x - ball.r <= p2.x + padW &&
-          ball.y + ball.r >= p2.y &&
-          ball.y - ball.r <= p2.y + padH
-        ) {
-          const hitOffset = (ball.y - (p2.y + padH / 2)) / (padH / 2);
-          const newSpeed = Math.min(11.5, Math.hypot(ball.vx, ball.vy) * 1.04 + 0.25);
-          ball.vx = -Math.abs(newSpeed * Math.cos(hitOffset * 0.65));
-          ball.vy = newSpeed * Math.sin(hitOffset * 0.65);
-          ball.x = p2.x - ball.r;
-          pongRally++;
-          document.getElementById('pongRally').textContent = pongRally;
-          beep(620, 0.06, 'triangle');
-        }
-
-        // Ball falls off left or right edge -> opponent gets point
-        if (ball.x + ball.r < 0) {
-          awardPongPoint(2);
-        } else if (ball.x - ball.r > W) {
-          awardPongPoint(1);
-        }
+        if (keysDown.has('w')) p1.y -= sp; if (keysDown.has('s')) p1.y += sp;
+        if (keysDown.has('a')) p1.x -= sp*0.75; if (keysDown.has('d')) p1.x += sp*0.75;
+        if (keysDown.has('arrowup')) p2.y -= sp; if (keysDown.has('arrowdown')) p2.y += sp;
+        if (keysDown.has('arrowleft')) p2.x -= sp*0.75; if (keysDown.has('arrowright')) p2.x += sp*0.75;
+        p1.x = Math.max(18, Math.min(netX - padW - 14, p1.x)); p1.y = Math.max(12, Math.min(H - padH - 12, p1.y));
+        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x)); p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
+        ball.x += ball.vx; ball.y += ball.vy;
+        if (ball.y - ball.r < 10) { ball.y = 10 + ball.r; ball.vy = Math.abs(ball.vy); }
+        else if (ball.y + ball.r > H - 10) { ball.y = H - 10 - ball.r; ball.vy = -Math.abs(ball.vy); }
+        if (ball.y + ball.r > netTop && Math.abs(ball.x - netX) < ball.r + 4) ball.vx = -ball.vx * 0.85;
+        if (ball.vx < 0 && ball.x - ball.r <= p1.x + padW && ball.y + ball.r >= p1.y && ball.y - ball.r <= p1.y + padH) { ball.vx = Math.abs(ball.vx)*1.04; pongRally++; document.getElementById('pongRally').textContent = pongRally; }
+        if (ball.vx > 0 && ball.x + ball.r >= p2.x && ball.y + ball.r >= p2.y && ball.y - ball.r <= p2.y + padH) { ball.vx = -Math.abs(ball.vx)*1.04; pongRally++; document.getElementById('pongRally').textContent = pongRally; }
+        if (ball.x + ball.r < 0) { pongRunning = false; pongS2++; document.getElementById('pongS2').textContent = pongS2; }
+        else if (ball.x - ball.r > W) { pongRunning = false; pongS1++; document.getElementById('pongS1').textContent = pongS1; }
       }
-
-      drawPong();
-      requestAnimationFrame(updatePong);
-    }
-
-    function drawPong() {
       pctx.clearRect(0, 0, W, H);
-
-      // Table surface
-      pctx.fillStyle = '#0f3460';
-      pctx.fillRect(0, 0, W, H);
-
-      // Center table line & outer border
-      pctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      pctx.lineWidth = 3;
-      pctx.strokeRect(10, 10, W - 20, H - 20);
-      pctx.beginPath();
-      pctx.moveTo(netX, 10);
-      pctx.lineTo(netX, H - 10);
-      pctx.stroke();
-
-      // Net in the middle
-      pctx.fillStyle = 'rgba(255,255,255,0.14)';
-      pctx.fillRect(netX - 4, netTop, 8, netHeight);
-      pctx.strokeStyle = '#ffffff';
-      pctx.lineWidth = 4;
-      pctx.beginPath();
-      pctx.moveTo(netX, netTop);
-      pctx.lineTo(netX, H);
-      pctx.stroke();
-
-      // Net mesh lines
-      pctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      pctx.lineWidth = 1.5;
-      for (let y = netTop + 14; y < H; y += 16) {
-        pctx.beginPath();
-        pctx.moveTo(netX - 6, y);
-        pctx.lineTo(netX + 6, y);
-        pctx.stroke();
-      }
-
-      // Paddle 1 (Red)
-      pctx.fillStyle = '#e94560';
-      pctx.beginPath();
-      pctx.roundRect(p1.x, p1.y, padW, padH, 7);
-      pctx.fill();
-
-      // Paddle 2 (Blue)
-      pctx.fillStyle = '#4361ee';
-      pctx.beginPath();
-      pctx.roundRect(p2.x, p2.y, padW, padH, 7);
-      pctx.fill();
-
-      // Ping Pong Ball
-      pctx.fillStyle = '#fff';
-      pctx.beginPath();
-      pctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      pctx.fill();
-      pctx.strokeStyle = '#ffd166';
-      pctx.lineWidth = 2;
-      pctx.stroke();
+      pctx.fillStyle = '#0f3460'; pctx.fillRect(0, 0, W, H);
+      pctx.fillStyle = 'rgba(255,255,255,0.22)'; pctx.fillRect(netX - 3, netTop, 6, H - netTop);
+      pctx.fillStyle = '#e94560'; pctx.fillRect(p1.x, p1.y, padW, padH);
+      pctx.fillStyle = '#4361ee'; pctx.fillRect(p2.x, p2.y, padW, padH);
+      pctx.fillStyle = '#fff'; pctx.beginPath(); pctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); pctx.fill();
+      requestAnimationFrame(updatePong);
     }
     requestAnimationFrame(updatePong);
 
     // ---- Tug of War ----
     let towPos = 0, towActive = false, towW1 = 0, towW2 = 0, towCd = null;
-    function updateTowRope(dir = 0) {
-      document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
-      if (dir !== 0) {
-        const el = document.getElementById(dir < 0 ? 'p1Char' : 'p2Char');
-        const base = dir < 0 ? 'translate(215, 0)' : 'translate(585, 0) scale(-1, 1)';
-        el.setAttribute('transform', base + ' rotate(-4 0 190)');
-        setTimeout(() => el.setAttribute('transform', base), 60);
-      }
-    }
     function startTow() {
-      clearInterval(towCd);
-      towPos = 0;
-      towActive = false;
-      updateTowRope();
-      let count = 3;
-      const st = document.getElementById('towStatus');
-      st.className = 'status-box';
-      st.textContent = `Get ready... ${count}`;
-      beep(440, 0.08);
-      towCd = setInterval(() => {
-        count--;
-        if (count > 0) {
-          st.textContent = `Get ready... ${count}`;
-          beep(440, 0.08);
-        } else {
-          clearInterval(towCd);
-          towActive = true;
-          st.textContent = 'PULL! SPAM A vs L!';
-          beep(880, 0.18);
-        }
-      }, 700);
+      clearInterval(towCd); towPos = 0; towActive = false;
+      document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
+      let c = 3; document.getElementById('towStatus').textContent = `Get ready... ${c}`;
+      towCd = setInterval(() => { if (--c > 0) document.getElementById('towStatus').textContent = `Get ready... ${c}`; else { clearInterval(towCd); towActive = true; document.getElementById('towStatus').textContent = 'PULL! SPAM A vs L!'; } }, 700);
     }
     function pullTow(dir) {
-      if (!towActive) return;
-      towPos += dir * 7;
-      updateTowRope(dir);
-      beep(dir < 0 ? 520 : 620, 0.04, 'triangle');
-      const st = document.getElementById('towStatus');
-      if (towPos <= -100) {
-        towActive = false; towW1++;
-        document.getElementById('towW1').textContent = towW1;
-        document.getElementById('towRound').textContent = towW1 + towW2 + 1;
-        st.className = 'status-box win-p1';
-        st.textContent = '🏆 Player 1 (Red) WINS!';
-        beep(820, 0.25);
-      } else if (towPos >= 100) {
-        towActive = false; towW2++;
-        document.getElementById('towW2').textContent = towW2;
-        document.getElementById('towRound').textContent = towW1 + towW2 + 1;
-        st.className = 'status-box win-p2';
-        st.textContent = '🏆 Player 2 (Blue) WINS!';
-        beep(820, 0.25);
-      }
+      if (!towActive) return; towPos += dir * 7;
+      document.getElementById('towRig').setAttribute('transform', `translate(${towPos*1.15},0)`);
+      if (towPos <= -100) { towActive = false; towW1++; document.getElementById('towW1').textContent = towW1; document.getElementById('towStatus').textContent = '🏆 Player 1 WINS!'; }
+      else if (towPos >= 100) { towActive = false; towW2++; document.getElementById('towW2').textContent = towW2; document.getElementById('towStatus').textContent = '🏆 Player 2 WINS!'; }
     }
-    function resetTowScores() {
-      towW1 = towW2 = 0;
-      document.getElementById('towW1').textContent = '0';
-      document.getElementById('towW2').textContent = '0';
-      document.getElementById('towRound').textContent = '1';
-    }
+    function resetTowScores() { towW1 = towW2 = 0; document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0'; }
 
-    // ---- Global Keyboard Controls ----
-    window.addEventListener('keydown', (e) => {
+    // ---- Controls ----
+    window.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
-      if (currentScreen === 'pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
-        e.preventDefault();
-        keysDown.add(k);
-        if (k === ' ' && !e.repeat && !pongRunning) startPongServe();
-      }
+      if (currentScreen === 'pong') { keysDown.add(k); if (k === ' ' && !pongRunning) startPongServe(); }
       if (e.repeat) return;
       if (currentScreen === 'reaction') {
-        if ((reactMode === '1p' || reactMode === 'ai') && e.code === 'Space') {
-          e.preventDefault();
-          handleReactionClick('P1');
-        }
+        if ((reactMode === '1p' || reactMode === 'ai') && e.code === 'Space') { e.preventDefault(); handleReactionClick('P1'); }
         if (reactMode === '2p' && k === 'a') handleReactionClick('P1');
         if (reactMode === '2p' && k === 'l') handleReactionClick('P2');
       } else if (currentScreen === 'rps' && rpsMode === '2p') {
-        const p1Map = { a: 'rock', s: 'paper', d: 'scissors' };
-        const p2Map = { j: 'rock', k: 'paper', l: 'scissors' };
-        if (p1Map[k]) {
-          rpsP1Pick = p1Map[k];
-          document.getElementById('rpsP1Hand').textContent = '✅';
-        }
-        if (p2Map[k]) {
-          rpsP2Pick = p2Map[k];
-          document.getElementById('rpsP2Hand').textContent = '✅';
-        }
-        if (rpsP1Pick && rpsP2Pick) finishRps(rpsP1Pick, rpsP2Pick);
+        const m1 = { a:'rock', s:'paper', d:'scissors' }, m2 = { j:'rock', k:'paper', l:'scissors' };
+        if (m1[k]) rpsP1Pick = m1[k]; if (m2[k]) rpsP2Pick = m2[k];
+        if (rpsP1Pick && rpsP2Pick) { finishRps(rpsP1Pick, rpsP2Pick); rpsP1Pick = rpsP2Pick = null; }
       } else if (currentScreen === 'tow') {
-        if (k === 'a') pullTow(-1);
-        if (k === 'l') pullTow(1);
+        if (k === 'a') pullTow(-1); if (k === 'l') pullTow(1);
       }
     });
-
-    window.addEventListener('keyup', (e) => {
-      keysDown.delete(e.key.toLowerCase());
-    });
+    window.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
   </script>
 </body>
 </html>
