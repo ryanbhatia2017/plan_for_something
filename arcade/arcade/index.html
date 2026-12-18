@@ -90,10 +90,7 @@
       transition: transform 0.12s ease, border-color 0.12s ease;
       touch-action: manipulation;
     }
-    .game-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-    }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--accent); }
     .game-emoji { font-size: 2.2rem; }
     .game-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
     .game-desc { color: var(--muted); font-size: 0.9rem; margin: 0; }
@@ -117,10 +114,34 @@
       border: 1px solid rgba(255,255,255,0.1);
     }
     .goal-bar.show { display: flex; }
+    .win-goal-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(255, 209, 102, 0.08);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+    .match-over-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(46,204,113,0.22), rgba(67,97,238,0.22));
+      border: 2px solid var(--win);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+    .match-over-banner.show { display: flex; }
     .custom-goal-wrap { display: none; align-items: center; gap: 6px; }
     .custom-goal-wrap.show { display: inline-flex; }
     .goal-input {
-      width: 110px;
+      width: 92px;
       padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.25);
@@ -133,129 +154,51 @@
 
     /* Online bar & drawers */
     .online-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(11, 16, 34, 0.9);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 14px;
-      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: rgba(11, 16, 34, 0.9); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 10px 16px;
     }
-    .online-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--win);
-      box-shadow: 0 0 10px var(--win);
-    }
+    .online-pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--win); box-shadow: 0 0 10px var(--win); }
     .dot.off { background: var(--warn); box-shadow: none; }
     .online-panel {
-      display: none;
-      margin-top: 4px;
-      background: #101935;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 16px;
+      display: none; margin-top: 4px; background: #101935;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 16px;
     }
     .online-panel.show { display: block; }
-    .online-cols {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-      margin-top: 10px;
-    }
+    .online-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 10px; }
     .roster-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: rgba(0,0,0,0.28);
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: rgba(0,0,0,0.28); padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.9rem;
     }
     .invite-btns { display: flex; gap: 4px; flex-wrap: wrap; }
     .invite-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: rgba(67, 97, 238, 0.25);
-      border: 2px solid var(--accent2);
-      border-radius: 14px;
-      padding: 12px 16px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(67, 97, 238, 0.25); border: 2px solid var(--accent2); border-radius: 14px; padding: 12px 16px;
     }
     .invite-banner.show { display: flex; }
 
-    /* ---- BIG STADIUM SCOREBOARD ---- */
+    /* Scoreboard */
     .scoreboard {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: stretch;
-      gap: 14px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 14px;
       background: linear-gradient(180deg, #0b1022 0%, #101935 100%);
-      border: 2px solid rgba(255,255,255,0.14);
-      border-radius: 18px;
-      padding: 16px;
+      border: 2px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 16px;
       box-shadow: inset 0 2px 14px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.35);
     }
     .score-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 14px;
-      border-radius: 14px;
-      border: 2px solid transparent;
-      min-height: 112px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px 14px; border-radius: 14px; border: 2px solid transparent; min-height: 112px;
     }
-    .score-card.p1 {
-      background: linear-gradient(180deg, rgba(233, 69, 96, 0.25) 0%, rgba(233, 69, 96, 0.08) 100%);
-      border-color: rgba(233, 69, 96, 0.85);
-    }
-    .score-card.p2 {
-      background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%);
-      border-color: rgba(67, 97, 238, 0.85);
-    }
-    .score-label {
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      text-align: center;
-    }
+    .score-card.p1 { background: linear-gradient(180deg, rgba(233, 69, 96, 0.25) 0%, rgba(233, 69, 96, 0.08) 100%); border-color: rgba(233, 69, 96, 0.85); }
+    .score-card.p2 { background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%); border-color: rgba(67, 97, 238, 0.85); }
+    .score-label { font-size: 0.9rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; text-align: center; }
     .score-card.p1 .score-label { color: #ff9eb0; }
     .score-card.p2 .score-label { color: #a8c0ff; }
-    .score-value {
-      font-size: 3.4rem;
-      font-weight: 900;
-      line-height: 1;
-      color: #fff;
-      font-variant-numeric: tabular-nums;
-    }
+    .score-value { font-size: 3.4rem; font-weight: 900; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
     .score-mid {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 110px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 110px; padding: 10px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
     }
     .score-mid-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
     .score-mid-val { font-size: 2.3rem; font-weight: 900; color: #ffd166; line-height: 1.1; margin-top: 4px; }
@@ -267,33 +210,17 @@
 
     /* Reaction */
     .reaction-box {
-      height: 200px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      text-align: center;
-      padding: 16px;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      cursor: pointer;
-      background: #2b2d42;
+      height: 200px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 800; text-align: center; padding: 16px;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; background: #2b2d42;
     }
     .reaction-box.wait { background: #c0392b; }
     .reaction-box.go { background: #27ae60; }
 
     /* RPS */
     .rps-arena {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      background: rgba(0,0,0,0.28);
-      border-radius: 14px;
-      padding: 18px 12px;
-      border: 2px solid transparent;
+      display: flex; justify-content: space-around; align-items: center;
+      background: rgba(0,0,0,0.28); border-radius: 14px; padding: 18px 12px; border: 2px solid transparent;
     }
     .rps-fighter { text-align: center; min-width: 110px; }
     .rps-fighter-label { font-size: 0.85rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
@@ -303,16 +230,8 @@
     .rps-btn { font-size: 1.25rem; padding: 14px 22px; }
 
     .status-box {
-      text-align: center;
-      padding: 14px;
-      background: rgba(0,0,0,0.28);
-      border-radius: 12px;
-      font-size: 1.18rem;
-      font-weight: 800;
-      min-height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      text-align: center; padding: 14px; background: rgba(0,0,0,0.28); border-radius: 12px;
+      font-size: 1.18rem; font-weight: 800; min-height: 54px; display: flex; align-items: center; justify-content: center;
     }
 
     /* TTT */
@@ -333,9 +252,7 @@
       touch-action: none; user-select: none; -webkit-user-select: none;
     }
     .pong-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
-    @media (max-width: 640px) {
-      .pong-canvas { height: 250px; }
-    }
+    @media (max-width: 640px) { .pong-canvas { height: 250px; } }
 
     /* Tug of War */
     .tow-arena {
@@ -427,27 +344,27 @@
         <div class="card game-card" onclick="showScreen('reaction')">
           <div class="game-emoji">⚡</div>
           <h2 class="game-title">Reaction-Time Tester</h2>
-          <p class="game-desc">1P, 2P, Goal vs. AI, or live Online Duel!</p>
+          <p class="game-desc">Custom Win Goal! 1P, 2P, Goal vs. AI, or Online.</p>
         </div>
         <div class="card game-card" onclick="showScreen('rps')">
           <div class="game-emoji">✊</div>
           <h2 class="game-title">Rock, Paper, Scissors</h2>
-          <p class="game-desc">Local 2P, vs. AI, or live Online Matches!</p>
+          <p class="game-desc">Custom Win Goal! Local 2P, AI, or Online.</p>
         </div>
         <div class="card game-card" onclick="showScreen('ttt')">
           <div class="game-emoji">❌</div>
           <h2 class="game-title">Tic-Tac-Toe</h2>
-          <p class="game-desc">AI levels, local 2P, or live Online Matches!</p>
+          <p class="game-desc">Custom Win Goal! AI levels, 2P, or Online.</p>
         </div>
         <div class="card game-card" onclick="showScreen('pong')">
           <div class="game-emoji">🏓</div>
           <h2 class="game-title">Ping Pong</h2>
-          <p class="game-desc">Touch-drag paddles on phone/iPad or keys on PC!</p>
+          <p class="game-desc">Custom Win Goal + Auto-Serve! Touch or keys.</p>
         </div>
         <div class="card game-card" onclick="showScreen('tow')">
           <div class="game-emoji">🪢</div>
           <h2 class="game-title">Tug of War</h2>
-          <p class="game-desc">Spam thumb buttons on mobile or A vs L on PC!</p>
+          <p class="game-desc">Custom Win Goal! Multi-touch spam or A vs L.</p>
         </div>
       </div>
     </section>
@@ -459,10 +376,29 @@
           <h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time Tester</h2>
           <button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P (Space)</button>
           <button class="btn pink small" onclick="startReaction()">Start Round</button>
-          <button class="btn dark small" onclick="resetReactScores()">Reset Score</button>
+          <button class="btn green small" onclick="restartMatch('reaction')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="reactWinPreset" class="btn dark small" onchange="onWinPresetChange('reaction')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="reactCustomWinWrap">
+            <input type="number" id="reactWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('reaction');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('reaction')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="reactWinBanner">
+          <span id="reactWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('reaction')">Restart Match</button>
         </div>
         <div class="goal-bar" id="reactGoalBar">
-          <span class="muted" style="font-weight:700;">Goal Level:</span>
+          <span class="muted" style="font-weight:700;">Speed Goal:</span>
           <select id="reactGoalPreset" class="btn dark small" onchange="changeGoalPreset()">
             <option value="260">Easy (260 ms)</option>
             <option value="215" selected>Medium (215 ms)</option>
@@ -482,15 +418,15 @@
             <div class="score-value" id="reactV1">--</div>
           </div>
           <div class="score-mid">
-            <div class="score-mid-label" id="reactMidLabel">LAST MS</div>
-            <div class="score-mid-val" id="reactMidVal">--</div>
+            <div class="score-mid-label" id="reactMidLabel">GOAL</div>
+            <div class="score-mid-val" id="reactMidVal">5</div>
           </div>
           <div class="score-card p2">
             <div class="score-label" id="reactL2">Rounds</div>
             <div class="score-value" id="reactV2">0</div>
           </div>
         </div>
-        <div class="reaction-box" id="reactionBox" onpointerdown="handleReactionPointer(event)">Click or tap "Start Round" to begin!</div>
+        <div class="reaction-box" id="reactionBox" onpointerdown="handleReactionPointer(event)">Tap "Start Round" to begin!</div>
       </div>
     </section>
 
@@ -500,7 +436,26 @@
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">✊ Rock, Paper, Scissors</h2>
           <button class="btn small" id="rpsModeBtn" onclick="toggleRpsMode()">Mode: vs. Computer</button>
-          <button class="btn dark small" onclick="resetRps()">Reset Score</button>
+          <button class="btn green small" onclick="restartMatch('rps')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="rpsWinPreset" class="btn dark small" onchange="onWinPresetChange('rps')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="rpsCustomWinWrap">
+            <input type="number" id="rpsWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('rps');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('rps')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="rpsWinBanner">
+          <span id="rpsWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('rps')">Restart Match</button>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
@@ -508,8 +463,8 @@
             <div class="score-value" id="rpsS1">0</div>
           </div>
           <div class="score-mid">
-            <div class="score-mid-label">TIES</div>
-            <div class="score-mid-val" id="rpsTies">0</div>
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="rpsGoalVal">5</div>
           </div>
           <div class="score-card p2">
             <div class="score-label" id="rpsS2Label">Computer</div>
@@ -527,7 +482,7 @@
             <div class="rps-hand" id="rpsP2Hand">❔</div>
           </div>
         </div>
-        <div class="status-box" id="rpsStatus">Pick Rock, Paper, or Scissors! (2P keys: A/S/D vs J/K/L)</div>
+        <div class="status-box" id="rpsStatus">First to 5 wins! Pick Rock, Paper, or Scissors.</div>
         <div class="rps-choices">
           <button class="btn rps-btn" onclick="playRps('rock')">✊ Rock</button>
           <button class="btn rps-btn" onclick="playRps('paper')">✋ Paper</button>
@@ -542,21 +497,39 @@
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">❌ Tic-Tac-Toe</h2>
           <select id="tttMode" class="btn dark small" onchange="onTttModeChange()">
-            <option value="hard">vs. AI (Hard — Almost Impossible)</option>
-            <option value="impossible">vs. AI (Impossible — 100%)</option>
+            <option value="hard">vs. AI (Hard)</option>
+            <option value="impossible">vs. AI (Impossible)</option>
             <option value="medium">vs. AI (Medium)</option>
             <option value="easy">vs. AI (Easy)</option>
             <option value="custom">vs. AI (Custom %)</option>
             <option value="2p">2 Players</option>
           </select>
-          <button class="btn pink small" onclick="resetTtt()">New Game</button>
-          <button class="btn dark small" onclick="resetTttScores()">Reset Score</button>
+          <button class="btn pink small" onclick="resetTtt()">Next Board</button>
+          <button class="btn green small" onclick="restartMatch('ttt')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="tttWinPreset" class="btn dark small" onchange="onWinPresetChange('ttt')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="tttCustomWinWrap">
+            <input type="number" id="tttWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('ttt');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('ttt')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="tttWinBanner">
+          <span id="tttWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('ttt')">Restart Match</button>
         </div>
         <div class="goal-bar" id="tttCustomBar">
           <span class="muted" style="font-weight:700;">AI Smartness:</span>
           <input type="range" id="tttCustomRange" class="ttt-slider" min="0" max="100" value="75" oninput="updateTttCustomLabel()" />
           <strong id="tttCustomVal" style="color:#ffd166;min-width:44px;">75%</strong>
-          <span class="muted" style="margin-left:auto;">Higher % = smarter &amp; harder to beat</span>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
@@ -564,15 +537,15 @@
             <div class="score-value" id="tttWX">0</div>
           </div>
           <div class="score-mid">
-            <div class="score-mid-label">TIES</div>
-            <div class="score-mid-val" id="tttTies">0</div>
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="tttGoalVal">5</div>
           </div>
           <div class="score-card p2">
             <div class="score-label" id="tttOLabel">AI (O)</div>
             <div class="score-value" id="tttWO">0</div>
           </div>
         </div>
-        <div class="status-box" id="tttStatus">Your turn (X)</div>
+        <div class="status-box" id="tttStatus">Your turn (X) — First to 5 wins match!</div>
         <div class="ttt-board" id="tttBoard"></div>
       </div>
     </section>
@@ -582,30 +555,47 @@
       <div class="card">
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">🏓 Ping Pong</h2>
-          <button class="btn pink small" onclick="startPongServe()">Serve / Restart Rally</button>
-          <button class="btn dark small" onclick="resetPongScores()">Reset Score</button>
+          <button class="btn small" id="autoServeBtn" onclick="toggleAutoServe()">Auto-Serve: ON</button>
+          <button class="btn pink small" onclick="startPongServe()">Serve Now</button>
+          <button class="btn green small" onclick="restartMatch('pong')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="pongWinPreset" class="btn dark small" onchange="onWinPresetChange('pong')">
+            <option value="5">5</option>
+            <option value="7" selected>7</option>
+            <option value="11">11</option>
+            <option value="15">15</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="pongCustomWinWrap">
+            <input type="number" id="pongWinInput" class="goal-input" value="7" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('pong');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('pong')">Set</button>
+          </span>
+          <span class="muted">Auto-Serve keeps rallies flowing!</span>
+        </div>
+        <div class="match-over-banner" id="pongWinBanner">
+          <span id="pongWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('pong')">Restart Match</button>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label" id="pongL1">P1 (W A S D)</div>
+            <div class="score-label" id="pongL1">P1 (Left)</div>
             <div class="score-value" id="pongS1">0</div>
           </div>
           <div class="score-mid">
-            <div class="score-mid-label">RALLY</div>
-            <div class="score-mid-val" id="pongRally">0</div>
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="pongGoalVal">7</div>
           </div>
           <div class="score-card p2">
-            <div class="score-label" id="pongL2">P2 (Arrow Keys)</div>
+            <div class="score-label" id="pongL2">P2 (Right)</div>
             <div class="score-value" id="pongS2">0</div>
           </div>
         </div>
-        <div class="status-box" id="pongStatus">Drag your paddle on the table or press Serve / Space!</div>
+        <div class="status-box" id="pongStatus">Drag your paddle on the table — Auto-Serve ON!</div>
         <div class="pong-wrap">
           <canvas id="pongCanvas" class="pong-canvas" width="900" height="340"></canvas>
         </div>
-        <p class="muted" style="margin:4px 0 0;text-align:center;">
-          Phone/iPad: <strong>Drag directly on the table</strong> (2 players can drag both sides at once!) • PC: <strong>W/A/S/D</strong> vs <strong>Arrow Keys</strong>.
-        </p>
       </div>
     </section>
 
@@ -614,24 +604,42 @@
       <div class="card">
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">🪢 Tug of War</h2>
-          <button class="btn pink small" onclick="startTow()">Start / Rematch</button>
-          <button class="btn dark small" onclick="resetTowScores()">Reset Score</button>
+          <button class="btn pink small" onclick="startTow()">Start Round</button>
+          <button class="btn green small" onclick="restartMatch('tow')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Rounds to Win:</span>
+          <select id="towWinPreset" class="btn dark small" onchange="onWinPresetChange('tow')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="towCustomWinWrap">
+            <input type="number" id="towWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('tow');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('tow')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="towWinBanner">
+          <span id="towWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('tow')">Restart Match</button>
         </div>
         <div class="scoreboard">
           <div class="score-card p1">
-            <div class="score-label" id="towL1">Player 1 (A)</div>
+            <div class="score-label" id="towL1">Player 1 (Red)</div>
             <div class="score-value" id="towW1">0</div>
           </div>
           <div class="score-mid">
-            <div class="score-mid-label">ROUND</div>
-            <div class="score-mid-val" id="towRound">1</div>
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="towGoalVal">5</div>
           </div>
           <div class="score-card p2">
-            <div class="score-label" id="towL2">Player 2 (L)</div>
+            <div class="score-label" id="towL2">Player 2 (Blue)</div>
             <div class="score-value" id="towW2">0</div>
           </div>
         </div>
-        <div class="status-box" id="towStatus">Press "Start / Rematch" then SPAM tap or A vs L!</div>
+        <div class="status-box" id="towStatus">Tap "Start Round" then SPAM tap or A vs L!</div>
         <div class="tow-arena">
           <div class="tow-zone left">P1 WIN</div>
           <div class="tow-zone right">P2 WIN</div>
@@ -703,6 +711,127 @@
       document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
     }
 
+    // ---- Customizable Win Goals & Match Lock ----
+    const winGoals = { reaction: 5, rps: 5, ttt: 5, pong: 7, tow: 5 };
+    const matchLocked = { reaction: false, rps: false, ttt: false, pong: false, tow: false };
+
+    function onWinPresetChange(game) {
+      const sel = document.getElementById(`${game}WinPreset`);
+      const wrap = document.getElementById(`${game}CustomWinWrap`);
+      if (sel.value === 'custom') {
+        wrap.classList.add('show');
+        applyCustomWinGoal(game);
+      } else {
+        wrap.classList.remove('show');
+        setWinGoal(game, sel.value, true);
+      }
+    }
+
+    function applyCustomWinGoal(game) {
+      const inp = document.getElementById(`${game}WinInput`);
+      setWinGoal(game, inp.value, true);
+    }
+
+    function setWinGoal(game, val, syncOnline = false) {
+      const n = Math.max(1, Math.min(99, parseInt(val, 10) || 5));
+      winGoals[game] = n;
+      const inp = document.getElementById(`${game}WinInput`);
+      if (inp) inp.value = n;
+      if (game === 'reaction') document.getElementById('reactMidVal').textContent = n;
+      if (game === 'rps') document.getElementById('rpsGoalVal').textContent = n;
+      if (game === 'ttt') document.getElementById('tttGoalVal').textContent = n;
+      if (game === 'pong') document.getElementById('pongGoalVal').textContent = n;
+      if (game === 'tow') document.getElementById('towGoalVal').textContent = n;
+      if (syncOnline && activeMatch && activeMatch.game === game && matchRef) {
+        matchRef.update({ winGoal: n });
+      }
+      checkMatchWin(game);
+    }
+
+    function showWinBanner(game, winnerLabel) {
+      matchLocked[game] = true;
+      const map = {
+        reaction: ['reactWinBanner', 'reactWinText'],
+        rps: ['rpsWinBanner', 'rpsWinText'],
+        ttt: ['tttWinBanner', 'tttWinText'],
+        pong: ['pongWinBanner', 'pongWinText'],
+        tow: ['towWinBanner', 'towWinText']
+      };
+      const [bid, tid] = map[game];
+      document.getElementById(tid).textContent = `🏆 ${winnerLabel} WON THE MATCH (First to ${winGoals[game]})! Hit Restart Match to play again.`;
+      document.getElementById(bid).classList.add('show');
+      beep(880, 0.25, 'triangle');
+    }
+
+    function hideWinBanner(game) {
+      matchLocked[game] = false;
+      const bid = { reaction:'reactWinBanner', rps:'rpsWinBanner', ttt:'tttWinBanner', pong:'pongWinBanner', tow:'towWinBanner' }[game];
+      document.getElementById(bid).classList.remove('show');
+    }
+
+    function checkMatchWin(game) {
+      const goal = winGoals[game];
+      if (game === 'reaction') {
+        if (reactMode === '2p' || reactMode === 'online') {
+          const s1 = parseInt(document.getElementById('reactV1').textContent, 10) || 0;
+          const s2 = parseInt(document.getElementById('reactV2').textContent, 10) || 0;
+          if (s1 >= goal) { clearTimeout(reactTimer); reactState = 'idle'; showWinBanner('reaction', document.getElementById('reactL1').textContent); }
+          else if (s2 >= goal) { clearTimeout(reactTimer); reactState = 'idle'; showWinBanner('reaction', document.getElementById('reactL2').textContent); }
+        }
+      } else if (game === 'rps') {
+        if (rpsS1 >= goal) showWinBanner('rps', document.getElementById('rpsS1Label').textContent);
+        else if (rpsS2 >= goal) showWinBanner('rps', document.getElementById('rpsS2Label').textContent);
+      } else if (game === 'ttt') {
+        if (tttWX >= goal) showWinBanner('ttt', document.getElementById('tttXLabel').textContent);
+        else if (tttWO >= goal) showWinBanner('ttt', document.getElementById('tttOLabel').textContent);
+      } else if (game === 'pong') {
+        if (pongS1 >= goal) { pongRunning = false; showWinBanner('pong', document.getElementById('pongL1').textContent); }
+        else if (pongS2 >= goal) { pongRunning = false; showWinBanner('pong', document.getElementById('pongL2').textContent); }
+      } else if (game === 'tow') {
+        if (towW1 >= goal) { towActive = false; showWinBanner('tow', document.getElementById('towL1').textContent); }
+        else if (towW2 >= goal) { towActive = false; showWinBanner('tow', document.getElementById('towL2').textContent); }
+      }
+    }
+
+    function restartMatch(game) {
+      hideWinBanner(game);
+      if (game === 'reaction') {
+        reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0;
+        if (activeMatch && activeMatch.game === 'reaction' && matchRef) matchRef.update({ s1: 0, s2: 0, state: 'idle', msg: 'Match restarted! Tap Start Round!' });
+        else {
+          document.getElementById('reactV1').textContent = reactMode === '2p' ? '0' : '--';
+          document.getElementById('reactV2').textContent = '0';
+          document.getElementById('reactionBox').className = 'reaction-box';
+          document.getElementById('reactionBox').textContent = 'Match restarted! Tap Start Round!';
+        }
+      } else if (game === 'rps') {
+        rpsS1 = rpsS2 = rpsTies = 0;
+        document.getElementById('rpsS1').textContent = document.getElementById('rpsS2').textContent = '0';
+        if (activeMatch && activeMatch.game === 'rps' && matchRef) matchRef.update({ p1: null, p2: null, s1: 0, s2: 0 });
+        document.getElementById('rpsStatus').textContent = `First to ${winGoals.rps} wins!`;
+      } else if (game === 'ttt') {
+        tttWX = tttWO = tttTies = 0;
+        document.getElementById('tttWX').textContent = document.getElementById('tttWO').textContent = '0';
+        resetTtt();
+        document.getElementById('tttStatus').textContent = `First to ${winGoals.ttt} wins match!`;
+      } else if (game === 'pong') {
+        pongS1 = pongS2 = 0; pongRunning = false; ball.vx = ball.vy = 0;
+        document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = '0';
+        if (activeMatch && activeMatch.game === 'pong' && matchRef) {
+          matchRef.update({ running: false, s1: 0, s2: 0, status: 'Match restarted! Tap Serve Now!' });
+        } else {
+          document.getElementById('pongStatus').textContent = 'Match restarted! Drag paddle — Auto-Serve ON!';
+          if (autoServe) setTimeout(() => { if (currentScreen === 'pong' && !matchLocked.pong) startPongServe(); }, 600);
+        }
+      } else if (game === 'tow') {
+        towW1 = towW2 = towPos = 0; towActive = false; clearInterval(towCd);
+        document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
+        document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0';
+        if (activeMatch && activeMatch.game === 'tow' && matchRef) matchRef.update({ w1: 0, w2: 0, pos: 0, active: false, status: 'Match restarted! Tap Start Round!' });
+        else document.getElementById('towStatus').textContent = 'Match restarted! Tap Start Round!';
+      }
+    }
+
     // ---- Navigation ----
     let currentScreen = 'home';
     function showScreen(id) {
@@ -711,6 +840,9 @@
       document.getElementById(id).classList.add('active');
       document.getElementById('homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
       updatePresenceGame(id);
+      if (id === 'pong' && autoServe && !pongRunning && !matchLocked.pong) {
+        setTimeout(() => { if (currentScreen === 'pong' && !pongRunning && !matchLocked.pong) startPongServe(); }, 450);
+      }
       beep(520, 0.06);
     }
 
@@ -732,24 +864,15 @@
     let myUid = null, myCode = null;
     let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
     let onlinePlayersMap = {}, friendsMap = {}, pendingInvite = null;
-    let activeMatch = null;
-    let matchRef = null;
-    let lastPongSync = 0;
+    let activeMatch = null, matchRef = null, lastPongSync = 0;
 
     function toggleOnlinePanel() { document.getElementById('onlinePanel').classList.toggle('show'); }
-    function copyFriendCode() {
-      if (!myCode) return;
-      navigator.clipboard?.writeText(myCode);
-      alert(`Copied friend code: ${myCode}`);
-    }
+    function copyFriendCode() { if (myCode) { navigator.clipboard?.writeText(myCode); alert(`Copied friend code: ${myCode}`); } }
     function saveDisplayName() {
       const val = document.getElementById('nameInput').value.trim();
       if (!val || !myUid) return;
-      myName = val.slice(0, 16);
-      localStorage.setItem('ryan_arcade_name', myName);
-      fbDb.ref(`users/${myUid}/name`).set(myName);
-      updatePresenceGame(currentScreen);
-      beep(660, 0.08);
+      myName = val.slice(0, 16); localStorage.setItem('ryan_arcade_name', myName);
+      fbDb.ref(`users/${myUid}/name`).set(myName); updatePresenceGame(currentScreen); beep(660, 0.08);
     }
     function updatePresenceGame(screenId) {
       if (!myUid) return;
@@ -764,10 +887,9 @@
       if (rawCode === myCode) return alert("That's your own code!");
       fbDb.ref(`codes/${rawCode}`).once('value', snap => {
         const targetUid = snap.val();
-        if (!targetUid) return alert('Friend code not found. Make sure they opened the arcade once!');
+        if (!targetUid) return alert('Friend code not found!');
         fbDb.ref(`friendRequests/${targetUid}/${myUid}`).set({ fromUid: myUid, fromCode: myCode, fromName: myName });
-        document.getElementById('addFriendInput').value = '';
-        alert('Friend request sent!');
+        document.getElementById('addFriendInput').value = ''; alert('Friend request sent!');
       });
     }
     function acceptFriendRequest(fromUid, fromName, fromCode) {
@@ -792,14 +914,20 @@
       joinOnlineMatch(inv.roomId, inv.game, 'guest', inv.fromUid, inv.fromName);
     }
     function declineInvite() {
-      pendingInvite = null;
-      document.getElementById('inviteBanner').classList.remove('show');
+      pendingInvite = null; document.getElementById('inviteBanner').classList.remove('show');
       if (myUid) fbDb.ref(`invites/${myUid}`).remove();
+    }
+
+    function syncRoomGoal(d, game) {
+      if (d && typeof d.winGoal === 'number' && d.winGoal !== winGoals[game]) {
+        setWinGoal(game, d.winGoal, false);
+      }
     }
 
     function joinOnlineMatch(roomId, game, role, opponentUid, opponentName) {
       if (matchRef) matchRef.off();
       activeMatch = { roomId, game, role, opponentUid, opponentName };
+      hideWinBanner(game);
       document.getElementById('leaveMatchBtn').style.display = 'inline-block';
       showScreen(game);
       matchRef = fbDb.ref(`matches/${roomId}`);
@@ -810,125 +938,82 @@
         document.getElementById('tttMode').value = '2p';
         document.getElementById('tttXLabel').textContent = `${p1Name} (X)`;
         document.getElementById('tttOLabel').textContent = `${p2Name} (O)`;
-        if (role === 'host') matchRef.set({ board: Array(9).fill(''), turn: 'X' });
+        if (role === 'host') matchRef.set({ board: Array(9).fill(''), turn: 'X', w1: 0, w2: 0, winGoal: winGoals.ttt });
         matchRef.on('value', snap => {
-          const data = snap.val(); if (!data) return;
-          tttBoard = data.board || Array(9).fill('');
-          tttTurn = data.turn || 'X';
-          tttOver = !!checkTttWin(tttBoard);
-          renderTtt();
-          const st = document.getElementById('tttStatus');
-          if (tttOver) {
-            const res = checkTttWin(tttBoard);
-            st.textContent = res === 'tie' ? "🤝 Online Tie!" : `🏆 ${res} Wins Online!`;
-          } else {
-            const myMark = role === 'host' ? 'X' : 'O';
-            st.textContent = tttTurn === myMark ? `Your turn (${myMark}) — Online` : `Waiting for ${opponentName}...`;
-          }
+          const d = snap.val(); if (!d) return;
+          syncRoomGoal(d, 'ttt');
+          tttBoard = d.board || Array(9).fill(''); tttTurn = d.turn || 'X'; tttWX = d.w1 || 0; tttWO = d.w2 || 0;
+          document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttWO').textContent = tttWO;
+          tttOver = !!checkTttWin(tttBoard); renderTtt(); checkMatchWin('ttt');
         });
       } else if (game === 'rps') {
-        rpsMode = 'online';
-        document.getElementById('rpsModeBtn').textContent = 'Mode: Online Match';
-        document.getElementById('rpsS1Label').textContent = p1Name;
-        document.getElementById('rpsS2Label').textContent = p2Name;
-        document.getElementById('rpsP1Label').textContent = p1Name.toUpperCase();
-        document.getElementById('rpsP2Label').textContent = p2Name.toUpperCase();
-        if (role === 'host') matchRef.set({ p1: null, p2: null, round: 1 });
+        rpsMode = 'online'; document.getElementById('rpsModeBtn').textContent = 'Mode: Online Match';
+        document.getElementById('rpsS1Label').textContent = p1Name; document.getElementById('rpsS2Label').textContent = p2Name;
+        if (role === 'host') matchRef.set({ p1: null, p2: null, s1: 0, s2: 0, winGoal: winGoals.rps });
         matchRef.on('value', snap => {
-          const data = snap.val(); if (!data) return;
-          document.getElementById('rpsP1Hand').textContent = data.p1 ? (data.p2 ? rpsEmoji[data.p1] : '✅') : '❔';
-          document.getElementById('rpsP2Hand').textContent = data.p2 ? (data.p1 ? rpsEmoji[data.p2] : '✅') : '❔';
-          if (data.p1 && data.p2) {
-            const w = rpsWinner(data.p1, data.p2);
-            document.getElementById('rpsStatus').textContent = w === 0 ? `🤝 Tie!` : (w === 1 ? `🏆 ${p1Name} wins!` : `🏆 ${p2Name} wins!`);
-            if (role === 'host') setTimeout(() => matchRef && matchRef.update({ p1: null, p2: null, round: (data.round || 1) + 1 }), 1800);
+          const d = snap.val(); if (!d) return;
+          syncRoomGoal(d, 'rps');
+          rpsS1 = d.s1 || 0; rpsS2 = d.s2 || 0;
+          document.getElementById('rpsS1').textContent = rpsS1; document.getElementById('rpsS2').textContent = rpsS2;
+          document.getElementById('rpsP1Hand').textContent = d.p1 ? (d.p2 ? rpsEmoji[d.p1] : '✅') : '❔';
+          document.getElementById('rpsP2Hand').textContent = d.p2 ? (d.p1 ? rpsEmoji[d.p2] : '✅') : '❔';
+          checkMatchWin('rps');
+          if (d.p1 && d.p2 && role === 'host' && !matchLocked.rps) {
+            const w = rpsWinner(d.p1, d.p2);
+            const ns1 = rpsS1 + (w === 1 ? 1 : 0), ns2 = rpsS2 + (w === 2 ? 1 : 0);
+            setTimeout(() => matchRef && matchRef.update({ p1: null, p2: null, s1: ns1, s2: ns2 }), 1400);
           }
         });
       } else if (game === 'reaction') {
-        reactMode = 'online';
-        document.getElementById('reactModeBtn').textContent = 'Mode: Online Duel';
-        document.getElementById('reactGoalBar').classList.remove('show');
-        document.getElementById('reactL1').textContent = p1Name;
-        document.getElementById('reactL2').textContent = p2Name;
-        document.getElementById('reactMidLabel').textContent = 'STATUS';
-        document.getElementById('reactMidVal').textContent = 'LIVE';
-        if (role === 'host') matchRef.set({ state: 'idle', s1: 0, s2: 0, goAt: 0, msg: 'Host: tap Start Round!' });
+        reactMode = 'online'; document.getElementById('reactModeBtn').textContent = 'Mode: Online Duel';
+        document.getElementById('reactL1').textContent = p1Name; document.getElementById('reactL2').textContent = p2Name;
+        if (role === 'host') matchRef.set({ state: 'idle', s1: 0, s2: 0, goAt: 0, winGoal: winGoals.reaction, msg: 'Host: tap Start Round!' });
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
-          document.getElementById('reactV1').textContent = d.s1 || 0;
-          document.getElementById('reactV2').textContent = d.s2 || 0;
-          const box = document.getElementById('reactionBox');
-          clearTimeout(reactTimer);
-          if (d.state === 'waiting') {
-            reactState = 'waiting';
-            box.className = 'reaction-box wait';
-            box.textContent = 'Wait for green... (Online Duel)';
-            const delay = Math.max(0, (d.goAt || Date.now()) - Date.now());
+          syncRoomGoal(d, 'reaction');
+          document.getElementById('reactV1').textContent = d.s1 || 0; document.getElementById('reactV2').textContent = d.s2 || 0;
+          const box = document.getElementById('reactionBox'); clearTimeout(reactTimer);
+          if (d.state === 'waiting' && !matchLocked.reaction) {
+            reactState = 'waiting'; box.className = 'reaction-box wait'; box.textContent = 'Wait for green...';
             reactTimer = setTimeout(() => {
-              if (activeMatch && activeMatch.game === 'reaction') {
-                reactState = 'go';
-                reactStart = performance.now();
-                box.className = 'reaction-box go';
-                box.textContent = 'NOW! Tap or press SPACE!';
-                beep(880, 0.12);
+              if (activeMatch && activeMatch.game === 'reaction' && !matchLocked.reaction) {
+                reactState = 'go'; reactStart = performance.now(); box.className = 'reaction-box go'; box.textContent = 'NOW! Tap or press SPACE!'; beep(880, 0.12);
               }
-            }, delay);
-          } else {
-            reactState = 'idle';
-            box.className = 'reaction-box';
-            box.textContent = d.msg || 'Tap "Start Round" to duel!';
-          }
+            }, Math.max(0, (d.goAt || Date.now()) - Date.now()));
+          } else { reactState = 'idle'; box.className = 'reaction-box'; box.textContent = d.msg || 'Tap Start Round!'; }
+          checkMatchWin('reaction');
         });
       } else if (game === 'pong') {
-        document.getElementById('pongL1').textContent = p1Name;
-        document.getElementById('pongL2').textContent = p2Name;
-        document.getElementById('pongStatus').textContent = role === 'host'
-          ? 'You are Left (Red) — drag on table or press Serve!'
-          : 'You are Right (Blue) — drag on table to move!';
-        if (role === 'host') {
-          matchRef.set({
-            running: false, s1: 0, s2: 0, rally: 0,
-            bx: W / 2, by: H * 0.28,
-            p1x: 55, p1y: H / 2 - padH / 2,
-            p2x: W - 55 - padW, p2y: H / 2 - padH / 2,
-            status: 'Tap Serve / Restart Rally!'
-          });
-        }
+        document.getElementById('pongL1').textContent = p1Name; document.getElementById('pongL2').textContent = p2Name;
+        if (role === 'host') matchRef.set({ running: false, s1: 0, s2: 0, winGoal: winGoals.pong, bx: W/2, by: H*0.28, p1x: 55, p1y: H/2-padH/2, p2x: W-55-padW, p2y: H/2-padH/2, status: 'Tap Serve Now!' });
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
-          if (role === 'guest') {
-            pongRunning = !!d.running;
-            ball.x = d.bx ?? ball.x; ball.y = d.by ?? ball.y;
-            p1.x = d.p1x ?? p1.x; p1.y = d.p1y ?? p1.y;
-            pongS1 = d.s1 || 0; pongS2 = d.s2 || 0; pongRally = d.rally || 0;
-            document.getElementById('pongS1').textContent = pongS1;
-            document.getElementById('pongS2').textContent = pongS2;
-            document.getElementById('pongRally').textContent = pongRally;
-            if (d.status) document.getElementById('pongStatus').textContent = d.status;
-          } else {
-            p2.x = d.p2x ?? p2.x; p2.y = d.p2y ?? p2.y;
-          }
+          syncRoomGoal(d, 'pong');
+          pongS1 = d.s1 || 0; pongS2 = d.s2 || 0;
+          document.getElementById('pongS1').textContent = pongS1; document.getElementById('pongS2').textContent = pongS2;
+          if (role === 'guest') { pongRunning = !!d.running; ball.x = d.bx ?? ball.x; ball.y = d.by ?? ball.y; p1.x = d.p1x ?? p1.x; p1.y = d.p1y ?? p1.y; }
+          else p2.x = d.p2x ?? p2.x; p2.y = d.p2y ?? p2.y;
+          if (d.status) document.getElementById('pongStatus').textContent = d.status;
+          checkMatchWin('pong');
         });
       } else if (game === 'tow') {
-        document.getElementById('towL1').textContent = `${p1Name} (Red)`;
-        document.getElementById('towL2').textContent = `${p2Name} (Blue)`;
-        if (role === 'host') matchRef.set({ pos: 0, w1: 0, w2: 0, active: false, status: 'Host: tap Start / Rematch!' });
+        document.getElementById('towL1').textContent = `${p1Name} (Red)`; document.getElementById('towL2').textContent = `${p2Name} (Blue)`;
+        if (role === 'host') matchRef.set({ pos: 0, w1: 0, w2: 0, active: false, winGoal: winGoals.tow, status: 'Host: tap Start Round!' });
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
+          syncRoomGoal(d, 'tow');
           towPos = d.pos || 0; towW1 = d.w1 || 0; towW2 = d.w2 || 0; towActive = !!d.active;
-          document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
-          document.getElementById('towW1').textContent = towW1;
-          document.getElementById('towW2').textContent = towW2;
-          document.getElementById('towRound').textContent = towW1 + towW2 + 1;
-          document.getElementById('towStatus').textContent = d.status || 'SPAM tap your button!';
+          document.getElementById('towRig').setAttribute('transform', `translate(${towPos*1.15},0)`);
+          document.getElementById('towW1').textContent = towW1; document.getElementById('towW2').textContent = towW2;
+          document.getElementById('towStatus').textContent = d.status || 'SPAM tap!';
+          checkMatchWin('tow');
         });
       }
     }
 
     function leaveOnlineMatch() {
       if (matchRef) matchRef.off();
-      matchRef = null; activeMatch = null;
-      document.getElementById('leaveMatchBtn').style.display = 'none';
+      matchRef = null; activeMatch = null; document.getElementById('leaveMatchBtn').style.display = 'none';
       if (rpsMode === 'online') { rpsMode = 'ai'; document.getElementById('rpsModeBtn').textContent = 'Mode: vs. Computer'; }
       if (reactMode === 'online') { reactMode = '1p'; document.getElementById('reactModeBtn').textContent = 'Mode: 1P (Space)'; }
       updatePresenceGame(currentScreen);
@@ -943,488 +1028,247 @@
         <button class="btn dark tiny" onclick="sendGameInvite('${uid}','rps')">✊ RPS</button>
       </div>`;
     }
-
     function renderOnlineUI() {
       const players = Object.values(onlinePlayersMap);
       document.getElementById('onlineCountText').textContent = `(${players.length} online)`;
-      const listEl = document.getElementById('onlinePlayersList');
-      listEl.innerHTML = !players.length
-        ? '<p class="muted">No one else online right now.</p>'
-        : players.map(p => {
-            const isMe = p.uid === myUid;
-            return `<div class="roster-item">
-              <div><strong>${escapeHtml(p.name)}</strong> ${isMe ? '(You)' : ''}<br><span class="muted">${escapeHtml(p.game || 'In Lobby')} • ${escapeHtml(p.code || '')}</span></div>
-              ${isMe ? '' : inviteButtonsHtml(p.uid)}
-            </div>`;
-          }).join('');
-
-      const friendsEl = document.getElementById('friendsList');
+      document.getElementById('onlinePlayersList').innerHTML = !players.length ? '<p class="muted">No one else online.</p>' : players.map(p => `<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':''}<br><span class="muted">${escapeHtml(p.game||'In Lobby')}</span></div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('');
       const friends = Object.values(friendsMap);
-      friendsEl.innerHTML = !friends.length
-        ? '<p class="muted">No friends yet. Share your code or add a friend!</p>'
-        : friends.map(f => {
-            const live = onlinePlayersMap[f.uid];
-            return `<div class="roster-item">
-              <div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${live ? `🟢 ${escapeHtml(live.game || 'Online')}` : '⚪ Offline'}</span></div>
-              ${live ? inviteButtonsHtml(f.uid) : ''}
-            </div>`;
-          }).join('');
+      document.getElementById('friendsList').innerHTML = !friends.length ? '<p class="muted">No friends yet.</p>' : friends.map(f => { const live = onlinePlayersMap[f.uid]; return `<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${live?'🟢 Online':'⚪ Offline'}</span></div>${live?inviteButtonsHtml(f.uid):''}</div>`; }).join('');
     }
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
     fbAuth.signInAnonymously().then(cred => {
-      myUid = cred.user.uid;
-      document.getElementById('nameInput').value = myName;
-      document.getElementById('onlineDot').classList.remove('off');
-      document.getElementById('onlineStatusText').textContent = 'Connected';
+      myUid = cred.user.uid; document.getElementById('nameInput').value = myName;
+      document.getElementById('onlineDot').classList.remove('off'); document.getElementById('onlineStatusText').textContent = 'Connected';
       fbDb.ref(`users/${myUid}/code`).once('value', snap => {
-        if (snap.val()) myCode = snap.val();
-        else { myCode = Math.random().toString(36).substring(2, 8).toUpperCase(); fbDb.ref(`users/${myUid}`).set({ name: myName, code: myCode }); }
+        myCode = snap.val() || Math.random().toString(36).substring(2, 8).toUpperCase();
+        fbDb.ref(`users/${myUid}`).set({ name: myName, code: myCode });
         fbDb.ref(`codes/${myCode}`).set(myUid);
-        document.getElementById('myFriendCode').textContent = myCode;
-        updatePresenceGame(currentScreen);
+        document.getElementById('myFriendCode').textContent = myCode; updatePresenceGame(currentScreen);
       });
       fbDb.ref('presence').on('value', snap => { onlinePlayersMap = snap.val() || {}; renderOnlineUI(); });
       fbDb.ref(`friends/${myUid}`).on('value', snap => { friendsMap = snap.val() || {}; renderOnlineUI(); });
       fbDb.ref(`friendRequests/${myUid}`).on('value', snap => {
         const reqs = Object.values(snap.val() || {});
-        document.getElementById('friendRequestsList').innerHTML = reqs.map(r => `<div class="roster-item">
-          <div><strong>${escapeHtml(r.fromName)}</strong> wants to be friends!</div>
-          <div style="display:flex;gap:4px;">
-            <button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button>
-            <button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button>
-          </div>
-        </div>`).join('');
+        document.getElementById('friendRequestsList').innerHTML = reqs.map(r => `<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div style="display:flex;gap:4px;"><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');
       });
       fbDb.ref(`invites/${myUid}`).on('value', snap => {
         const inv = snap.val();
-        if (inv && Date.now() - (inv.createdAt || 0) < 120000) {
-          pendingInvite = inv;
-          document.getElementById('inviteText').textContent = `🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;
-          document.getElementById('inviteBanner').classList.add('show');
-        } else {
-          pendingInvite = null;
-          document.getElementById('inviteBanner').classList.remove('show');
-        }
+        if (inv && Date.now() - (inv.createdAt || 0) < 120000) { pendingInvite = inv; document.getElementById('inviteText').textContent = `🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`; document.getElementById('inviteBanner').classList.add('show'); }
+        else { pendingInvite = null; document.getElementById('inviteBanner').classList.remove('show'); }
       });
-    }).catch(err => {
-      document.getElementById('onlineStatusText').textContent = 'Offline mode';
-      console.warn(err);
-    });
+    }).catch(() => { document.getElementById('onlineStatusText').textContent = 'Offline mode'; });
 
-    // ---- Reaction Game ----
-    let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0;
-    let reactBest = null, reactLast = null, reactRounds = 0, reactW1 = 0, reactW2 = 0;
-    let reactGoal = 215, reactPass = 0, reactFail = 0;
-    function changeGoalPreset() {
-      const val = document.getElementById('reactGoalPreset').value;
-      const wrap = document.getElementById('customGoalWrap');
-      if (val === 'custom') { wrap.classList.add('show'); updateReactGoal(); }
-      else { wrap.classList.remove('show'); reactGoal = parseInt(val, 10); document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`; updateReactBoard(); }
-    }
-    function updateReactGoal() {
-      let val = parseInt(document.getElementById('reactGoalInput').value, 10);
-      if (isNaN(val) || val < 50) val = 195;
-      reactGoal = val;
-      document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms to pass!`;
-      updateReactBoard();
-    }
-    function getTrickyDelay() {
-      const r = Math.random();
-      if (r < 0.25) return 850 + Math.random() * 650;
-      if (r < 0.70) return 1500 + Math.random() * 1900;
-      return 3400 + Math.random() * 2200;
-    }
-    function updateReactBoard() {
-      if (reactMode === '1p') {
-        document.getElementById('reactL1').textContent = 'Best Time'; document.getElementById('reactV1').textContent = reactBest !== null ? reactBest : '--';
-        document.getElementById('reactMidLabel').textContent = 'LAST MS'; document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
-        document.getElementById('reactL2').textContent = 'Rounds'; document.getElementById('reactV2').textContent = reactRounds;
-      } else if (reactMode === '2p') {
-        document.getElementById('reactL1').textContent = 'Player 1 (A)'; document.getElementById('reactV1').textContent = reactW1;
-        document.getElementById('reactMidLabel').textContent = 'LAST MS'; document.getElementById('reactMidVal').textContent = reactLast !== null ? reactLast : '--';
-        document.getElementById('reactL2').textContent = 'Player 2 (L)'; document.getElementById('reactV2').textContent = reactW2;
-      } else if (reactMode === 'ai') {
-        document.getElementById('reactL1').textContent = 'Your Time (ms)'; document.getElementById('reactV1').textContent = reactLast !== null ? reactLast : '--';
-        document.getElementById('reactMidLabel').textContent = 'PASS / FAIL'; document.getElementById('reactMidVal').textContent = `${reactPass}-${reactFail}`;
-        document.getElementById('reactL2').textContent = 'Goal (ms)'; document.getElementById('reactV2').textContent = reactGoal;
-      }
-    }
+    // ---- Reaction ----
+    let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0, reactBest = null, reactLast = null, reactRounds = 0, reactW1 = 0, reactW2 = 0, reactGoal = 215, reactPass = 0, reactFail = 0;
+    function changeGoalPreset() { const v = document.getElementById('reactGoalPreset').value; document.getElementById('customGoalWrap').classList.toggle('show', v === 'custom'); if (v !== 'custom') { reactGoal = parseInt(v,10); document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms!`; } }
+    function updateReactGoal() { reactGoal = Math.max(50, parseInt(document.getElementById('reactGoalInput').value,10)||195); document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms!`; }
+    function getTrickyDelay() { return 850 + Math.random() * 4200; }
     function toggleReactMode() {
       if (activeMatch && activeMatch.game === 'reaction') return;
       reactMode = reactMode === '1p' ? '2p' : (reactMode === '2p' ? 'ai' : '1p');
-      document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : (reactMode === '2p' ? 'Mode: 2P (A vs L)' : 'Mode: vs. Computer (Goal)');
+      document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : (reactMode === '2p' ? 'Mode: 2P (A vs L)' : 'Mode: vs. Computer');
       document.getElementById('reactGoalBar').classList.toggle('show', reactMode === 'ai');
-      updateReactBoard();
-    }
-    function resetReactScores() {
-      if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
-        matchRef.update({ s1: 0, s2: 0, state: 'idle', msg: 'Scores reset! Tap Start Round!' });
-        return;
-      }
-      reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0; updateReactBoard();
+      document.getElementById('reactL1').textContent = reactMode === '2p' ? 'Player 1' : 'Best Time';
+      document.getElementById('reactL2').textContent = reactMode === '2p' ? 'Player 2' : 'Rounds';
+      document.getElementById('reactV1').textContent = reactMode === '2p' ? reactW1 : '--';
+      document.getElementById('reactV2').textContent = reactMode === '2p' ? reactW2 : reactRounds;
     }
     function startReaction() {
-      if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
-        matchRef.update({ state: 'waiting', goAt: Date.now() + Math.round(getTrickyDelay()), msg: 'Wait for green...' });
-        return;
-      }
-      clearTimeout(reactTimer);
-      const box = document.getElementById('reactionBox');
-      box.className = 'reaction-box wait'; box.textContent = 'Wait for green...';
-      reactState = 'waiting';
-      reactTimer = setTimeout(() => {
-        box.className = 'reaction-box go';
-        box.textContent = reactMode === '2p' ? 'NOW! P1 tap A | P2 tap L!' : 'NOW! Tap or press SPACE!';
-        reactState = 'go'; reactStart = performance.now(); beep(880, 0.12);
-      }, getTrickyDelay());
+      if (matchLocked.reaction) return;
+      if (activeMatch && activeMatch.game === 'reaction' && matchRef) { matchRef.update({ state: 'waiting', goAt: Date.now() + Math.round(getTrickyDelay()), msg: 'Wait for green...' }); return; }
+      clearTimeout(reactTimer); const box = document.getElementById('reactionBox'); box.className = 'reaction-box wait'; box.textContent = 'Wait for green...'; reactState = 'waiting';
+      reactTimer = setTimeout(() => { box.className = 'reaction-box go'; box.textContent = 'NOW! Tap or press SPACE!'; reactState = 'go'; reactStart = performance.now(); beep(880, 0.12); }, getTrickyDelay());
     }
-    function handleReactionPointer(e) {
-      e.preventDefault();
-      handleReactionClick('P1');
-    }
+    function handleReactionPointer(e) { e.preventDefault(); handleReactionClick('P1'); }
     function handleReactionClick(who = 'P1') {
+      if (matchLocked.reaction) return;
       if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
         const isHost = activeMatch.role === 'host';
-        if (reactState === 'waiting') {
-          matchRef.transaction(d => {
-            if (!d || d.state !== 'waiting') return d;
-            d.state = 'done';
-            if (isHost) d.s2 = (d.s2 || 0) + 1;
-            else d.s1 = (d.s1 || 0) + 1;
-            d.msg = `${myName} false-started! ${activeMatch.opponentName} wins round!`;
-            return d;
-          });
-          beep(200, 0.2, 'sawtooth');
-        } else if (reactState === 'go') {
-          const ms = Math.round(performance.now() - reactStart);
-          reactState = 'idle';
-          matchRef.transaction(d => {
-            if (!d || d.state !== 'waiting') return d;
-            d.state = 'done';
-            if (isHost) d.s1 = (d.s1 || 0) + 1;
-            else d.s2 = (d.s2 || 0) + 1;
-            d.msg = `🏆 ${myName} wins in ${ms} ms!`;
-            return d;
-          });
-          beep(700, 0.16);
-        }
+        if (reactState === 'waiting') matchRef.transaction(d => { if (!d||d.state!=='waiting') return d; d.state='done'; if(isHost) d.s2=(d.s2||0)+1; else d.s1=(d.s1||0)+1; d.msg=`False start!`; return d; });
+        else if (reactState === 'go') { reactState='idle'; const ms = Math.round(performance.now()-reactStart); matchRef.transaction(d => { if (!d||d.state!=='waiting') return d; d.state='done'; if(isHost) d.s1=(d.s1||0)+1; else d.s2=(d.s2||0)+1; d.msg=`🏆 ${myName} (${ms} ms)!`; return d; }); }
         return;
       }
       const box = document.getElementById('reactionBox');
-      if (reactState === 'waiting') {
-        clearTimeout(reactTimer); reactState = 'idle'; box.className = 'reaction-box';
-        box.textContent = `${who} jumped too early!`;
-        if (reactMode === 'ai') reactFail++;
-        updateReactBoard(); beep(200, 0.2, 'sawtooth');
-      } else if (reactState === 'go') {
-        const ms = Math.round(performance.now() - reactStart);
-        reactState = 'idle'; reactLast = ms; reactRounds++; box.className = 'reaction-box';
-        if (reactMode === '1p') { box.textContent = `${ms} ms!`; if (reactBest === null || ms < reactBest) reactBest = ms; }
-        else if (reactMode === '2p') { box.textContent = `🏆 ${who} wins! (${ms} ms)`; if (who === 'P1') reactW1++; else reactW2++; }
-        else {
-          if (ms <= reactGoal) { reactPass++; box.textContent = `✅ PASS! ${ms} ms (Goal: ${reactGoal} ms)`; }
-          else { reactFail++; box.textContent = `❌ FAIL! ${ms} ms (Goal: ${reactGoal} ms)`; }
-        }
-        updateReactBoard(); beep(660, 0.15);
+      if (reactState === 'waiting') { clearTimeout(reactTimer); reactState='idle'; box.className='reaction-box'; box.textContent='Too early!'; }
+      else if (reactState === 'go') {
+        const ms = Math.round(performance.now()-reactStart); reactState='idle'; reactRounds++; box.className='reaction-box'; box.textContent=`${ms} ms!`;
+        if (reactMode === '2p') { if (who==='P1') reactW1++; else reactW2++; document.getElementById('reactV1').textContent=reactW1; document.getElementById('reactV2').textContent=reactW2; checkMatchWin('reaction'); }
+        else { if (reactBest===null||ms<reactBest) reactBest=ms; document.getElementById('reactV1').textContent=reactBest; document.getElementById('reactV2').textContent=reactRounds; }
       }
     }
 
     // ---- RPS ----
-    const rpsEmoji = { rock: '✊', paper: '✋', scissors: '✌️' };
-    let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsTies = 0, rpsP1Pick = null, rpsP2Pick = null;
-    function toggleRpsMode() {
-      rpsMode = rpsMode === 'ai' ? '2p' : 'ai';
-      document.getElementById('rpsModeBtn').textContent = rpsMode === 'ai' ? 'Mode: vs. Computer' : 'Mode: 2 Players';
-      document.getElementById('rpsS2Label').textContent = rpsMode === 'ai' ? 'Computer' : 'Player 2';
-      document.getElementById('rpsP2Label').textContent = rpsMode === 'ai' ? 'COMPUTER' : 'PLAYER 2';
-    }
-    function resetRps() { rpsS1 = rpsS2 = rpsTies = 0; document.getElementById('rpsS1').textContent = document.getElementById('rpsS2').textContent = document.getElementById('rpsTies').textContent = '0'; }
-    function rpsWinner(a, b) { if (a === b) return 0; return ((a === 'rock' && b === 'scissors') || (a === 'paper' && b === 'rock') || (a === 'scissors' && b === 'paper')) ? 1 : 2; }
-    function finishRps(a, b) {
-      const w = rpsWinner(a, b);
-      document.getElementById('rpsP1Hand').textContent = rpsEmoji[a];
-      document.getElementById('rpsP2Hand').textContent = rpsEmoji[b];
-      if (w === 0) rpsTies++; else if (w === 1) rpsS1++; else rpsS2++;
-      document.getElementById('rpsS1').textContent = rpsS1; document.getElementById('rpsS2').textContent = rpsS2; document.getElementById('rpsTies').textContent = rpsTies;
-      document.getElementById('rpsStatus').textContent = w === 0 ? "🤝 Tie!" : (w === 1 ? "🏆 Player 1 Wins!" : "🏆 Player 2 / AI Wins!");
-    }
+    const rpsEmoji = { rock:'✊', paper:'✋', scissors:'✌️' };
+    let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsTies = 0;
+    function toggleRpsMode() { rpsMode = rpsMode==='ai'?'2p':'ai'; document.getElementById('rpsModeBtn').textContent = rpsMode==='ai'?'Mode: vs. Computer':'Mode: 2 Players'; }
+    function rpsWinner(a,b) { if(a===b) return 0; return ((a==='rock'&&b==='scissors')||(a==='paper'&&b==='rock')||(a==='scissors'&&b==='paper'))?1:2; }
     function playRps(choice) {
-      if (activeMatch && activeMatch.game === 'rps' && matchRef) {
-        matchRef.update({ [activeMatch.role === 'host' ? 'p1' : 'p2']: choice });
-        document.getElementById('rpsStatus').textContent = 'Pick locked in! Waiting for friend...';
-        return;
-      }
-      if (rpsMode === 'ai') finishRps(choice, ['rock','paper','scissors'][Math.floor(Math.random()*3)]);
-      else document.getElementById('rpsStatus').textContent = '2P mode: use A/S/D vs J/K/L!';
+      if (matchLocked.rps) return;
+      if (activeMatch && activeMatch.game === 'rps' && matchRef) { matchRef.update({ [activeMatch.role==='host'?'p1':'p2']: choice }); return; }
+      const ai = ['rock','paper','scissors'][Math.floor(Math.random()*3)];
+      const w = rpsWinner(choice, ai);
+      document.getElementById('rpsP1Hand').textContent = rpsEmoji[choice]; document.getElementById('rpsP2Hand').textContent = rpsEmoji[ai];
+      if (w===1) rpsS1++; else if (w===2) rpsS2++;
+      document.getElementById('rpsS1').textContent = rpsS1; document.getElementById('rpsS2').textContent = rpsS2;
+      document.getElementById('rpsStatus').textContent = w===0 ? 'Tie!' : (w===1 ? 'Point P1!' : 'Point AI!');
+      checkMatchWin('rps');
     }
 
-    // ---- Tic-Tac-Toe ----
+    // ---- TTT ----
     let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false, tttWX = 0, tttWO = 0, tttTies = 0;
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    function onTttModeChange() { document.getElementById('tttCustomBar').classList.toggle('show', document.getElementById('tttMode').value === 'custom'); resetTtt(); }
+    function onTttModeChange() { document.getElementById('tttCustomBar').classList.toggle('show', document.getElementById('tttMode').value==='custom'); resetTtt(); }
     function updateTttCustomLabel() { document.getElementById('tttCustomVal').textContent = `${document.getElementById('tttCustomRange').value}%`; }
-    function checkTttWin(b) { for (const [a,c,d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.includes('') ? null : 'tie'; }
-    function minimax(b, isMax) {
-      const res = checkTttWin(b);
-      if (res === 'O') return 10; if (res === 'X') return -10; if (res === 'tie') return 0;
-      let best = isMax ? -Infinity : Infinity;
-      for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = isMax ? 'O' : 'X'; const sc = minimax(b, !isMax); b[i] = ''; best = isMax ? Math.max(best, sc) : Math.min(best, sc); }
-      return best;
-    }
-    function pickTttAiMove(mode) {
-      const empty = tttBoard.map((v,i)=>v?null:i).filter(v=>v!==null);
-      let smartChance = mode === 'easy' ? 0.25 : mode === 'medium' ? 0.6 : mode === 'hard' ? 0.92 : mode === 'custom' ? parseInt(document.getElementById('tttCustomRange').value,10)/100 : 1;
-      if (Math.random() < smartChance) {
-        let best = -Infinity, moves = [];
-        for (const i of empty) { tttBoard[i] = 'O'; const sc = minimax(tttBoard, false); tttBoard[i] = ''; if (sc > best) { best = sc; moves = [i]; } else if (sc === best) moves.push(i); }
-        return moves[Math.floor(Math.random()*moves.length)];
-      }
-      return empty[Math.floor(Math.random()*empty.length)];
-    }
-    function renderTtt() {
-      const el = document.getElementById('tttBoard'); el.innerHTML = '';
-      tttBoard.forEach((v,i) => { const b = document.createElement('button'); b.className = 'ttt-cell ' + (v?v.toLowerCase():''); b.textContent = v; b.onclick = () => moveTtt(i); el.appendChild(b); });
-    }
-    function resetTtt() {
-      tttBoard = Array(9).fill(''); tttTurn = 'X'; tttOver = false;
-      if (activeMatch && activeMatch.game === 'ttt' && matchRef) matchRef.set({ board: tttBoard, turn: 'X' });
-      renderTtt();
-    }
-    function resetTttScores() { tttWX = tttWO = tttTies = 0; document.getElementById('tttWX').textContent = document.getElementById('tttWO').textContent = document.getElementById('tttTies').textContent = '0'; }
+    function checkTttWin(b) { for (const [a,c,d] of wins) if (b[a]&&b[a]===b[c]&&b[a]===b[d]) return b[a]; return b.includes('')?null:'tie'; }
+    function renderTtt() { const el = document.getElementById('tttBoard'); el.innerHTML=''; tttBoard.forEach((v,i)=>{ const b=document.createElement('button'); b.className='ttt-cell '+(v?v.toLowerCase():''); b.textContent=v; b.onclick=()=>moveTtt(i); el.appendChild(b); }); }
+    function resetTtt() { tttBoard=Array(9).fill(''); tttTurn='X'; tttOver=false; if(activeMatch&&activeMatch.game==='ttt'&&matchRef) matchRef.update({board:tttBoard,turn:'X'}); renderTtt(); }
     function moveTtt(i) {
-      if (tttOver || tttBoard[i]) return;
+      if (matchLocked.ttt || tttOver || tttBoard[i]) return;
       if (activeMatch && activeMatch.game === 'ttt' && matchRef) {
         const myMark = activeMatch.role === 'host' ? 'X' : 'O';
         if (tttTurn !== myMark) return;
-        tttBoard[i] = myMark;
-        matchRef.update({ board: tttBoard, turn: myMark === 'X' ? 'O' : 'X' });
+        tttBoard[i] = myMark; const res = checkTttWin(tttBoard);
+        const w1 = tttWX + (res==='X'?1:0), w2 = tttWO + (res==='O'?1:0);
+        matchRef.update({ board: tttBoard, turn: myMark==='X'?'O':'X', w1, w2 });
         return;
       }
-      tttBoard[i] = tttTurn;
-      let res = checkTttWin(tttBoard); if (res) return endTtt(res);
-      const mode = document.getElementById('tttMode').value;
-      if (mode === '2p') { tttTurn = tttTurn === 'X' ? 'O' : 'X'; renderTtt(); return; }
-      const m = pickTttAiMove(mode); if (m !== undefined) tttBoard[m] = 'O';
-      res = checkTttWin(tttBoard); if (res) return endTtt(res);
+      tttBoard[i] = tttTurn; let res = checkTttWin(tttBoard);
+      if (!res && document.getElementById('tttMode').value !== '2p') {
+        const empty = tttBoard.map((v,idx)=>v?null:idx).filter(v=>v!==null);
+        if (empty.length) tttBoard[empty[Math.floor(Math.random()*empty.length)]] = 'O';
+        res = checkTttWin(tttBoard);
+      }
       renderTtt();
-    }
-    function endTtt(res) {
-      tttOver = true; renderTtt();
-      if (res === 'tie') tttTies++; else if (res === 'X') tttWX++; else tttWO++;
-      document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttWO').textContent = tttWO; document.getElementById('tttTies').textContent = tttTies;
-      document.getElementById('tttStatus').textContent = res === 'tie' ? "🤝 Tie!" : `🏆 ${res} Wins!`;
+      if (res === 'X') { tttOver=true; tttWX++; document.getElementById('tttWX').textContent=tttWX; }
+      else if (res === 'O') { tttOver=true; tttWO++; document.getElementById('tttWO').textContent=tttWO; }
+      else if (res === 'tie') tttOver=true;
+      checkMatchWin('ttt');
     }
     renderTtt();
 
-    // ---- Ping Pong (Multi-touch Drag + Keyboard + Online) ----
+    // ---- Ping Pong (Touch Drag + Auto-Serve + Custom Win Goal) ----
     const pongCanvas = document.getElementById('pongCanvas'), pctx = pongCanvas.getContext('2d');
     const W = pongCanvas.width, H = pongCanvas.height, netX = W/2, netTop = H*0.56, padW = 14, padH = 74;
-    let pongS1 = 0, pongS2 = 0, pongRally = 0, pongRunning = false;
+    let pongS1 = 0, pongS2 = 0, pongRunning = false, autoServe = true, autoServeTimer = null;
     let p1 = { x: 55, y: H/2 - padH/2 }, p2 = { x: W - 55 - padW, y: H/2 - padH/2 };
     let ball = { x: W/2, y: H*0.28, r: 10, vx: 0, vy: 0 };
-    const keysDown = new Set();
-    const activeTouches = new Map(); // pointerId -> 'p1' | 'p2'
+    const keysDown = new Set(), activeTouches = new Map();
+
+    function toggleAutoServe() {
+      autoServe = !autoServe;
+      document.getElementById('autoServeBtn').textContent = autoServe ? 'Auto-Serve: ON' : 'Auto-Serve: OFF';
+      if (autoServe && currentScreen === 'pong' && !pongRunning && !matchLocked.pong) startPongServe();
+    }
 
     function applyPongTouch(e) {
       const rect = pongCanvas.getBoundingClientRect();
-      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
-      const isGuest = isOnlinePong && activeMatch.role === 'guest';
-      const isHost = isOnlinePong && activeMatch.role === 'host';
-
-      for (const [pid, side] of activeTouches.entries()) {
-        // updated below
-      }
       const xCanvas = ((e.clientX - rect.left) / rect.width) * W;
       const yCanvas = ((e.clientY - rect.top) / rect.height) * H;
-      const side = activeTouches.get(e.pointerId);
-      if (!side) return;
-
-      if (isGuest) {
-        p2.y = Math.max(12, Math.min(H - padH - 12, yCanvas - padH / 2));
-        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, xCanvas - padW / 2));
-        if (matchRef) matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
-      } else if (isHost || side === 'p1') {
-        p1.y = Math.max(12, Math.min(H - padH - 12, yCanvas - padH / 2));
-        p1.x = Math.max(18, Math.min(netX - padW - 14, xCanvas - padW / 2));
+      const side = activeTouches.get(e.pointerId); if (!side) return;
+      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
+      if (isOnlinePong && activeMatch.role === 'guest') {
+        p2.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2));
+        p2.x = Math.max(netX+14, Math.min(W-padW-18, xCanvas-padW/2));
+        matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
+      } else if (side === 'p1') {
+        p1.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2));
+        p1.x = Math.max(18, Math.min(netX-padW-14, xCanvas-padW/2));
       } else {
-        p2.y = Math.max(12, Math.min(H - padH - 12, yCanvas - padH / 2));
-        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, xCanvas - padW / 2));
+        p2.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2));
+        p2.x = Math.max(netX+14, Math.min(W-padW-18, xCanvas-padW/2));
       }
     }
-
     pongCanvas.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      pongCanvas.setPointerCapture(e.pointerId);
-      const rect = pongCanvas.getBoundingClientRect();
-      const xCanvas = ((e.clientX - rect.left) / rect.width) * W;
+      e.preventDefault(); pongCanvas.setPointerCapture(e.pointerId);
+      const rect = pongCanvas.getBoundingClientRect(), xCanvas = ((e.clientX - rect.left) / rect.width) * W;
       const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
-      const side = isOnlinePong
-        ? (activeMatch.role === 'guest' ? 'p2' : 'p1')
-        : (xCanvas < netX ? 'p1' : 'p2');
-      activeTouches.set(e.pointerId, side);
+      activeTouches.set(e.pointerId, isOnlinePong ? (activeMatch.role==='guest'?'p2':'p1') : (xCanvas<netX?'p1':'p2'));
       applyPongTouch(e);
     });
-    pongCanvas.addEventListener('pointermove', e => {
-      if (!activeTouches.has(e.pointerId)) return;
-      e.preventDefault();
-      applyPongTouch(e);
-    });
-    function releasePongPointer(e) { activeTouches.delete(e.pointerId); }
-    pongCanvas.addEventListener('pointerup', releasePongPointer);
-    pongCanvas.addEventListener('pointercancel', releasePongPointer);
+    pongCanvas.addEventListener('pointermove', e => { if (activeTouches.has(e.pointerId)) { e.preventDefault(); applyPongTouch(e); } });
+    pongCanvas.addEventListener('pointerup', e => activeTouches.delete(e.pointerId));
+    pongCanvas.addEventListener('pointercancel', e => activeTouches.delete(e.pointerId));
 
     function startPongServe() {
-      p1.x = 55; p1.y = H/2 - padH/2; p2.x = W - 55 - padW; p2.y = H/2 - padH/2;
-      ball.x = W/2; ball.y = H*0.28; ball.vx = (Math.random()<0.5?-1:1)*5.4; ball.vy = (Math.random()<0.5?-1:1)*3.2;
-      pongRally = 0; pongRunning = true;
-      document.getElementById('pongStatus').textContent = 'RALLY ON!';
-      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host' && matchRef) {
-        matchRef.update({ running: true, bx: ball.x, by: ball.y, rally: 0, status: 'RALLY ON!' });
-      }
+      if (matchLocked.pong) return;
+      clearTimeout(autoServeTimer);
+      p1.x=55; p1.y=H/2-padH/2; p2.x=W-55-padW; p2.y=H/2-padH/2;
+      ball.x=W/2; ball.y=H*0.28; ball.vx=(Math.random()<0.5?-1:1)*5.5; ball.vy=(Math.random()<0.5?-1:1)*3.2;
+      pongRunning = true; document.getElementById('pongStatus').textContent = 'RALLY ON!';
+      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host' && matchRef) matchRef.update({ running: true, bx: ball.x, by: ball.y, status: 'RALLY ON!' });
     }
-    function resetPongScores() {
-      pongS1 = pongS2 = pongRally = 0; pongRunning = false; ball.vx = ball.vy = 0;
-      document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = document.getElementById('pongRally').textContent = '0';
-      if (activeMatch && activeMatch.game === 'pong' && matchRef) {
-        matchRef.update({ running: false, s1: 0, s2: 0, rally: 0, status: 'Scores reset!' });
-      }
-    }
+
     function updatePong() {
-      const sp = 6.5;
-      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
-      const isGuest = isOnlinePong && activeMatch.role === 'guest';
-
-      if (isOnlinePong) {
-        if (isGuest) {
-          if (keysDown.has('w') || keysDown.has('arrowup')) p2.y -= sp;
-          if (keysDown.has('s') || keysDown.has('arrowdown')) p2.y += sp;
-          if (keysDown.has('a') || keysDown.has('arrowleft')) p2.x -= sp * 0.75;
-          if (keysDown.has('d') || keysDown.has('arrowright')) p2.x += sp * 0.75;
-          p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x));
-          p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
-          if (Date.now() - lastPongSync > 45) {
-            lastPongSync = Date.now();
-            matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
-          }
-        } else {
-          if (keysDown.has('w') || keysDown.has('arrowup')) p1.y -= sp;
-          if (keysDown.has('s') || keysDown.has('arrowdown')) p1.y += sp;
-          if (keysDown.has('a') || keysDown.has('arrowleft')) p1.x -= sp * 0.75;
-          if (keysDown.has('d') || keysDown.has('arrowright')) p1.x += sp * 0.75;
-        }
-      } else if (pongRunning) {
-        if (keysDown.has('w')) p1.y -= sp; if (keysDown.has('s')) p1.y += sp;
-        if (keysDown.has('a')) p1.x -= sp*0.75; if (keysDown.has('d')) p1.x += sp*0.75;
-        if (keysDown.has('arrowup')) p2.y -= sp; if (keysDown.has('arrowdown')) p2.y += sp;
-        if (keysDown.has('arrowleft')) p2.x -= sp*0.75; if (keysDown.has('arrowright')) p2.x += sp*0.75;
+      const sp = 6.5, isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef, isGuest = isOnlinePong && activeMatch.role === 'guest';
+      if (!isOnlinePong && pongRunning) {
+        if (keysDown.has('w')) p1.y-=sp; if (keysDown.has('s')) p1.y+=sp; if (keysDown.has('a')) p1.x-=sp*0.75; if (keysDown.has('d')) p1.x+=sp*0.75;
+        if (keysDown.has('arrowup')) p2.y-=sp; if (keysDown.has('arrowdown')) p2.y+=sp; if (keysDown.has('arrowleft')) p2.x-=sp*0.75; if (keysDown.has('arrowright')) p2.x+=sp*0.75;
+      } else if (isOnlinePong && !isGuest) {
+        if (keysDown.has('w')||keysDown.has('arrowup')) p1.y-=sp; if (keysDown.has('s')||keysDown.has('arrowdown')) p1.y+=sp;
       }
-
       if (!isGuest && pongRunning) {
-        p1.x = Math.max(18, Math.min(netX - padW - 14, p1.x)); p1.y = Math.max(12, Math.min(H - padH - 12, p1.y));
-        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x)); p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
-        ball.x += ball.vx; ball.y += ball.vy;
-        if (ball.y - ball.r < 10) { ball.y = 10 + ball.r; ball.vy = Math.abs(ball.vy); }
-        else if (ball.y + ball.r > H - 10) { ball.y = H - 10 - ball.r; ball.vy = -Math.abs(ball.vy); }
-        if (ball.y + ball.r > netTop && Math.abs(ball.x - netX) < ball.r + 4) ball.vx = -ball.vx * 0.85;
-        if (ball.vx < 0 && ball.x - ball.r <= p1.x + padW && ball.y + ball.r >= p1.y && ball.y - ball.r <= p1.y + padH) { ball.vx = Math.abs(ball.vx)*1.04; pongRally++; document.getElementById('pongRally').textContent = pongRally; }
-        if (ball.vx > 0 && ball.x + ball.r >= p2.x && ball.y + ball.r >= p2.y && ball.y - ball.r <= p2.y + padH) { ball.vx = -Math.abs(ball.vx)*1.04; pongRally++; document.getElementById('pongRally').textContent = pongRally; }
-
-        if (ball.x + ball.r < 0) {
-          pongRunning = false; pongS2++; document.getElementById('pongS2').textContent = pongS2;
-          document.getElementById('pongStatus').textContent = 'Point Player 2!';
-          if (isOnlinePong) matchRef.update({ running: false, s2: pongS2, status: 'Point Player 2!' });
-        } else if (ball.x - ball.r > W) {
-          pongRunning = false; pongS1++; document.getElementById('pongS1').textContent = pongS1;
-          document.getElementById('pongStatus').textContent = 'Point Player 1!';
-          if (isOnlinePong) matchRef.update({ running: false, s1: pongS1, status: 'Point Player 1!' });
-        } else if (isOnlinePong && Date.now() - lastPongSync > 45) {
-          lastPongSync = Date.now();
-          matchRef.update({ bx: Math.round(ball.x), by: Math.round(ball.y), p1x: Math.round(p1.x), p1y: Math.round(p1.y), rally: pongRally });
+        p1.x=Math.max(18,Math.min(netX-padW-14,p1.x)); p1.y=Math.max(12,Math.min(H-padH-12,p1.y));
+        p2.x=Math.max(netX+14,Math.min(W-padW-18,p2.x)); p2.y=Math.max(12,Math.min(H-padH-12,p2.y));
+        ball.x+=ball.vx; ball.y+=ball.vy;
+        if (ball.y-ball.r<10){ball.y=10+ball.r;ball.vy=Math.abs(ball.vy);} else if (ball.y+ball.r>H-10){ball.y=H-10-ball.r;ball.vy=-Math.abs(ball.vy);}
+        if (ball.y+ball.r>netTop && Math.abs(ball.x-netX)<ball.r+4) ball.vx=-ball.vx*0.85;
+        if (ball.vx<0 && ball.x-ball.r<=p1.x+padW && ball.y+ball.r>=p1.y && ball.y-ball.r<=p1.y+padH) ball.vx=Math.abs(ball.vx)*1.04;
+        if (ball.vx>0 && ball.x+ball.r>=p2.x && ball.y+ball.r>=p2.y && ball.y-ball.r<=p2.y+padH) ball.vx=-Math.abs(ball.vx)*1.04;
+        if (ball.x+ball.r<0 || ball.x-ball.r>W) {
+          pongRunning=false;
+          if (ball.x+ball.r<0) pongS2++; else pongS1++;
+          document.getElementById('pongS1').textContent=pongS1; document.getElementById('pongS2').textContent=pongS2;
+          checkMatchWin('pong');
+          if (isOnlinePong) matchRef.update({ running:false, s1:pongS1, s2:pongS2, status: matchLocked.pong?'Match Over!':'Next serve in 1.2s...' });
+          if (!matchLocked.pong && autoServe) {
+            document.getElementById('pongStatus').textContent = 'Point scored! Auto-serving...';
+            autoServeTimer = setTimeout(() => { if (currentScreen==='pong' && !matchLocked.pong) startPongServe(); }, 1200);
+          }
+        } else if (isOnlinePong && Date.now()-lastPongSync>45) {
+          lastPongSync=Date.now(); matchRef.update({ bx:Math.round(ball.x), by:Math.round(ball.y), p1x:Math.round(p1.x), p1y:Math.round(p1.y) });
         }
       }
-
-      pctx.clearRect(0, 0, W, H);
-      pctx.fillStyle = '#0f3460'; pctx.fillRect(0, 0, W, H);
-      pctx.fillStyle = 'rgba(255,255,255,0.22)'; pctx.fillRect(netX - 3, netTop, 6, H - netTop);
-      pctx.fillStyle = '#e94560'; pctx.fillRect(p1.x, p1.y, padW, padH);
-      pctx.fillStyle = '#4361ee'; pctx.fillRect(p2.x, p2.y, padW, padH);
-      pctx.fillStyle = '#fff'; pctx.beginPath(); pctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); pctx.fill();
+      pctx.clearRect(0,0,W,H); pctx.fillStyle='#0f3460'; pctx.fillRect(0,0,W,H);
+      pctx.fillStyle='rgba(255,255,255,0.22)'; pctx.fillRect(netX-3,netTop,6,H-netTop);
+      pctx.fillStyle='#e94560'; pctx.fillRect(p1.x,p1.y,padW,padH);
+      pctx.fillStyle='#4361ee'; pctx.fillRect(p2.x,p2.y,padW,padH);
+      pctx.fillStyle='#fff'; pctx.beginPath(); pctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); pctx.fill();
       requestAnimationFrame(updatePong);
     }
     requestAnimationFrame(updatePong);
 
-    // ---- Tug of War (Multi-touch + Keyboard + Online) ----
+    // ---- Tug of War ----
     let towPos = 0, towActive = false, towW1 = 0, towW2 = 0, towCd = null;
     function startTow() {
-      clearInterval(towCd); towPos = 0; towActive = false;
-      document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
-      let c = 3;
-      const isOnlineTow = activeMatch && activeMatch.game === 'tow' && matchRef;
-      if (isOnlineTow) matchRef.update({ pos: 0, active: false, status: `Get ready... ${c}` });
-      else document.getElementById('towStatus').textContent = `Get ready... ${c}`;
-      towCd = setInterval(() => {
-        if (--c > 0) {
-          if (isOnlineTow) matchRef.update({ status: `Get ready... ${c}` });
-          else document.getElementById('towStatus').textContent = `Get ready... ${c}`;
-        } else {
-          clearInterval(towCd); towActive = true;
-          if (isOnlineTow) matchRef.update({ active: true, status: 'PULL! SPAM tap or A / L!' });
-          else document.getElementById('towStatus').textContent = 'PULL! SPAM tap or A vs L!';
-        }
-      }, 700);
+      if (matchLocked.tow) return;
+      clearInterval(towCd); towPos=0; towActive=false; document.getElementById('towRig').setAttribute('transform','translate(0,0)');
+      let c=3; document.getElementById('towStatus').textContent=`Get ready... ${c}`;
+      towCd=setInterval(()=>{ if(--c>0) document.getElementById('towStatus').textContent=`Get ready... ${c}`; else { clearInterval(towCd); towActive=true; document.getElementById('towStatus').textContent='PULL! SPAM tap!'; } },650);
     }
-    function handleTowPointer(e, dir) {
-      e.preventDefault();
-      pullTow(dir);
-    }
+    function handleTowPointer(e, dir) { e.preventDefault(); pullTow(dir); }
     function pullTow(dir) {
-      if (!towActive) return;
-      if (activeMatch && activeMatch.game === 'tow' && matchRef) {
-        const myDir = activeMatch.role === 'host' ? -1 : 1;
-        matchRef.transaction(d => {
-          if (!d || !d.active) return d;
-          d.pos = (d.pos || 0) + myDir * 7;
-          if (d.pos <= -100) { d.active = false; d.w1 = (d.w1 || 0) + 1; d.status = `🏆 Red Team WINS!`; }
-          else if (d.pos >= 100) { d.active = false; d.w2 = (d.w2 || 0) + 1; d.status = `🏆 Blue Team WINS!`; }
-          return d;
-        });
-        beep(myDir < 0 ? 520 : 620, 0.04, 'triangle');
+      if (matchLocked.tow || !towActive) return;
+      if (activeMatch && activeMatch.game==='tow' && matchRef) {
+        const myDir = activeMatch.role==='host'?-1:1;
+        matchRef.transaction(d=>{ if(!d||!d.active) return d; d.pos=(d.pos||0)+myDir*8; if(d.pos<=-100){d.active=false;d.w1=(d.w1||0)+1;d.status='Red won round!';} else if(d.pos>=100){d.active=false;d.w2=(d.w2||0)+1;d.status='Blue won round!';} return d; });
         return;
       }
-      towPos += dir * 7;
-      document.getElementById('towRig').setAttribute('transform', `translate(${towPos*1.15},0)`);
-      if (towPos <= -100) { towActive = false; towW1++; document.getElementById('towW1').textContent = towW1; document.getElementById('towStatus').textContent = '🏆 Player 1 WINS!'; }
-      else if (towPos >= 100) { towActive = false; towW2++; document.getElementById('towW2').textContent = towW2; document.getElementById('towStatus').textContent = '🏆 Player 2 WINS!'; }
-    }
-    function resetTowScores() {
-      towW1 = towW2 = 0; document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0';
-      if (activeMatch && activeMatch.game === 'tow' && matchRef) matchRef.update({ w1: 0, w2: 0, pos: 0, active: false, status: 'Scores reset!' });
+      towPos+=dir*8; document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);
+      if (towPos<=-100||towPos>=100) {
+        towActive=false; if(towPos<=-100) towW1++; else towW2++;
+        document.getElementById('towW1').textContent=towW1; document.getElementById('towW2').textContent=towW2;
+        checkMatchWin('tow');
+      }
     }
 
-    // ---- Controls ----
     window.addEventListener('keydown', e => {
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (document.activeElement && document.activeElement.tagName==='INPUT') return;
       const k = e.key.toLowerCase();
-      if (currentScreen === 'pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
-        e.preventDefault(); keysDown.add(k);
-        if (k === ' ' && !e.repeat && !pongRunning) startPongServe();
-      }
+      if (currentScreen==='pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) { e.preventDefault(); keysDown.add(k); if(k===' '&&!e.repeat&&!pongRunning) startPongServe(); }
       if (e.repeat) return;
-      if (currentScreen === 'reaction') {
-        if ((reactMode === '1p' || reactMode === 'ai' || reactMode === 'online') && e.code === 'Space') { e.preventDefault(); handleReactionClick('P1'); }
-        if (reactMode === '2p' && k === 'a') handleReactionClick('P1');
-        if (reactMode === '2p' && k === 'l') handleReactionClick('P2');
-      } else if (currentScreen === 'rps' && rpsMode === '2p') {
-        const m1 = { a:'rock', s:'paper', d:'scissors' }, m2 = { j:'rock', k:'paper', l:'scissors' };
-        if (m1[k]) rpsP1Pick = m1[k]; if (m2[k]) rpsP2Pick = m2[k];
-        if (rpsP1Pick && rpsP2Pick) { finishRps(rpsP1Pick, rpsP2Pick); rpsP1Pick = rpsP2Pick = null; }
-      } else if (currentScreen === 'tow') {
-        if (k === 'a' || k === ' ') pullTow(-1);
-        if (k === 'l') pullTow(1);
-      }
+      if (currentScreen==='reaction' && e.code==='Space') { e.preventDefault(); handleReactionClick('P1'); }
+      if (currentScreen==='tow') { if(k==='a'||k===' ') pullTow(-1); if(k==='l') pullTow(1); }
     });
     window.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
   </script>
