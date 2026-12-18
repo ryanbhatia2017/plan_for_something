@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Ryan's Game Arcade</title>
   <style>
     :root {
@@ -15,7 +15,11 @@
       --win: #2ecc71;
       --warn: #f39c12;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -24,7 +28,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
     header {
       width: 100%;
@@ -48,6 +52,9 @@
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
       font-size: 0.95rem;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .btn:hover { opacity: 0.92; }
     .btn:active { transform: scale(0.96); }
@@ -81,6 +88,7 @@
     .game-card {
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease;
+      touch-action: manipulation;
     }
     .game-card:hover {
       transform: translateY(-3px);
@@ -227,6 +235,7 @@
       letter-spacing: 1.5px;
       text-transform: uppercase;
       margin-bottom: 6px;
+      text-align: center;
     }
     .score-card.p1 .score-label { color: #ff9eb0; }
     .score-card.p2 .score-label { color: #a8c0ff; }
@@ -268,6 +277,8 @@
       text-align: center;
       padding: 16px;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
       cursor: pointer;
       background: #2b2d42;
     }
@@ -284,9 +295,6 @@
       padding: 18px 12px;
       border: 2px solid transparent;
     }
-    .rps-arena.p1-win { border-color: var(--accent); }
-    .rps-arena.p2-win { border-color: var(--accent2); }
-    .rps-arena.tie { border-color: var(--warn); }
     .rps-fighter { text-align: center; min-width: 110px; }
     .rps-fighter-label { font-size: 0.85rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
     .rps-hand { font-size: 3.8rem; line-height: 1; }
@@ -306,16 +314,14 @@
       align-items: center;
       justify-content: center;
     }
-    .status-box.win-p1 { background: rgba(233,69,96,0.25); color: #ff8fa3; border: 1px solid var(--accent); }
-    .status-box.win-p2 { background: rgba(67,97,238,0.25); color: #9ab2ff; border: 1px solid var(--accent2); }
-    .status-box.win-tie { background: rgba(243,156,18,0.2); color: #ffd166; border: 1px solid var(--warn); }
 
     /* TTT */
-    .ttt-board { display: grid; grid-template-columns: repeat(3, 98px); gap: 8px; justify-content: center; margin: 8px auto; }
+    .ttt-board { display: grid; grid-template-columns: repeat(3, minmax(84px, 98px)); gap: 8px; justify-content: center; margin: 8px auto; }
     .ttt-cell {
-      width: 98px; height: 98px; background: #0f172a; border: 2px solid rgba(255,255,255,0.12);
+      width: 100%; height: 94px; background: #0f172a; border: 2px solid rgba(255,255,255,0.12);
       border-radius: 14px; font-size: 2.7rem; font-weight: 800; color: var(--text);
       cursor: pointer; display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; user-select: none; -webkit-user-select: none;
     }
     .ttt-cell.x { color: var(--accent); }
     .ttt-cell.o { color: var(--accent2); }
@@ -324,8 +330,12 @@
     .pong-wrap {
       position: relative; width: 100%; border-radius: 14px; overflow: hidden;
       border: 2px solid rgba(255,255,255,0.16); background: #0b2545;
+      touch-action: none; user-select: none; -webkit-user-select: none;
     }
     .pong-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
+    @media (max-width: 640px) {
+      .pong-canvas { height: 250px; }
+    }
 
     /* Tug of War */
     .tow-arena {
@@ -343,7 +353,12 @@
     .tow-center-line { position: absolute; top: 58%; bottom: 0; left: 50%; width: 4px; transform: translateX(-50%); background: #fff; opacity: 0.65; }
     .tow-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .tow-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tow-tap { padding: 18px 10px; font-size: 1.15rem; font-weight: 800; border-radius: 12px; border: none; color: #fff; cursor: pointer; }
+    .tow-tap {
+      padding: 20px 10px; font-size: 1.15rem; font-weight: 800; border-radius: 12px;
+      border: none; color: #fff; cursor: pointer; touch-action: manipulation;
+      user-select: none; -webkit-user-select: none;
+    }
+    .tow-tap:active { transform: scale(0.96); }
     .tow-tap.p1b { background: var(--accent); }
     .tow-tap.p2b { background: var(--accent2); }
     .muted { color: var(--muted); font-size: 0.88rem; }
@@ -427,12 +442,12 @@
         <div class="card game-card" onclick="showScreen('pong')">
           <div class="game-emoji">🏓</div>
           <h2 class="game-title">Ping Pong</h2>
-          <p class="game-desc">Local 2P or live Online Table Rally over the net!</p>
+          <p class="game-desc">Touch-drag paddles on phone/iPad or keys on PC!</p>
         </div>
         <div class="card game-card" onclick="showScreen('tow')">
           <div class="game-emoji">🪢</div>
           <h2 class="game-title">Tug of War</h2>
-          <p class="game-desc">Local A vs L or live Online Spam Battle!</p>
+          <p class="game-desc">Spam thumb buttons on mobile or A vs L on PC!</p>
         </div>
       </div>
     </section>
@@ -475,7 +490,7 @@
             <div class="score-value" id="reactV2">0</div>
           </div>
         </div>
-        <div class="reaction-box" id="reactionBox" onclick="handleReactionClick()">Click "Start Round" to begin!</div>
+        <div class="reaction-box" id="reactionBox" onpointerdown="handleReactionPointer(event)">Click or tap "Start Round" to begin!</div>
       </div>
     </section>
 
@@ -584,12 +599,12 @@
             <div class="score-value" id="pongS2">0</div>
           </div>
         </div>
-        <div class="status-box" id="pongStatus">Press "Serve / Restart Rally" or Space to serve!</div>
+        <div class="status-box" id="pongStatus">Drag your paddle on the table or press Serve / Space!</div>
         <div class="pong-wrap">
           <canvas id="pongCanvas" class="pong-canvas" width="900" height="340"></canvas>
         </div>
         <p class="muted" style="margin:4px 0 0;text-align:center;">
-          Local: P1 <strong>W/A/S/D</strong> vs P2 <strong>Arrow Keys</strong> • Online: Use <strong>W/A/S/D</strong> or <strong>Arrow Keys</strong> to move your own paddle!
+          Phone/iPad: <strong>Drag directly on the table</strong> (2 players can drag both sides at once!) • PC: <strong>W/A/S/D</strong> vs <strong>Arrow Keys</strong>.
         </p>
       </div>
     </section>
@@ -616,7 +631,7 @@
             <div class="score-value" id="towW2">0</div>
           </div>
         </div>
-        <div class="status-box" id="towStatus">Press "Start / Rematch" then SPAM A vs L!</div>
+        <div class="status-box" id="towStatus">Press "Start / Rematch" then SPAM tap or A vs L!</div>
         <div class="tow-arena">
           <div class="tow-zone left">P1 WIN</div>
           <div class="tow-zone right">P2 WIN</div>
@@ -654,8 +669,8 @@
           </svg>
         </div>
         <div class="tow-buttons">
-          <button class="tow-tap p1b" onclick="pullTow(-1)">PULL P1 (A)</button>
-          <button class="tow-tap p2b" onclick="pullTow(1)">PULL P2 (L)</button>
+          <button class="tow-tap p1b" onpointerdown="handleTowPointer(event, -1)">PULL P1 (A)</button>
+          <button class="tow-tap p2b" onpointerdown="handleTowPointer(event, 1)">PULL P2 (L)</button>
         </div>
       </div>
     </section>
@@ -674,6 +689,7 @@
     function beep(freq = 440, dur = 0.08, type = 'sine') {
       if (muted) return;
       if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
       const o = actx.createOscillator();
       const g = actx.createGain();
       o.type = type; o.frequency.value = freq;
@@ -716,7 +732,7 @@
     let myUid = null, myCode = null;
     let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
     let onlinePlayersMap = {}, friendsMap = {}, pendingInvite = null;
-    let activeMatch = null; // { roomId, game, role: 'host'|'guest', opponentUid, opponentName }
+    let activeMatch = null;
     let matchRef = null;
     let lastPongSync = 0;
 
@@ -836,7 +852,7 @@
         document.getElementById('reactL2').textContent = p2Name;
         document.getElementById('reactMidLabel').textContent = 'STATUS';
         document.getElementById('reactMidVal').textContent = 'LIVE';
-        if (role === 'host') matchRef.set({ state: 'idle', s1: 0, s2: 0, goAt: 0, p1Time: null, p2Time: null, msg: 'Host: click Start Round!' });
+        if (role === 'host') matchRef.set({ state: 'idle', s1: 0, s2: 0, goAt: 0, msg: 'Host: tap Start Round!' });
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
           document.getElementById('reactV1').textContent = d.s1 || 0;
@@ -853,74 +869,65 @@
                 reactState = 'go';
                 reactStart = performance.now();
                 box.className = 'reaction-box go';
-                box.textContent = 'NOW! Click or press SPACE!';
+                box.textContent = 'NOW! Tap or press SPACE!';
                 beep(880, 0.12);
               }
             }, delay);
-          } else if (d.state === 'done' || d.state === 'idle') {
+          } else {
             reactState = 'idle';
             box.className = 'reaction-box';
-            box.textContent = d.msg || 'Click "Start Round" to duel!';
+            box.textContent = d.msg || 'Tap "Start Round" to duel!';
           }
         });
       } else if (game === 'pong') {
         document.getElementById('pongL1').textContent = p1Name;
         document.getElementById('pongL2').textContent = p2Name;
         document.getElementById('pongStatus').textContent = role === 'host'
-          ? 'You are Left Paddle (Red) — press Serve / Space!'
-          : 'You are Right Paddle (Blue) — move with W/S or Arrows!';
+          ? 'You are Left (Red) — drag on table or press Serve!'
+          : 'You are Right (Blue) — drag on table to move!';
         if (role === 'host') {
           matchRef.set({
             running: false, s1: 0, s2: 0, rally: 0,
             bx: W / 2, by: H * 0.28,
             p1x: 55, p1y: H / 2 - padH / 2,
             p2x: W - 55 - padW, p2y: H / 2 - padH / 2,
-            status: 'Press "Serve / Restart Rally" or Space!'
+            status: 'Tap Serve / Restart Rally!'
           });
         }
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
           if (role === 'guest') {
             pongRunning = !!d.running;
-            ball.x = d.bx ?? ball.x;
-            ball.y = d.by ?? ball.y;
-            p1.x = d.p1x ?? p1.x;
-            p1.y = d.p1y ?? p1.y;
+            ball.x = d.bx ?? ball.x; ball.y = d.by ?? ball.y;
+            p1.x = d.p1x ?? p1.x; p1.y = d.p1y ?? p1.y;
             pongS1 = d.s1 || 0; pongS2 = d.s2 || 0; pongRally = d.rally || 0;
             document.getElementById('pongS1').textContent = pongS1;
             document.getElementById('pongS2').textContent = pongS2;
             document.getElementById('pongRally').textContent = pongRally;
             if (d.status) document.getElementById('pongStatus').textContent = d.status;
           } else {
-            p2.x = d.p2x ?? p2.x;
-            p2.y = d.p2y ?? p2.y;
+            p2.x = d.p2x ?? p2.x; p2.y = d.p2y ?? p2.y;
           }
         });
       } else if (game === 'tow') {
         document.getElementById('towL1').textContent = `${p1Name} (Red)`;
         document.getElementById('towL2').textContent = `${p2Name} (Blue)`;
-        if (role === 'host') {
-          matchRef.set({ pos: 0, w1: 0, w2: 0, active: false, status: 'Host: click Start / Rematch!' });
-        }
+        if (role === 'host') matchRef.set({ pos: 0, w1: 0, w2: 0, active: false, status: 'Host: tap Start / Rematch!' });
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
-          towPos = d.pos || 0;
-          towW1 = d.w1 || 0;
-          towW2 = d.w2 || 0;
-          towActive = !!d.active;
+          towPos = d.pos || 0; towW1 = d.w1 || 0; towW2 = d.w2 || 0; towActive = !!d.active;
           document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15}, 0)`);
           document.getElementById('towW1').textContent = towW1;
           document.getElementById('towW2').textContent = towW2;
           document.getElementById('towRound').textContent = towW1 + towW2 + 1;
-          document.getElementById('towStatus').textContent = d.status || 'SPAM your pull key or button!';
+          document.getElementById('towStatus').textContent = d.status || 'SPAM tap your button!';
         });
       }
     }
 
     function leaveOnlineMatch() {
       if (matchRef) matchRef.off();
-      matchRef = null;
-      activeMatch = null;
+      matchRef = null; activeMatch = null;
       document.getElementById('leaveMatchBtn').style.display = 'none';
       if (rpsMode === 'online') { rpsMode = 'ai'; document.getElementById('rpsModeBtn').textContent = 'Mode: vs. Computer'; }
       if (reactMode === 'online') { reactMode = '1p'; document.getElementById('reactModeBtn').textContent = 'Mode: 1P (Space)'; }
@@ -1054,7 +1061,7 @@
     }
     function resetReactScores() {
       if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
-        matchRef.update({ s1: 0, s2: 0, state: 'idle', msg: 'Scores reset! Click Start Round!' });
+        matchRef.update({ s1: 0, s2: 0, state: 'idle', msg: 'Scores reset! Tap Start Round!' });
         return;
       }
       reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0; updateReactBoard();
@@ -1070,9 +1077,13 @@
       reactState = 'waiting';
       reactTimer = setTimeout(() => {
         box.className = 'reaction-box go';
-        box.textContent = reactMode === '2p' ? 'NOW! P1 press A | P2 press L!' : 'NOW! Click or press SPACE!';
+        box.textContent = reactMode === '2p' ? 'NOW! P1 tap A | P2 tap L!' : 'NOW! Tap or press SPACE!';
         reactState = 'go'; reactStart = performance.now(); beep(880, 0.12);
       }, getTrickyDelay());
+    }
+    function handleReactionPointer(e) {
+      e.preventDefault();
+      handleReactionClick('P1');
     }
     function handleReactionClick(who = 'P1') {
       if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
@@ -1081,8 +1092,9 @@
           matchRef.transaction(d => {
             if (!d || d.state !== 'waiting') return d;
             d.state = 'done';
-            if (isHost) { d.s2 = (d.s2 || 0) + 1; d.msg = `${myName} false-started! ${activeMatch.opponentName} wins round!`; }
-            else { d.s1 = (d.s1 || 0) + 1; d.msg = `${myName} false-started! ${activeMatch.opponentName} wins round!`; }
+            if (isHost) d.s2 = (d.s2 || 0) + 1;
+            else d.s1 = (d.s1 || 0) + 1;
+            d.msg = `${myName} false-started! ${activeMatch.opponentName} wins round!`;
             return d;
           });
           beep(200, 0.2, 'sawtooth');
@@ -1207,13 +1219,62 @@
     }
     renderTtt();
 
-    // ---- Ping Pong (Local + Online) ----
+    // ---- Ping Pong (Multi-touch Drag + Keyboard + Online) ----
     const pongCanvas = document.getElementById('pongCanvas'), pctx = pongCanvas.getContext('2d');
     const W = pongCanvas.width, H = pongCanvas.height, netX = W/2, netTop = H*0.56, padW = 14, padH = 74;
     let pongS1 = 0, pongS2 = 0, pongRally = 0, pongRunning = false;
     let p1 = { x: 55, y: H/2 - padH/2 }, p2 = { x: W - 55 - padW, y: H/2 - padH/2 };
     let ball = { x: W/2, y: H*0.28, r: 10, vx: 0, vy: 0 };
     const keysDown = new Set();
+    const activeTouches = new Map(); // pointerId -> 'p1' | 'p2'
+
+    function applyPongTouch(e) {
+      const rect = pongCanvas.getBoundingClientRect();
+      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
+      const isGuest = isOnlinePong && activeMatch.role === 'guest';
+      const isHost = isOnlinePong && activeMatch.role === 'host';
+
+      for (const [pid, side] of activeTouches.entries()) {
+        // updated below
+      }
+      const xCanvas = ((e.clientX - rect.left) / rect.width) * W;
+      const yCanvas = ((e.clientY - rect.top) / rect.height) * H;
+      const side = activeTouches.get(e.pointerId);
+      if (!side) return;
+
+      if (isGuest) {
+        p2.y = Math.max(12, Math.min(H - padH - 12, yCanvas - padH / 2));
+        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, xCanvas - padW / 2));
+        if (matchRef) matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
+      } else if (isHost || side === 'p1') {
+        p1.y = Math.max(12, Math.min(H - padH - 12, yCanvas - padH / 2));
+        p1.x = Math.max(18, Math.min(netX - padW - 14, xCanvas - padW / 2));
+      } else {
+        p2.y = Math.max(12, Math.min(H - padH - 12, yCanvas - padH / 2));
+        p2.x = Math.max(netX + 14, Math.min(W - padW - 18, xCanvas - padW / 2));
+      }
+    }
+
+    pongCanvas.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      pongCanvas.setPointerCapture(e.pointerId);
+      const rect = pongCanvas.getBoundingClientRect();
+      const xCanvas = ((e.clientX - rect.left) / rect.width) * W;
+      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
+      const side = isOnlinePong
+        ? (activeMatch.role === 'guest' ? 'p2' : 'p1')
+        : (xCanvas < netX ? 'p1' : 'p2');
+      activeTouches.set(e.pointerId, side);
+      applyPongTouch(e);
+    });
+    pongCanvas.addEventListener('pointermove', e => {
+      if (!activeTouches.has(e.pointerId)) return;
+      e.preventDefault();
+      applyPongTouch(e);
+    });
+    function releasePongPointer(e) { activeTouches.delete(e.pointerId); }
+    pongCanvas.addEventListener('pointerup', releasePongPointer);
+    pongCanvas.addEventListener('pointercancel', releasePongPointer);
 
     function startPongServe() {
       p1.x = 55; p1.y = H/2 - padH/2; p2.x = W - 55 - padW; p2.y = H/2 - padH/2;
@@ -1238,7 +1299,6 @@
 
       if (isOnlinePong) {
         if (isGuest) {
-          // Guest moves their own (right) paddle with W/A/S/D or Arrows
           if (keysDown.has('w') || keysDown.has('arrowup')) p2.y -= sp;
           if (keysDown.has('s') || keysDown.has('arrowdown')) p2.y += sp;
           if (keysDown.has('a') || keysDown.has('arrowleft')) p2.x -= sp * 0.75;
@@ -1250,14 +1310,12 @@
             matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
           }
         } else {
-          // Host moves left paddle with W/A/S/D or Arrows
           if (keysDown.has('w') || keysDown.has('arrowup')) p1.y -= sp;
           if (keysDown.has('s') || keysDown.has('arrowdown')) p1.y += sp;
           if (keysDown.has('a') || keysDown.has('arrowleft')) p1.x -= sp * 0.75;
           if (keysDown.has('d') || keysDown.has('arrowright')) p1.x += sp * 0.75;
         }
       } else if (pongRunning) {
-        // Local 2P
         if (keysDown.has('w')) p1.y -= sp; if (keysDown.has('s')) p1.y += sp;
         if (keysDown.has('a')) p1.x -= sp*0.75; if (keysDown.has('d')) p1.x += sp*0.75;
         if (keysDown.has('arrowup')) p2.y -= sp; if (keysDown.has('arrowdown')) p2.y += sp;
@@ -1298,7 +1356,7 @@
     }
     requestAnimationFrame(updatePong);
 
-    // ---- Tug of War (Local + Online) ----
+    // ---- Tug of War (Multi-touch + Keyboard + Online) ----
     let towPos = 0, towActive = false, towW1 = 0, towW2 = 0, towCd = null;
     function startTow() {
       clearInterval(towCd); towPos = 0; towActive = false;
@@ -1313,10 +1371,14 @@
           else document.getElementById('towStatus').textContent = `Get ready... ${c}`;
         } else {
           clearInterval(towCd); towActive = true;
-          if (isOnlineTow) matchRef.update({ active: true, status: 'PULL! SPAM A, L, or Button!' });
-          else document.getElementById('towStatus').textContent = 'PULL! SPAM A vs L!';
+          if (isOnlineTow) matchRef.update({ active: true, status: 'PULL! SPAM tap or A / L!' });
+          else document.getElementById('towStatus').textContent = 'PULL! SPAM tap or A vs L!';
         }
       }, 700);
+    }
+    function handleTowPointer(e, dir) {
+      e.preventDefault();
+      pullTow(dir);
     }
     function pullTow(dir) {
       if (!towActive) return;
