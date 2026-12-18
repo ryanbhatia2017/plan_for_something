@@ -10,6 +10,7 @@
       --card: #16213e;
       --accent: #e94560;
       --accent2: #4361ee;
+      --purple: #9b5de5;
       --text: #eaeaea;
       --muted: #98a2b3;
       --win: #2ecc71;
@@ -32,7 +33,7 @@
     }
     header {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -60,12 +61,13 @@
     .btn:active { transform: scale(0.96); }
     .btn.pink { background: var(--accent); }
     .btn.green { background: #1e9e5a; }
+    .btn.purple { background: var(--purple); }
     .btn.dark { background: #263357; }
     .btn.small { padding: 7px 12px; font-size: 0.85rem; }
     .btn.tiny { padding: 5px 8px; font-size: 0.78rem; border-radius: 7px; }
     .container {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -279,6 +281,56 @@
     .tow-tap.p1b { background: var(--accent); }
     .tow-tap.p2b { background: var(--accent2); }
     .muted { color: var(--muted); font-size: 0.88rem; }
+
+    /* Block Maker Lab */
+    .maker-layout {
+      display: grid; grid-template-columns: 260px 1fr 380px; gap: 12px;
+    }
+    @media (max-width: 1020px) { .maker-layout { grid-template-columns: 1fr; } }
+    .maker-col {
+      background: #101935; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .palette-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #1a264a; padding: 8px 10px; border-radius: 10px;
+      border-left: 4px solid var(--accent2); cursor: pointer; font-size: 0.86rem; font-weight: 700;
+    }
+    .palette-item.motion { border-left-color: #3b82f6; }
+    .palette-item.physics { border-left-color: #f59e0b; }
+    .palette-item.hazard { border-left-color: #e94560; }
+    .palette-item.super { border-left-color: var(--purple); }
+    .key-badge {
+      display: inline-block; min-width: 22px; text-align: center;
+      padding: 2px 6px; border-radius: 5px; background: #0b1022;
+      border: 1px solid rgba(255,255,255,0.22); color: #ffd166; font-size: 0.72rem; font-weight: 800;
+    }
+    .block-card {
+      background: #1a264a; border-radius: 10px; padding: 10px;
+      border-left: 5px solid var(--accent2); display: flex; flex-direction: column; gap: 6px;
+    }
+    .block-card.motion { border-left-color: #3b82f6; }
+    .block-card.physics { border-left-color: #f59e0b; }
+    .block-card.hazard { border-left-color: #e94560; }
+    .block-card.super { border-left-color: var(--purple); }
+    .block-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .block-title { font-weight: 800; font-size: 0.9rem; }
+    .block-params { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--muted); }
+    .block-params input { width: 68px; }
+    .maker-canvas { display: block; width: 100%; height: 240px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.14); background: #0a0e1d; }
+    .quick-bar {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+      padding: 10px 12px; background: rgba(0,0,0,0.28); border-radius: 12px; margin-top: 10px;
+    }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -286,6 +338,7 @@
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">🏠 Home</button>
+      <button class="btn purple small" id="makerNavBtn" onclick="showScreen('maker')">🧱 Maker Lab</button>
       <button class="btn small" id="onlineBtn" onclick="toggleOnlinePanel()">🌐 Online &amp; Friends</button>
       <button class="btn dark small" id="muteBtn" onclick="toggleMute()">🔊 Sound On</button>
     </div>
@@ -365,6 +418,11 @@
           <div class="game-emoji">🪢</div>
           <h2 class="game-title">Tug of War</h2>
           <p class="game-desc">Custom Win Goal! Multi-touch spam or A vs L.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('maker')">
+          <div class="game-emoji">🧱</div>
+          <h2 class="game-title">Block Maker Lab</h2>
+          <p class="game-desc">Scratch-style blocks, Super Blocks, hotkeys &amp; live playtest.</p>
         </div>
       </div>
     </section>
@@ -688,6 +746,82 @@
         </div>
       </div>
     </section>
+
+    <!-- BLOCK MAKER LAB -->
+    <section id="maker" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🧱 Block Maker Lab</h2>
+          <button class="btn dark small" onclick="loadMakerTemplate('gd')">⚡ GD Template</button>
+          <button class="btn purple small" onclick="openPackModal()">📦 Pack Super Block</button>
+          <button class="btn dark small" onclick="openShareModal()">🔗 Code</button>
+          <button class="btn green small" onclick="runMakerGame()">▶ Play</button>
+          <button class="btn pink small" onclick="stopMakerGame()">■ Stop</button>
+        </div>
+        <div class="maker-layout">
+          <div class="maker-col">
+            <strong style="color:#ffd166;font-size:0.85rem;">BLOCKS (TAP ⌨️ TO BIND)</strong>
+            <div id="makerPalette" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <strong style="color:#ffd166;font-size:0.85rem;margin-top:6px;">MY SUPER BLOCKS</strong>
+            <div id="makerSuperPalette" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+          <div class="maker-col">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:#ffd166;font-size:0.85rem;">SCRIPT (<span id="makerCount">0</span>)</strong>
+              <button class="btn dark tiny" onclick="clearMakerScript()">Clear</button>
+            </div>
+            <div id="makerScriptArea" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="status-box" id="makerEditorStatus" style="font-size:0.9rem;">Press J, S, G, or H to spawn blocks fast!</div>
+          </div>
+          <div class="maker-col">
+            <strong style="color:#ffd166;font-size:0.85rem;">PLAYTEST STAGE</strong>
+            <canvas id="makerStage" class="maker-canvas" width="600" height="240"></canvas>
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+              <span class="muted">Space / Tap Stage = Jump</span>
+              <strong style="color:#ffd166;">Score: <span id="makerScore">0</span></strong>
+            </div>
+            <div class="status-box" id="makerGameStatus" style="font-size:0.9rem;">Hit ▶ Play to test!</div>
+          </div>
+        </div>
+        <div class="quick-bar" id="makerQuickBar"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-bg" id="bindModal">
+    <div class="modal">
+      <h3 style="margin:0;">⌨️ Bind Keyboard Key</h3>
+      <p class="muted" id="bindTargetText" style="margin:0;">Press a letter or number key.</p>
+      <div class="status-box" id="bindPreview" style="color:#ffd166;">Waiting for key...</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn dark small" onclick="unbindCurrent()">Remove Key</button>
+        <button class="btn pink small" onclick="closeModal('bindModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-bg" id="packModal">
+    <div class="modal">
+      <h3 style="margin:0;">📦 Pack into 1 Super Block</h3>
+      <input id="superNameInput" class="goal-input" style="width:100%;" placeholder="e.g. GD Cube Physics" maxlength="24" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn dark small" onclick="closeModal('packModal')">Cancel</button>
+        <button class="btn purple small" onclick="saveSuperBlock()">Create</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-bg" id="shareModal">
+    <div class="modal">
+      <h3 style="margin:0;">🔗 Export / Import Game JSON</h3>
+      <textarea id="shareCodeBox" class="goal-input" rows="5" style="width:100%;font-family:monospace;"></textarea>
+      <div style="display:flex;gap:8px;justify-content:space-between;">
+        <button class="btn dark small" onclick="copyShareCode()">Copy</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn green small" onclick="importShareCode()">Load</button>
+          <button class="btn pink small" onclick="closeModal('shareModal')">Close</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Firebase Compat SDK -->
@@ -724,20 +858,10 @@
     function onWinPresetChange(game) {
       const sel = document.getElementById(`${game}WinPreset`);
       const wrap = document.getElementById(`${game}CustomWinWrap`);
-      if (sel.value === 'custom') {
-        wrap.classList.add('show');
-        applyCustomWinGoal(game);
-      } else {
-        wrap.classList.remove('show');
-        setWinGoal(game, sel.value, true);
-      }
+      if (sel.value === 'custom') { wrap.classList.add('show'); applyCustomWinGoal(game); }
+      else { wrap.classList.remove('show'); setWinGoal(game, sel.value, true); }
     }
-
-    function applyCustomWinGoal(game) {
-      const inp = document.getElementById(`${game}WinInput`);
-      setWinGoal(game, inp.value, true);
-    }
-
+    function applyCustomWinGoal(game) { setWinGoal(game, document.getElementById(`${game}WinInput`).value, true); }
     function setWinGoal(game, val, syncOnline = false) {
       const n = Math.max(1, Math.min(99, parseInt(val, 10) || 5));
       winGoals[game] = n;
@@ -748,110 +872,78 @@
       if (game === 'ttt') document.getElementById('tttGoalVal').textContent = n;
       if (game === 'pong') document.getElementById('pongGoalVal').textContent = n;
       if (game === 'tow') document.getElementById('towGoalVal').textContent = n;
-      if (syncOnline && activeMatch && activeMatch.game === game && matchRef) {
-        matchRef.update({ winGoal: n });
-      }
+      if (syncOnline && activeMatch && activeMatch.game === game && matchRef) matchRef.update({ winGoal: n });
       checkMatchWin(game);
     }
-
     function showWinBanner(game, winnerLabel) {
       matchLocked[game] = true;
-      const map = {
-        reaction: ['reactWinBanner', 'reactWinText'],
-        rps: ['rpsWinBanner', 'rpsWinText'],
-        ttt: ['tttWinBanner', 'tttWinText'],
-        pong: ['pongWinBanner', 'pongWinText'],
-        tow: ['towWinBanner', 'towWinText']
-      };
+      const map = { reaction:['reactWinBanner','reactWinText'], rps:['rpsWinBanner','rpsWinText'], ttt:['tttWinBanner','tttWinText'], pong:['pongWinBanner','pongWinText'], tow:['towWinBanner','towWinText'] };
       const [bid, tid] = map[game];
       document.getElementById(tid).textContent = `🏆 ${winnerLabel} WON THE MATCH (First to ${winGoals[game]})! Hit Restart Match to play again.`;
       document.getElementById(bid).classList.add('show');
       beep(880, 0.25, 'triangle');
     }
-
     function hideWinBanner(game) {
       matchLocked[game] = false;
       const bid = { reaction:'reactWinBanner', rps:'rpsWinBanner', ttt:'tttWinBanner', pong:'pongWinBanner', tow:'towWinBanner' }[game];
       document.getElementById(bid).classList.remove('show');
     }
-
     function syncOnlineMatchLock(game, winnerLabel) {
       if (!activeMatch || activeMatch.game !== game || !matchRef) return;
       matchRef.update({ locked: true, winner: winnerLabel });
     }
-
     function checkMatchWin(game) {
       const goal = winGoals[game];
-      if (game === 'reaction') {
-        if (reactMode === '2p' || reactMode === 'online') {
-          const s1 = parseInt(document.getElementById('reactV1').textContent, 10) || 0;
-          const s2 = parseInt(document.getElementById('reactV2').textContent, 10) || 0;
-          if (s1 >= goal) {
-            const w = document.getElementById('reactL1').textContent;
-            clearTimeout(reactTimer); reactState = 'idle'; showWinBanner('reaction', w); syncOnlineMatchLock('reaction', w);
-          } else if (s2 >= goal) {
-            const w = document.getElementById('reactL2').textContent;
-            clearTimeout(reactTimer); reactState = 'idle'; showWinBanner('reaction', w); syncOnlineMatchLock('reaction', w);
-          }
-        }
+      if (game === 'reaction' && (reactMode === '2p' || reactMode === 'online')) {
+        const s1 = parseInt(document.getElementById('reactV1').textContent, 10) || 0;
+        const s2 = parseInt(document.getElementById('reactV2').textContent, 10) || 0;
+        if (s1 >= goal) { const w = document.getElementById('reactL1').textContent; clearTimeout(reactTimer); reactState='idle'; showWinBanner('reaction',w); syncOnlineMatchLock('reaction',w); }
+        else if (s2 >= goal) { const w = document.getElementById('reactL2').textContent; clearTimeout(reactTimer); reactState='idle'; showWinBanner('reaction',w); syncOnlineMatchLock('reaction',w); }
       } else if (game === 'rps') {
-        if (rpsS1 >= goal) { const w = document.getElementById('rpsS1Label').textContent; showWinBanner('rps', w); syncOnlineMatchLock('rps', w); }
-        else if (rpsS2 >= goal) { const w = document.getElementById('rpsS2Label').textContent; showWinBanner('rps', w); syncOnlineMatchLock('rps', w); }
+        if (rpsS1 >= goal) { const w = document.getElementById('rpsS1Label').textContent; showWinBanner('rps',w); syncOnlineMatchLock('rps',w); }
+        else if (rpsS2 >= goal) { const w = document.getElementById('rpsS2Label').textContent; showWinBanner('rps',w); syncOnlineMatchLock('rps',w); }
       } else if (game === 'ttt') {
-        if (tttWX >= goal) { const w = document.getElementById('tttXLabel').textContent; showWinBanner('ttt', w); syncOnlineMatchLock('ttt', w); }
-        else if (tttWO >= goal) { const w = document.getElementById('tttOLabel').textContent; showWinBanner('ttt', w); syncOnlineMatchLock('ttt', w); }
+        if (tttWX >= goal) { const w = document.getElementById('tttXLabel').textContent; showWinBanner('ttt',w); syncOnlineMatchLock('ttt',w); }
+        else if (tttWO >= goal) { const w = document.getElementById('tttOLabel').textContent; showWinBanner('ttt',w); syncOnlineMatchLock('ttt',w); }
       } else if (game === 'pong') {
-        if (pongS1 >= goal) { const w = document.getElementById('pongL1').textContent; pongRunning = false; showWinBanner('pong', w); syncOnlineMatchLock('pong', w); }
-        else if (pongS2 >= goal) { const w = document.getElementById('pongL2').textContent; pongRunning = false; showWinBanner('pong', w); syncOnlineMatchLock('pong', w); }
+        if (pongS1 >= goal) { const w = document.getElementById('pongL1').textContent; pongRunning=false; showWinBanner('pong',w); syncOnlineMatchLock('pong',w); }
+        else if (pongS2 >= goal) { const w = document.getElementById('pongL2').textContent; pongRunning=false; showWinBanner('pong',w); syncOnlineMatchLock('pong',w); }
       } else if (game === 'tow') {
-        if (towW1 >= goal) { const w = document.getElementById('towL1').textContent; towActive = false; showWinBanner('tow', w); syncOnlineMatchLock('tow', w); }
-        else if (towW2 >= goal) { const w = document.getElementById('towL2').textContent; towActive = false; showWinBanner('tow', w); syncOnlineMatchLock('tow', w); }
+        if (towW1 >= goal) { const w = document.getElementById('towL1').textContent; towActive=false; showWinBanner('tow',w); syncOnlineMatchLock('tow',w); }
+        else if (towW2 >= goal) { const w = document.getElementById('towL2').textContent; towActive=false; showWinBanner('tow',w); syncOnlineMatchLock('tow',w); }
       }
     }
-
     function restartMatch(game) {
       hideWinBanner(game);
       if (game === 'reaction') {
-        reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0;
-        if (activeMatch && activeMatch.game === 'reaction' && matchRef) matchRef.update({ s1: 0, s2: 0, state: 'idle', locked: false, winner: null, msg: 'Match restarted! Tap Start Round!' });
-        else {
-          document.getElementById('reactV1').textContent = reactMode === '2p' ? '0' : '--';
-          document.getElementById('reactV2').textContent = '0';
-          document.getElementById('reactionBox').className = 'reaction-box';
-          document.getElementById('reactionBox').textContent = 'Match restarted! Tap Start Round!';
-        }
+        reactBest=reactLast=null; reactRounds=reactW1=reactW2=reactPass=reactFail=0;
+        if (activeMatch&&activeMatch.game==='reaction'&&matchRef) matchRef.update({s1:0,s2:0,state:'idle',locked:false,winner:null,msg:'Match restarted!'});
+        else { document.getElementById('reactV1').textContent=reactMode==='2p'?'0':'--'; document.getElementById('reactV2').textContent='0'; document.getElementById('reactionBox').className='reaction-box'; document.getElementById('reactionBox').textContent='Match restarted! Tap Start Round!'; }
       } else if (game === 'rps') {
-        rpsS1 = rpsS2 = rpsTies = 0;
-        document.getElementById('rpsS1').textContent = document.getElementById('rpsS2').textContent = '0';
-        if (activeMatch && activeMatch.game === 'rps' && matchRef) matchRef.update({ p1: null, p2: null, s1: 0, s2: 0, locked: false, winner: null });
-        document.getElementById('rpsStatus').textContent = `First to ${winGoals.rps} wins!`;
+        rpsS1=rpsS2=rpsTies=0; document.getElementById('rpsS1').textContent=document.getElementById('rpsS2').textContent='0';
+        if (activeMatch&&activeMatch.game==='rps'&&matchRef) matchRef.update({p1:null,p2:null,s1:0,s2:0,locked:false,winner:null});
+        document.getElementById('rpsStatus').textContent=`First to ${winGoals.rps} wins!`;
       } else if (game === 'ttt') {
-        tttWX = tttWO = tttTies = 0;
-        document.getElementById('tttWX').textContent = document.getElementById('tttWO').textContent = '0';
-        if (activeMatch && activeMatch.game === 'ttt' && matchRef) matchRef.update({ board: Array(9).fill(''), turn: 'X', w1: 0, w2: 0, locked: false, winner: null });
+        tttWX=tttWO=tttTies=0; document.getElementById('tttWX').textContent=document.getElementById('tttWO').textContent='0';
+        if (activeMatch&&activeMatch.game==='ttt'&&matchRef) matchRef.update({board:Array(9).fill(''),turn:'X',w1:0,w2:0,locked:false,winner:null});
         resetTtt();
-        document.getElementById('tttStatus').textContent = `First to ${winGoals.ttt} wins match!`;
       } else if (game === 'pong') {
-        pongS1 = pongS2 = 0; pongRunning = false; pongStuckFrames = 0; ball.vx = ball.vy = 0;
-        document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = '0';
-        if (activeMatch && activeMatch.game === 'pong' && matchRef) {
-          matchRef.update({ running: false, s1: 0, s2: 0, locked: false, winner: null, bx: W/2, by: H*0.28, status: 'Match restarted! Tap Serve Now!' });
-        } else {
-          document.getElementById('pongStatus').textContent = 'Match restarted! Drag paddle — Auto-Serve ON!';
-          if (autoServe) setTimeout(() => { if (currentScreen === 'pong' && !matchLocked.pong) startPongServe(); }, 600);
-        }
+        pongS1=pongS2=0; pongRunning=false; pongStuckFrames=0; ball.vx=ball.vy=0;
+        document.getElementById('pongS1').textContent=document.getElementById('pongS2').textContent='0';
+        if (activeMatch&&activeMatch.game==='pong'&&matchRef) matchRef.update({running:false,s1:0,s2:0,locked:false,winner:null,bx:W/2,by:H*0.28,status:'Match restarted!'});
+        else if (autoServe) setTimeout(()=>{ if(currentScreen==='pong'&&!matchLocked.pong) startPongServe(); },600);
       } else if (game === 'tow') {
-        towW1 = towW2 = towPos = 0; towActive = false; clearInterval(towCd);
-        document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
-        document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0';
-        if (activeMatch && activeMatch.game === 'tow' && matchRef) matchRef.update({ w1: 0, w2: 0, pos: 0, active: false, locked: false, winner: null, status: 'Match restarted! Tap Start Round!' });
-        else document.getElementById('towStatus').textContent = 'Match restarted! Tap Start Round!';
+        towW1=towW2=towPos=0; towActive=false; clearInterval(towCd);
+        document.getElementById('towRig').setAttribute('transform','translate(0,0)');
+        document.getElementById('towW1').textContent=document.getElementById('towW2').textContent='0';
+        if (activeMatch&&activeMatch.game==='tow'&&matchRef) matchRef.update({w1:0,w2:0,pos:0,active:false,locked:false,winner:null,status:'Match restarted!'});
       }
     }
 
     // ---- Navigation ----
     let currentScreen = 'home';
     function showScreen(id) {
+      if (id !== 'maker') stopMakerGame();
       currentScreen = id;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
@@ -863,7 +955,7 @@
       beep(520, 0.06);
     }
 
-    // ---- Firebase Online, Friends & ALL 5 Games Live Invites ----
+    // ---- Firebase Online, Friends & Matches ----
     const firebaseConfig = {
       apiKey: "AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",
       authDomain: "ryans-game-arcade.firebaseapp.com",
@@ -873,10 +965,8 @@
       messagingSenderId: "205624291825",
       appId: "1:205624291825:web:5bbd72ef944354e8b95450"
     };
-
     firebase.initializeApp(firebaseConfig);
-    const fbAuth = firebase.auth();
-    const fbDb = firebase.database();
+    const fbAuth = firebase.auth(), fbDb = firebase.database();
 
     let myUid = null, myCode = null;
     let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
@@ -900,8 +990,7 @@
     }
     function sendFriendRequest() {
       const rawCode = document.getElementById('addFriendInput').value.trim().toUpperCase();
-      if (!rawCode || !myUid) return;
-      if (rawCode === myCode) return alert("That's your own code!");
+      if (!rawCode || !myUid || rawCode === myCode) return;
       fbDb.ref(`codes/${rawCode}`).once('value', snap => {
         const targetUid = snap.val();
         if (!targetUid) return alert('Friend code not found!');
@@ -915,7 +1004,6 @@
       fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove();
     }
     function declineFriendRequest(fromUid) { fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove(); }
-
     function sendGameInvite(targetUid, game) {
       if (!myUid || targetUid === myUid) return;
       const roomId = `room_${myUid.slice(0,6)}_${targetUid.slice(0,6)}_${Date.now()}`;
@@ -934,22 +1022,16 @@
       pendingInvite = null; document.getElementById('inviteBanner').classList.remove('show');
       if (myUid) fbDb.ref(`invites/${myUid}`).remove();
     }
-
     function syncRoomGoalAndLock(d, game) {
       if (!d) return;
-      if (typeof d.winGoal === 'number' && d.winGoal !== winGoals[game]) {
-        setWinGoal(game, d.winGoal, false);
-      }
+      if (typeof d.winGoal === 'number' && d.winGoal !== winGoals[game]) setWinGoal(game, d.winGoal, false);
       if (d.locked && d.winner) {
         if (game === 'pong') pongRunning = false;
         if (game === 'tow') towActive = false;
         if (game === 'reaction') { clearTimeout(reactTimer); reactState = 'idle'; }
         showWinBanner(game, d.winner);
-      } else if (d.locked === false && matchLocked[game]) {
-        hideWinBanner(game);
-      }
+      } else if (d.locked === false && matchLocked[game]) hideWinBanner(game);
     }
-
     function joinOnlineMatch(roomId, game, role, opponentUid, opponentName) {
       if (matchRef) matchRef.off();
       activeMatch = { roomId, game, role, opponentUid, opponentName };
@@ -959,7 +1041,6 @@
       matchRef = fbDb.ref(`matches/${roomId}`);
       const p1Name = role === 'host' ? myName : opponentName;
       const p2Name = role === 'guest' ? myName : opponentName;
-
       if (game === 'ttt') {
         document.getElementById('tttMode').value = '2p';
         document.getElementById('tttXLabel').textContent = `${p1Name} (X)`;
@@ -969,9 +1050,7 @@
           const d = snap.val(); if (!d) return;
           tttBoard = d.board || Array(9).fill(''); tttTurn = d.turn || 'X'; tttWX = d.w1 || 0; tttWO = d.w2 || 0;
           document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttWO').textContent = tttWO;
-          tttOver = !!checkTttWin(tttBoard); renderTtt();
-          syncRoomGoalAndLock(d, 'ttt');
-          if (!d.locked) checkMatchWin('ttt');
+          tttOver = !!checkTttWin(tttBoard); renderTtt(); syncRoomGoalAndLock(d, 'ttt');
         });
       } else if (game === 'rps') {
         rpsMode = 'online'; document.getElementById('rpsModeBtn').textContent = 'Mode: Online Match';
@@ -984,11 +1063,9 @@
           document.getElementById('rpsP1Hand').textContent = d.p1 ? (d.p2 ? rpsEmoji[d.p1] : '✅') : '❔';
           document.getElementById('rpsP2Hand').textContent = d.p2 ? (d.p1 ? rpsEmoji[d.p2] : '✅') : '❔';
           syncRoomGoalAndLock(d, 'rps');
-          if (!d.locked) checkMatchWin('rps');
           if (d.p1 && d.p2 && role === 'host' && !matchLocked.rps && !d.locked) {
             const w = rpsWinner(d.p1, d.p2);
-            const ns1 = rpsS1 + (w === 1 ? 1 : 0), ns2 = rpsS2 + (w === 2 ? 1 : 0);
-            setTimeout(() => matchRef && matchRef.update({ p1: null, p2: null, s1: ns1, s2: ns2 }), 1400);
+            setTimeout(() => matchRef && matchRef.update({ p1: null, p2: null, s1: rpsS1 + (w===1?1:0), s2: rpsS2 + (w===2?1:0) }), 1400);
           }
         });
       } else if (game === 'reaction') {
@@ -1001,42 +1078,22 @@
           const box = document.getElementById('reactionBox'); clearTimeout(reactTimer);
           if (d.state === 'waiting' && !matchLocked.reaction && !d.locked) {
             reactState = 'waiting'; box.className = 'reaction-box wait'; box.textContent = 'Wait for green...';
-            reactTimer = setTimeout(() => {
-              if (activeMatch && activeMatch.game === 'reaction' && !matchLocked.reaction) {
-                reactState = 'go'; reactStart = performance.now(); box.className = 'reaction-box go'; box.textContent = 'NOW! Tap or press SPACE!'; beep(880, 0.12);
-              }
-            }, Math.max(0, (d.goAt || Date.now()) - Date.now()));
+            reactTimer = setTimeout(() => { if (activeMatch && activeMatch.game === 'reaction' && !matchLocked.reaction) { reactState = 'go'; reactStart = performance.now(); box.className = 'reaction-box go'; box.textContent = 'NOW! Tap or press SPACE!'; beep(880, 0.12); } }, Math.max(0, (d.goAt || Date.now()) - Date.now()));
           } else { reactState = 'idle'; box.className = 'reaction-box'; box.textContent = d.msg || 'Tap Start Round!'; }
           syncRoomGoalAndLock(d, 'reaction');
-          if (!d.locked) checkMatchWin('reaction');
         });
       } else if (game === 'pong') {
         clearTimeout(autoServeTimer);
         document.getElementById('pongL1').textContent = p1Name; document.getElementById('pongL2').textContent = p2Name;
-        if (role === 'host') {
-          matchRef.set({
-            running: false, s1: 0, s2: 0, winGoal: winGoals.pong, locked: false, winner: null,
-            bx: W/2, by: H*0.28, p1x: 55, p1y: H/2-padH/2, p2x: W-55-padW, p2y: H/2-padH/2,
-            status: 'Tap Serve Now!'
-          });
-        }
+        if (role === 'host') matchRef.set({ running: false, s1: 0, s2: 0, winGoal: winGoals.pong, locked: false, winner: null, bx: W/2, by: H*0.28, p1x: 55, p1y: H/2-padH/2, p2x: W-55-padW, p2y: H/2-padH/2, status: 'Tap Serve Now!' });
         matchRef.on('value', snap => {
           const d = snap.val(); if (!d) return;
           pongS1 = d.s1 || 0; pongS2 = d.s2 || 0;
           document.getElementById('pongS1').textContent = pongS1; document.getElementById('pongS2').textContent = pongS2;
-          if (role === 'guest') {
-            pongRunning = !!d.running;
-            if (typeof d.bx === 'number') ball.x = d.bx;
-            if (typeof d.by === 'number') ball.y = d.by;
-            if (typeof d.p1x === 'number') p1.x = d.p1x;
-            if (typeof d.p1y === 'number') p1.y = d.p1y;
-          } else {
-            if (typeof d.p2x === 'number') p2.x = d.p2x;
-            if (typeof d.p2y === 'number') p2.y = d.p2y;
-          }
+          if (role === 'guest') { pongRunning = !!d.running; if (typeof d.bx==='number') ball.x=d.bx; if (typeof d.by==='number') ball.y=d.by; if (typeof d.p1x==='number') p1.x=d.p1x; if (typeof d.p1y==='number') p1.y=d.p1y; }
+          else { if (typeof d.p2x==='number') p2.x=d.p2x; if (typeof d.p2y==='number') p2.y=d.p2y; }
           if (d.status) document.getElementById('pongStatus').textContent = d.status;
           syncRoomGoalAndLock(d, 'pong');
-          if (!d.locked && role === 'host') checkMatchWin('pong');
         });
       } else if (game === 'tow') {
         document.getElementById('towL1').textContent = `${p1Name} (Red)`; document.getElementById('towL2').textContent = `${p2Name} (Blue)`;
@@ -1048,11 +1105,9 @@
           document.getElementById('towW1').textContent = towW1; document.getElementById('towW2').textContent = towW2;
           document.getElementById('towStatus').textContent = d.status || 'SPAM tap!';
           syncRoomGoalAndLock(d, 'tow');
-          if (!d.locked) checkMatchWin('tow');
         });
       }
     }
-
     function leaveOnlineMatch() {
       if (matchRef) matchRef.off();
       matchRef = null; activeMatch = null; document.getElementById('leaveMatchBtn').style.display = 'none';
@@ -1060,7 +1115,6 @@
       if (reactMode === 'online') { reactMode = '1p'; document.getElementById('reactModeBtn').textContent = 'Mode: 1P (Space)'; }
       updatePresenceGame(currentScreen);
     }
-
     function inviteButtonsHtml(uid) {
       return `<div class="invite-btns">
         <button class="btn tiny" onclick="sendGameInvite('${uid}','pong')">🏓 Pong</button>
@@ -1078,7 +1132,6 @@
       document.getElementById('friendsList').innerHTML = !friends.length ? '<p class="muted">No friends yet.</p>' : friends.map(f => { const live = onlinePlayersMap[f.uid]; return `<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${live?'🟢 Online':'⚪ Offline'}</span></div>${live?inviteButtonsHtml(f.uid):''}</div>`; }).join('');
     }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-
     fbAuth.signInAnonymously().then(cred => {
       myUid = cred.user.uid; document.getElementById('nameInput').value = myName;
       document.getElementById('onlineDot').classList.remove('off'); document.getElementById('onlineStatusText').textContent = 'Connected';
@@ -1127,31 +1180,17 @@
       if (matchLocked.reaction) return;
       if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
         const isHost = activeMatch.role === 'host';
-        if (reactState === 'waiting') matchRef.transaction(d => { if (!d||d.state!=='waiting'||d.locked) return d; d.state='done'; if(isHost) d.s2=(d.s2||0)+1; else d.s1=(d.s1||0)+1; d.msg=`False start!`; return d; });
+        if (reactState === 'waiting') matchRef.transaction(d => { if (!d||d.state!=='waiting'||d.locked) return d; d.state='done'; if(isHost) d.s2=(d.s2||0)+1; else d.s1=(d.s1||0)+1; d.msg='False start!'; return d; });
         else if (reactState === 'go') { reactState='idle'; const ms = Math.round(performance.now()-reactStart); matchRef.transaction(d => { if (!d||d.state!=='waiting'||d.locked) return d; d.state='done'; if(isHost) d.s1=(d.s1||0)+1; else d.s2=(d.s2||0)+1; d.msg=`🏆 ${myName} (${ms} ms)!`; return d; }); }
         return;
       }
       const box = document.getElementById('reactionBox');
-      if (reactState === 'waiting') {
-        clearTimeout(reactTimer); reactState='idle'; box.className='reaction-box'; box.textContent='Too early!';
-        if (reactMode === 'ai') { reactFail++; document.getElementById('reactV2').textContent = reactFail; }
-      } else if (reactState === 'go') {
+      if (reactState === 'waiting') { clearTimeout(reactTimer); reactState='idle'; box.className='reaction-box'; box.textContent='Too early!'; if (reactMode==='ai') { reactFail++; document.getElementById('reactV2').textContent=reactFail; } }
+      else if (reactState === 'go') {
         const ms = Math.round(performance.now()-reactStart); reactState='idle'; reactRounds++; box.className='reaction-box';
-        if (reactMode === '2p') {
-          box.textContent = `${ms} ms!`;
-          if (who==='P1') reactW1++; else reactW2++;
-          document.getElementById('reactV1').textContent=reactW1; document.getElementById('reactV2').textContent=reactW2; checkMatchWin('reaction');
-        } else if (reactMode === 'ai') {
-          const passed = ms <= reactGoal;
-          if (passed) reactPass++; else reactFail++;
-          box.textContent = `${ms} ms — ${passed ? 'PASSED!' : `Missed (Goal ${reactGoal} ms)`}`;
-          document.getElementById('reactV1').textContent = reactPass;
-          document.getElementById('reactV2').textContent = reactFail;
-        } else {
-          box.textContent = `${ms} ms!`;
-          if (reactBest===null||ms<reactBest) reactBest=ms;
-          document.getElementById('reactV1').textContent=reactBest; document.getElementById('reactV2').textContent=reactRounds;
-        }
+        if (reactMode === '2p') { box.textContent=`${ms} ms!`; if(who==='P1')reactW1++;else reactW2++; document.getElementById('reactV1').textContent=reactW1; document.getElementById('reactV2').textContent=reactW2; checkMatchWin('reaction'); }
+        else if (reactMode === 'ai') { const passed=ms<=reactGoal; if(passed)reactPass++;else reactFail++; box.textContent=`${ms} ms — ${passed?'PASSED!':`Missed (${reactGoal} ms)`}`; document.getElementById('reactV1').textContent=reactPass; document.getElementById('reactV2').textContent=reactFail; }
+        else { box.textContent=`${ms} ms!`; if(reactBest===null||ms<reactBest)reactBest=ms; document.getElementById('reactV1').textContent=reactBest; document.getElementById('reactV2').textContent=reactRounds; }
       }
     }
 
@@ -1172,7 +1211,7 @@
       checkMatchWin('rps');
     }
 
-    // ---- TTT (Depth-Aware Minimax) ----
+    // ---- TTT ----
     let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false, tttWX = 0, tttWO = 0, tttTies = 0;
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     function onTttModeChange() { document.getElementById('tttCustomBar').classList.toggle('show', document.getElementById('tttMode').value==='custom'); resetTtt(); }
@@ -1180,68 +1219,40 @@
     function checkTttWin(b) { for (const [a,c,d] of wins) if (b[a]&&b[a]===b[c]&&b[a]===b[d]) return b[a]; return b.includes('')?null:'tie'; }
     function renderTtt() { const el = document.getElementById('tttBoard'); el.innerHTML=''; tttBoard.forEach((v,i)=>{ const b=document.createElement('button'); b.className='ttt-cell '+(v?v.toLowerCase():''); b.textContent=v; b.onclick=()=>moveTtt(i); el.appendChild(b); }); }
     function resetTtt() { tttBoard=Array(9).fill(''); tttTurn='X'; tttOver=false; if(activeMatch&&activeMatch.game==='ttt'&&matchRef) matchRef.update({board:tttBoard,turn:'X'}); renderTtt(); }
-
     function minimaxTtt(board, depth, isMax) {
       const res = checkTttWin(board);
       if (res === 'O') return 10 - depth;
       if (res === 'X') return depth - 10;
       if (res === 'tie') return 0;
       let best = isMax ? -Infinity : Infinity;
-      for (let i = 0; i < 9; i++) {
-        if (!board[i]) {
-          board[i] = isMax ? 'O' : 'X';
-          const score = minimaxTtt(board, depth + 1, !isMax);
-          board[i] = '';
-          best = isMax ? Math.max(best, score) : Math.min(best, score);
-        }
-      }
+      for (let i = 0; i < 9; i++) if (!board[i]) { board[i] = isMax ? 'O' : 'X'; const sc = minimaxTtt(board, depth + 1, !isMax); board[i] = ''; best = isMax ? Math.max(best, sc) : Math.min(best, sc); }
       return best;
     }
-
     function pickAiMove(board, mode) {
       const empty = board.map((v, idx) => v ? null : idx).filter(v => v !== null);
       if (!empty.length) return -1;
-      let smartChance = 0.85;
-      if (mode === 'easy') smartChance = 0.15;
-      else if (mode === 'medium') smartChance = 0.5;
-      else if (mode === 'hard') smartChance = 0.85;
-      else if (mode === 'impossible') smartChance = 1.0;
-      else if (mode === 'custom') smartChance = (parseInt(document.getElementById('tttCustomRange').value, 10) || 0) / 100;
-
-      if (Math.random() > smartChance) {
-        return empty[Math.floor(Math.random() * empty.length)];
-      }
+      const chances = { easy: 0.15, medium: 0.5, hard: 0.85, impossible: 1.0 };
+      const smartChance = mode === 'custom' ? (parseInt(document.getElementById('tttCustomRange').value, 10) || 0) / 100 : (chances[mode] ?? 0.85);
+      if (Math.random() > smartChance) return empty[Math.floor(Math.random() * empty.length)];
       if (mode === 'impossible' && empty.length === 8 && board[4] === '') return 4;
       let bestScore = -Infinity, bestMove = empty[0];
-      for (const idx of empty) {
-        board[idx] = 'O';
-        const score = minimaxTtt(board, 0, false);
-        board[idx] = '';
-        if (score > bestScore) { bestScore = score; bestMove = idx; }
-      }
+      for (const idx of empty) { board[idx] = 'O'; const sc = minimaxTtt(board, 0, false); board[idx] = ''; if (sc > bestScore) { bestScore = sc; bestMove = idx; } }
       return bestMove;
     }
-
     function moveTtt(i) {
       if (matchLocked.ttt || tttOver || tttBoard[i]) return;
       if (activeMatch && activeMatch.game === 'ttt' && matchRef) {
         const myMark = activeMatch.role === 'host' ? 'X' : 'O';
         if (tttTurn !== myMark) return;
         tttBoard[i] = myMark; const res = checkTttWin(tttBoard);
-        const w1 = tttWX + (res==='X'?1:0), w2 = tttWO + (res==='O'?1:0);
-        matchRef.update({ board: tttBoard, turn: myMark==='X'?'O':'X', w1, w2 });
+        matchRef.update({ board: tttBoard, turn: myMark==='X'?'O':'X', w1: tttWX+(res==='X'?1:0), w2: tttWO+(res==='O'?1:0) });
         return;
       }
       const mode = document.getElementById('tttMode').value;
       tttBoard[i] = tttTurn;
       let res = checkTttWin(tttBoard);
-      if (!res && mode !== '2p') {
-        const aiIdx = pickAiMove(tttBoard, mode);
-        if (aiIdx !== -1) tttBoard[aiIdx] = 'O';
-        res = checkTttWin(tttBoard);
-      } else if (!res && mode === '2p') {
-        tttTurn = tttTurn === 'X' ? 'O' : 'X';
-      }
+      if (!res && mode !== '2p') { const aiIdx = pickAiMove(tttBoard, mode); if (aiIdx !== -1) tttBoard[aiIdx] = 'O'; res = checkTttWin(tttBoard); }
+      else if (!res && mode === '2p') tttTurn = tttTurn === 'X' ? 'O' : 'X';
       renderTtt();
       if (res === 'X') { tttOver=true; tttWX++; document.getElementById('tttWX').textContent=tttWX; document.getElementById('tttStatus').textContent='X wins board!'; }
       else if (res === 'O') { tttOver=true; tttWO++; document.getElementById('tttWO').textContent=tttWO; document.getElementById('tttStatus').textContent='O wins board!'; }
@@ -1251,64 +1262,37 @@
     }
     renderTtt();
 
-    // ---- Ping Pong (Speed Modes + Clean Net Physics + Two-Way Sync + Single-Authority Scoring) ----
+    // ---- Ping Pong ----
     const pongCanvas = document.getElementById('pongCanvas'), pctx = pongCanvas.getContext('2d');
     const W = pongCanvas.width, H = pongCanvas.height, netX = W/2, netTop = H*0.56, padW = 14, padH = 74;
-    let pongS1 = 0, pongS2 = 0, pongRunning = false, autoServe = true, autoServeTimer = null, pongStuckFrames = 0;
-    let pongSpeedMult = 1;
+    let pongS1 = 0, pongS2 = 0, pongRunning = false, autoServe = true, autoServeTimer = null, pongStuckFrames = 0, pongSpeedMult = 1;
     let p1 = { x: 55, y: H/2 - padH/2 }, p2 = { x: W - 55 - padW, y: H/2 - padH/2 };
     let ball = { x: W/2, y: H*0.28, r: 10, vx: 0, vy: 0 };
     const keysDown = new Set(), activeTouches = new Map();
 
     function setPongSpeed(val) {
       pongSpeedMult = Math.max(0.5, Math.min(3, parseFloat(val) || 1));
-      if (pongRunning) {
-        const cur = Math.hypot(ball.vx, ball.vy) || 6.4;
-        const scale = (6.4 * pongSpeedMult) / cur;
-        ball.vx *= scale;
-        ball.vy *= scale;
-      }
+      if (pongRunning) { const cur = Math.hypot(ball.vx, ball.vy) || 6.4; const scale = (6.4 * pongSpeedMult) / cur; ball.vx *= scale; ball.vy *= scale; }
     }
-
     function toggleAutoServe() {
       autoServe = !autoServe;
       document.getElementById('autoServeBtn').textContent = autoServe ? 'Auto-Serve: ON' : 'Auto-Serve: OFF';
-      if (autoServe && currentScreen === 'pong' && !pongRunning && !matchLocked.pong && !(activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest')) {
-        startPongServe();
-      }
+      if (autoServe && currentScreen === 'pong' && !pongRunning && !matchLocked.pong && !(activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest')) startPongServe();
     }
-
     function pushLocalPaddleSync(force = false) {
       if (!activeMatch || activeMatch.game !== 'pong' || !matchRef) return;
-      const now = Date.now();
-      if (!force && now - lastPaddleSync < 35) return;
-      lastPaddleSync = now;
-      if (activeMatch.role === 'guest') {
-        matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
-      } else {
-        matchRef.update({ p1x: Math.round(p1.x), p1y: Math.round(p1.y) });
-      }
+      const now = Date.now(); if (!force && now - lastPaddleSync < 35) return; lastPaddleSync = now;
+      if (activeMatch.role === 'guest') matchRef.update({ p2x: Math.round(p2.x), p2y: Math.round(p2.y) });
+      else matchRef.update({ p1x: Math.round(p1.x), p1y: Math.round(p1.y) });
     }
-
     function applyPongTouch(e) {
       const rect = pongCanvas.getBoundingClientRect();
-      const xCanvas = ((e.clientX - rect.left) / rect.width) * W;
-      const yCanvas = ((e.clientY - rect.top) / rect.height) * H;
+      const xCanvas = ((e.clientX - rect.left) / rect.width) * W, yCanvas = ((e.clientY - rect.top) / rect.height) * H;
       const side = activeTouches.get(e.pointerId); if (!side) return;
       const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
-      if (isOnlinePong && activeMatch.role === 'guest') {
-        p2.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2));
-        p2.x = Math.max(netX+14, Math.min(W-padW-18, xCanvas-padW/2));
-        pushLocalPaddleSync(true);
-      } else if (side === 'p1') {
-        p1.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2));
-        p1.x = Math.max(18, Math.min(netX-padW-14, xCanvas-padW/2));
-        pushLocalPaddleSync(true);
-      } else {
-        p2.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2));
-        p2.x = Math.max(netX+14, Math.min(W-padW-18, xCanvas-padW/2));
-        if (isOnlinePong) pushLocalPaddleSync(true);
-      }
+      if (isOnlinePong && activeMatch.role === 'guest') { p2.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2)); p2.x = Math.max(netX+14, Math.min(W-padW-18, xCanvas-padW/2)); pushLocalPaddleSync(true); }
+      else if (side === 'p1') { p1.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2)); p1.x = Math.max(18, Math.min(netX-padW-14, xCanvas-padW/2)); pushLocalPaddleSync(true); }
+      else { p2.y = Math.max(12, Math.min(H-padH-12, yCanvas-padH/2)); p2.x = Math.max(netX+14, Math.min(W-padW-18, xCanvas-padW/2)); if (isOnlinePong) pushLocalPaddleSync(true); }
     }
     pongCanvas.addEventListener('pointerdown', e => {
       e.preventDefault(); pongCanvas.setPointerCapture(e.pointerId);
@@ -1322,161 +1306,62 @@
     pongCanvas.addEventListener('pointercancel', e => activeTouches.delete(e.pointerId));
 
     function startPongServe() {
-      if (matchLocked.pong) return;
-      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest') return;
-      clearTimeout(autoServeTimer);
-      pongStuckFrames = 0;
+      if (matchLocked.pong || (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest')) return;
+      clearTimeout(autoServeTimer); pongStuckFrames = 0;
       p1.x=55; p1.y=H/2-padH/2; p2.x=W-55-padW; p2.y=H/2-padH/2;
-      ball.x=W/2; ball.y=H*0.28;
-      ball.vx=(Math.random()<0.5?-1:1)*6.4*pongSpeedMult;
-      ball.vy=(Math.random()<0.5?-1:1)*2.4*pongSpeedMult;
+      ball.x=W/2; ball.y=H*0.28; ball.vx=(Math.random()<0.5?-1:1)*6.4*pongSpeedMult; ball.vy=(Math.random()<0.5?-1:1)*2.4*pongSpeedMult;
       pongRunning = true; document.getElementById('pongStatus').textContent = 'RALLY ON!';
-      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host' && matchRef) {
-        matchRef.update({ running: true, bx: ball.x, by: ball.y, p1x: p1.x, p1y: p1.y, p2x: p2.x, p2y: p2.y, status: 'RALLY ON!' });
-      }
+      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host' && matchRef) matchRef.update({ running:true, bx:ball.x, by:ball.y, p1x:p1.x, p1y:p1.y, p2x:p2.x, p2y:p2.y, status:'RALLY ON!' });
     }
-
     function updatePong() {
-      const sp = 6.5;
-      const isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef;
-      const isGuest = isOnlinePong && activeMatch.role === 'guest';
-
+      const sp = 6.5, isOnlinePong = activeMatch && activeMatch.game === 'pong' && matchRef, isGuest = isOnlinePong && activeMatch.role === 'guest';
       let movedLocal = false;
       if (!isOnlinePong) {
-        if (keysDown.has('w')) { p1.y -= sp; movedLocal = true; }
-        if (keysDown.has('s')) { p1.y += sp; movedLocal = true; }
-        if (keysDown.has('a')) { p1.x -= sp * 0.75; movedLocal = true; }
-        if (keysDown.has('d')) { p1.x += sp * 0.75; movedLocal = true; }
-        if (keysDown.has('arrowup')) { p2.y -= sp; movedLocal = true; }
-        if (keysDown.has('arrowdown')) { p2.y += sp; movedLocal = true; }
-        if (keysDown.has('arrowleft')) { p2.x -= sp * 0.75; movedLocal = true; }
-        if (keysDown.has('arrowright')) { p2.x += sp * 0.75; movedLocal = true; }
+        if (keysDown.has('w')){p1.y-=sp;movedLocal=true;} if (keysDown.has('s')){p1.y+=sp;movedLocal=true;} if (keysDown.has('a')){p1.x-=sp*0.75;movedLocal=true;} if (keysDown.has('d')){p1.x+=sp*0.75;movedLocal=true;}
+        if (keysDown.has('arrowup')){p2.y-=sp;movedLocal=true;} if (keysDown.has('arrowdown')){p2.y+=sp;movedLocal=true;} if (keysDown.has('arrowleft')){p2.x-=sp*0.75;movedLocal=true;} if (keysDown.has('arrowright')){p2.x+=sp*0.75;movedLocal=true;}
       } else if (!isGuest) {
-        if (keysDown.has('w') || keysDown.has('arrowup')) { p1.y -= sp; movedLocal = true; }
-        if (keysDown.has('s') || keysDown.has('arrowdown')) { p1.y += sp; movedLocal = true; }
-        if (keysDown.has('a') || keysDown.has('arrowleft')) { p1.x -= sp * 0.75; movedLocal = true; }
-        if (keysDown.has('d') || keysDown.has('arrowright')) { p1.x += sp * 0.75; movedLocal = true; }
+        if (keysDown.has('w')||keysDown.has('arrowup')){p1.y-=sp;movedLocal=true;} if (keysDown.has('s')||keysDown.has('arrowdown')){p1.y+=sp;movedLocal=true;}
       } else {
-        if (keysDown.has('w') || keysDown.has('arrowup')) { p2.y -= sp; movedLocal = true; }
-        if (keysDown.has('s') || keysDown.has('arrowdown')) { p2.y += sp; movedLocal = true; }
-        if (keysDown.has('a') || keysDown.has('arrowleft')) { p2.x -= sp * 0.75; movedLocal = true; }
-        if (keysDown.has('d') || keysDown.has('arrowright')) { p2.x += sp * 0.75; movedLocal = true; }
+        if (keysDown.has('w')||keysDown.has('arrowup')){p2.y-=sp;movedLocal=true;} if (keysDown.has('s')||keysDown.has('arrowdown')){p2.y+=sp;movedLocal=true;}
       }
-
-      p1.x = Math.max(18, Math.min(netX - padW - 14, p1.x));
-      p1.y = Math.max(12, Math.min(H - padH - 12, p1.y));
-      p2.x = Math.max(netX + 14, Math.min(W - padW - 18, p2.x));
-      p2.y = Math.max(12, Math.min(H - padH - 12, p2.y));
-
-      if (isOnlinePong && movedLocal) {
-        pushLocalPaddleSync(false);
-      }
+      p1.x=Math.max(18,Math.min(netX-padW-14,p1.x)); p1.y=Math.max(12,Math.min(H-padH-12,p1.y));
+      p2.x=Math.max(netX+14,Math.min(W-padW-18,p2.x)); p2.y=Math.max(12,Math.min(H-padH-12,p2.y));
+      if (isOnlinePong && movedLocal) pushLocalPaddleSync(false);
 
       if (!isGuest && pongRunning) {
-        const prevX = ball.x;
-        const prevY = ball.y;
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-
-        if (ball.y - ball.r < 10) {
-          ball.y = 10 + ball.r;
-          ball.vy = Math.abs(ball.vy);
-        } else if (ball.y + ball.r > H - 10) {
-          ball.y = H - 10 - ball.r;
-          ball.vy = -Math.abs(ball.vy);
-        }
-
-        const hitsNetY = (ball.y + ball.r > netTop + 2) && (ball.y - ball.r < H);
-        const crossesNetX = (prevX <= netX && ball.x + ball.r >= netX - 3) || (prevX >= netX && ball.x - ball.r <= netX + 3);
+        const prevX = ball.x, prevY = ball.y;
+        ball.x += ball.vx; ball.y += ball.vy;
+        if (ball.y-ball.r<10){ball.y=10+ball.r;ball.vy=Math.abs(ball.vy);} else if (ball.y+ball.r>H-10){ball.y=H-10-ball.r;ball.vy=-Math.abs(ball.vy);}
+        const hitsNetY = (ball.y+ball.r>netTop+2)&&(ball.y-ball.r<H);
+        const crossesNetX = (prevX<=netX&&ball.x+ball.r>=netX-3)||(prevX>=netX&&ball.x-ball.r<=netX+3);
         if (hitsNetY && crossesNetX) {
-          if (prevY + ball.r <= netTop + 6 && ball.vy > 0) {
-            ball.y = netTop - ball.r;
-            ball.vy = -Math.abs(ball.vy);
-          } else if (prevX <= netX) {
-            ball.x = netX - ball.r - 4;
-            ball.vx = -Math.max(4.8 * pongSpeedMult, Math.abs(ball.vx) * 0.92);
-          } else {
-            ball.x = netX + ball.r + 4;
-            ball.vx = Math.max(4.8 * pongSpeedMult, Math.abs(ball.vx) * 0.92);
-          }
-          beep(310, 0.05, 'square');
+          if (prevY+ball.r<=netTop+6&&ball.vy>0){ball.y=netTop-ball.r;ball.vy=-Math.abs(ball.vy);}
+          else if (prevX<=netX){ball.x=netX-ball.r-4;ball.vx=-Math.max(4.8*pongSpeedMult,Math.abs(ball.vx)*0.92);}
+          else{ball.x=netX+ball.r+4;ball.vx=Math.max(4.8*pongSpeedMult,Math.abs(ball.vx)*0.92);}
+          beep(310,0.05,'square');
         }
-
-        if (ball.vx < 0 && ball.x - ball.r <= p1.x + padW && ball.x + ball.r >= p1.x && ball.y + ball.r >= p1.y && ball.y - ball.r <= p1.y + padH) {
-          ball.x = p1.x + padW + ball.r;
-          const hitOffset = ((ball.y - (p1.y + padH / 2)) / (padH / 2));
-          const speed = Math.min(11.5 * pongSpeedMult, Math.hypot(ball.vx, ball.vy) * 1.04 + 0.25);
-          ball.vx = Math.max(5.0 * pongSpeedMult, Math.abs(Math.cos(hitOffset * 0.7) * speed));
-          ball.vy = Math.sin(hitOffset * 0.7) * speed;
-          beep(540, 0.05);
+        if (ball.vx<0 && ball.x-ball.r<=p1.x+padW && ball.x+ball.r>=p1.x && ball.y+ball.r>=p1.y && ball.y-ball.r<=p1.y+padH) {
+          ball.x=p1.x+padW+ball.r; const off=((ball.y-(p1.y+padH/2))/(padH/2)); const spd=Math.min(11.5*pongSpeedMult,Math.hypot(ball.vx,ball.vy)*1.04+0.25);
+          ball.vx=Math.max(5.0*pongSpeedMult,Math.abs(Math.cos(off*0.7)*spd)); ball.vy=Math.sin(off*0.7)*spd; beep(540,0.05);
         }
-
-        if (ball.vx > 0 && ball.x + ball.r >= p2.x && ball.x - ball.r <= p2.x + padW && ball.y + ball.r >= p2.y && ball.y - ball.r <= p2.y + padH) {
-          ball.x = p2.x - ball.r;
-          const hitOffset = ((ball.y - (p2.y + padH / 2)) / (padH / 2));
-          const speed = Math.min(11.5 * pongSpeedMult, Math.hypot(ball.vx, ball.vy) * 1.04 + 0.25);
-          ball.vx = -Math.max(5.0 * pongSpeedMult, Math.abs(Math.cos(hitOffset * 0.7) * speed));
-          ball.vy = Math.sin(hitOffset * 0.7) * speed;
-          beep(620, 0.05);
+        if (ball.vx>0 && ball.x+ball.r>=p2.x && ball.x-ball.r<=p2.x+padW && ball.y+ball.r>=p2.y && ball.y-ball.r<=p2.y+padH) {
+          ball.x=p2.x-ball.r; const off=((ball.y-(p2.y+padH/2))/(padH/2)); const spd=Math.min(11.5*pongSpeedMult,Math.hypot(ball.vx,ball.vy)*1.04+0.25);
+          ball.vx=-Math.max(5.0*pongSpeedMult,Math.abs(Math.cos(off*0.7)*spd)); ball.vy=Math.sin(off*0.7)*spd; beep(620,0.05);
         }
-
-        if (Math.abs(ball.x - prevX) < 1.2 && Math.abs(ball.x - netX) < 45) {
-          pongStuckFrames++;
-          if (pongStuckFrames > 25) {
-            ball.vx = (ball.x < netX ? 1 : -1) * 6.2 * pongSpeedMult;
-            ball.vy = (ball.vy >= 0 ? -1 : 1) * 3.0 * pongSpeedMult;
-            pongStuckFrames = 0;
-          }
-        } else {
-          pongStuckFrames = 0;
-        }
-
-        if (ball.x + ball.r < 0 || ball.x - ball.r > W) {
-          pongRunning = false;
-          pongStuckFrames = 0;
-          if (ball.x + ball.r < 0) pongS2++;
-          else pongS1++;
-          document.getElementById('pongS1').textContent = pongS1;
-          document.getElementById('pongS2').textContent = pongS2;
+        if (Math.abs(ball.x-prevX)<1.2 && Math.abs(ball.x-netX)<45) { if (++pongStuckFrames>25) { ball.vx=(ball.x<netX?1:-1)*6.2*pongSpeedMult; ball.vy=(ball.vy>=0?-1:1)*3.0*pongSpeedMult; pongStuckFrames=0; } } else pongStuckFrames=0;
+        if (ball.x+ball.r<0 || ball.x-ball.r>W) {
+          pongRunning=false; pongStuckFrames=0; if(ball.x+ball.r<0)pongS2++;else pongS1++;
+          document.getElementById('pongS1').textContent=pongS1; document.getElementById('pongS2').textContent=pongS2;
           checkMatchWin('pong');
-          if (isOnlinePong) {
-            matchRef.update({
-              running: false,
-              s1: pongS1,
-              s2: pongS2,
-              bx: W / 2,
-              by: H * 0.28,
-              status: matchLocked.pong ? 'Match Over!' : 'Next serve in 1.2s...'
-            });
-          }
-          if (!matchLocked.pong && autoServe) {
-            document.getElementById('pongStatus').textContent = 'Point scored! Auto-serving...';
-            autoServeTimer = setTimeout(() => { if (currentScreen === 'pong' && !matchLocked.pong) startPongServe(); }, 1200);
-          }
-        } else if (isOnlinePong && Date.now() - lastPongSync > 35) {
-          lastPongSync = Date.now();
-          matchRef.update({
-            bx: Math.round(ball.x),
-            by: Math.round(ball.y),
-            p1x: Math.round(p1.x),
-            p1y: Math.round(p1.y)
-          });
-        }
+          if (isOnlinePong) matchRef.update({ running:false, s1:pongS1, s2:pongS2, bx:W/2, by:H*0.28, status:matchLocked.pong?'Match Over!':'Next serve in 1.2s...' });
+          if (!matchLocked.pong && autoServe) { document.getElementById('pongStatus').textContent='Point scored! Auto-serving...'; autoServeTimer=setTimeout(()=>{ if(currentScreen==='pong'&&!matchLocked.pong) startPongServe(); },1200); }
+        } else if (isOnlinePong && Date.now()-lastPongSync>35) { lastPongSync=Date.now(); matchRef.update({ bx:Math.round(ball.x), by:Math.round(ball.y), p1x:Math.round(p1.x), p1y:Math.round(p1.y) }); }
       }
-
-      pctx.clearRect(0, 0, W, H);
-      pctx.fillStyle = '#0f3460';
-      pctx.fillRect(0, 0, W, H);
-      pctx.fillStyle = 'rgba(255,255,255,0.22)';
-      pctx.fillRect(netX - 3, netTop, 6, H - netTop);
-      pctx.fillStyle = '#e94560';
-      pctx.fillRect(p1.x, p1.y, padW, padH);
-      pctx.fillStyle = '#4361ee';
-      pctx.fillRect(p2.x, p2.y, padW, padH);
-      pctx.fillStyle = '#fff';
-      pctx.beginPath();
-      pctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      pctx.fill();
+      pctx.clearRect(0,0,W,H); pctx.fillStyle='#0f3460'; pctx.fillRect(0,0,W,H);
+      pctx.fillStyle='rgba(255,255,255,0.22)'; pctx.fillRect(netX-3,netTop,6,H-netTop);
+      pctx.fillStyle='#e94560'; pctx.fillRect(p1.x,p1.y,padW,padH);
+      pctx.fillStyle='#4361ee'; pctx.fillRect(p2.x,p2.y,padW,padH);
+      pctx.fillStyle='#fff'; pctx.beginPath(); pctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); pctx.fill();
       requestAnimationFrame(updatePong);
     }
     requestAnimationFrame(updatePong);
@@ -1498,23 +1383,132 @@
         return;
       }
       towPos+=dir*8; document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);
-      if (towPos<=-100||towPos>=100) {
-        towActive=false; if(towPos<=-100) towW1++; else towW2++;
-        document.getElementById('towW1').textContent=towW1; document.getElementById('towW2').textContent=towW2;
-        checkMatchWin('tow');
-      }
+      if (towPos<=-100||towPos>=100) { towActive=false; if(towPos<=-100)towW1++;else towW2++; document.getElementById('towW1').textContent=towW1; document.getElementById('towW2').textContent=towW2; checkMatchWin('tow'); }
     }
 
+    // ---- Block Maker Lab ----
+    const BASE_BLOCKS = [
+      { type:'autoScroll', category:'motion', label:'Auto-Scroll Speed', params:{ speed:6 } },
+      { type:'gravity', category:'physics', label:'Gravity', params:{ force:0.7 } },
+      { type:'cubeJump', category:'physics', label:'Cube Jump', params:{ power:13 } },
+      { type:'spikeHazard', category:'hazard', label:'Spike Hazard', params:{ gap:260, size:34 } },
+      { type:'coins', category:'motion', label:'Floating Coins', params:{ every:210, pts:1 } },
+      { type:'bgColor', category:'motion', label:'Background Color', params:{ hex:'#141b36' } }
+    ];
+    let makerSuperBlocks = JSON.parse(localStorage.getItem('ryan_maker_super_v1') || '[]');
+    let makerHotkeys = JSON.parse(localStorage.getItem('ryan_maker_keys_v1') || '{"j":"cubeJump","s":"autoScroll","g":"gravity","h":"spikeHazard"}');
+    let makerScript = [], bindingBlockId = null;
+
+    function saveMakerPrefs() { localStorage.setItem('ryan_maker_super_v1', JSON.stringify(makerSuperBlocks)); localStorage.setItem('ryan_maker_keys_v1', JSON.stringify(makerHotkeys)); }
+    function getMakerKeyFor(id) { return Object.keys(makerHotkeys).find(k => makerHotkeys[k] === id) || ''; }
+    function expandMakerBlocks(list) { let out = []; for (const b of list) { if (b.isSuper && Array.isArray(b.blocks)) out.push(...expandMakerBlocks(b.blocks)); else out.push(b); } return out; }
+
+    function renderMakerPalette() {
+      document.getElementById('makerPalette').innerHTML = BASE_BLOCKS.map(b => {
+        const k = getMakerKeyFor(b.type);
+        return `<div class="palette-item ${b.category}" onclick="addMakerBlock('${b.type}')"><span>+ ${b.label}</span><span style="display:flex;gap:4px;align-items:center;">${k?`<span class="key-badge">${k.toUpperCase()}</span>`:''}<button class="btn dark tiny" onclick="event.stopPropagation();openBindModal('${b.type}','${b.label}')">⌨️</button></span></div>`;
+      }).join('');
+      const sEl = document.getElementById('makerSuperPalette');
+      sEl.innerHTML = !makerSuperBlocks.length ? '<p class="muted" style="margin:0;">Pack your script into 1 Super Block!</p>' : makerSuperBlocks.map(sb => {
+        const k = getMakerKeyFor(sb.id);
+        return `<div class="palette-item super" onclick="addMakerBlock('${sb.id}')"><span>📦 ${sb.label}</span><span style="display:flex;gap:4px;align-items:center;">${k?`<span class="key-badge">${k.toUpperCase()}</span>`:''}<button class="btn dark tiny" onclick="event.stopPropagation();openBindModal('${sb.id}','${sb.label}')">⌨️</button><button class="btn pink tiny" onclick="event.stopPropagation();deleteSuperBlock('${sb.id}')">✕</button></span></div>`;
+      }).join('');
+      const defs = [...BASE_BLOCKS, ...makerSuperBlocks.map(s => ({ ...s, type: s.id }))];
+      document.getElementById('makerQuickBar').innerHTML = '<span class="muted" style="font-weight:700;">Quick Keys:</span>' + Object.entries(makerHotkeys).map(([k, id]) => { const d = defs.find(x => (x.type||x.id)===id); return d ? `<button class="btn dark tiny" onclick="addMakerBlock('${id}')"><span class="key-badge">${k.toUpperCase()}</span> ${d.label}</button>` : ''; }).join('');
+    }
+    function renderMakerScript() {
+      document.getElementById('makerCount').textContent = makerScript.length;
+      const area = document.getElementById('makerScriptArea');
+      if (!makerScript.length) { area.innerHTML = '<p class="muted">Empty. Click GD Template or add blocks!</p>'; return; }
+      area.innerHTML = makerScript.map((b, i) => {
+        const pHtml = Object.entries(b.params || {}).map(([k,v]) => `<label>${k}: <input class="goal-input" style="width:68px;padding:4px 6px;" value="${v}" onchange="updateMakerParam(${i},'${k}',this.value)" /></label>`).join('');
+        return `<div class="block-card ${b.category}"><div class="block-head"><div class="block-title">${b.isSuper?'📦 ':''}${b.label}</div><div style="display:flex;gap:4px;"><button class="btn dark tiny" onclick="moveMakerBlock(${i},-1)">↑</button><button class="btn dark tiny" onclick="moveMakerBlock(${i},1)">↓</button><button class="btn pink tiny" onclick="removeMakerBlock(${i})">✕</button></div></div>${pHtml?`<div class="block-params">${pHtml}</div>`:''}</div>`;
+      }).join('');
+    }
+    function addMakerBlock(id) {
+      const base = BASE_BLOCKS.find(b => b.type === id);
+      if (base) makerScript.push({ type:base.type, category:base.category, label:base.label, params:{...base.params} });
+      else { const sb = makerSuperBlocks.find(s => s.id === id); if (!sb) return; makerScript.push({ id:sb.id, isSuper:true, category:'super', label:sb.label, blocks:JSON.parse(JSON.stringify(sb.blocks)) }); }
+      renderMakerScript();
+    }
+    function updateMakerParam(i, k, v) { const n = parseFloat(v); makerScript[i].params[k] = (k==='hex'||isNaN(n))?v:n; }
+    function moveMakerBlock(i, d) { const j = i+d; if(j<0||j>=makerScript.length)return; [makerScript[i],makerScript[j]]=[makerScript[j],makerScript[i]]; renderMakerScript(); }
+    function removeMakerBlock(i) { makerScript.splice(i,1); renderMakerScript(); }
+    function clearMakerScript() { makerScript=[]; renderMakerScript(); }
+    function loadMakerTemplate(t) { if(t==='gd'){ makerScript=[]; ['autoScroll','gravity','cubeJump','spikeHazard','coins'].forEach(addMakerBlock); } }
+    function openPackModal() { if(!makerScript.length)return alert('Add blocks first!'); document.getElementById('superNameInput').value=''; document.getElementById('packModal').classList.add('show'); }
+    function saveSuperBlock() { const name = document.getElementById('superNameInput').value.trim(); if(!name)return; makerSuperBlocks.push({ id:'sb_'+Date.now(), label:name, blocks:expandMakerBlocks(makerScript) }); saveMakerPrefs(); renderMakerPalette(); closeModal('packModal'); }
+    function deleteSuperBlock(id) { makerSuperBlocks = makerSuperBlocks.filter(s=>s.id!==id); Object.keys(makerHotkeys).forEach(k=>{if(makerHotkeys[k]===id)delete makerHotkeys[k];}); saveMakerPrefs(); renderMakerPalette(); }
+    function openBindModal(id, label) { bindingBlockId=id; document.getElementById('bindTargetText').textContent=`Press key for "${label}":`; document.getElementById('bindPreview').textContent='Waiting...'; document.getElementById('bindModal').classList.add('show'); }
+    function unbindCurrent() { Object.keys(makerHotkeys).forEach(k=>{if(makerHotkeys[k]===bindingBlockId)delete makerHotkeys[k];}); saveMakerPrefs(); renderMakerPalette(); closeModal('bindModal'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); if(id==='bindModal')bindingBlockId=null; }
+    function openShareModal() { document.getElementById('shareCodeBox').value = JSON.stringify({ script: makerScript, superBlocks: makerSuperBlocks }); document.getElementById('shareModal').classList.add('show'); }
+    function copyShareCode() { navigator.clipboard?.writeText(document.getElementById('shareCodeBox').value); }
+    function importShareCode() { try { const d = JSON.parse(document.getElementById('shareCodeBox').value); if(Array.isArray(d.script))makerScript=d.script; if(Array.isArray(d.superBlocks))makerSuperBlocks=d.superBlocks; saveMakerPrefs(); renderMakerPalette(); renderMakerScript(); closeModal('shareModal'); } catch { alert('Invalid JSON'); } }
+
+    const makerCanvas = document.getElementById('makerStage'), mctx = makerCanvas.getContext('2d');
+    const MCW = makerCanvas.width, MCH = makerCanvas.height, MGROUND = MCH - 34;
+    let makerRunning = false, makerRaf = null, mCfg = {}, mPlayer = null, mSpikes = [], mCoins = [], mScore = 0;
+    function compileMakerCfg() {
+      const c = { speed:0, gravity:0, jump:0, spikeGap:0, spikeSize:32, coinEvery:0, coinPts:1, bg:'#141b36' };
+      for (const b of expandMakerBlocks(makerScript)) {
+        const p = b.params || {};
+        if (b.type==='autoScroll') c.speed=Math.max(0,Number(p.speed)||6);
+        if (b.type==='gravity') c.gravity=Math.max(0,Number(p.force)||0.7);
+        if (b.type==='cubeJump') c.jump=Math.max(0,Number(p.power)||13);
+        if (b.type==='spikeHazard'){c.spikeGap=Math.max(110,Number(p.gap)||260);c.spikeSize=Math.max(16,Number(p.size)||34);}
+        if (b.type==='coins'){c.coinEvery=Math.max(90,Number(p.every)||210);c.coinPts=Number(p.pts)||1;}
+        if (b.type==='bgColor') c.bg=p.hex||'#141b36';
+      }
+      return c;
+    }
+    function resetMakerRun() { mCfg=compileMakerCfg(); mPlayer={x:100,y:MGROUND-28,size:28,vy:0,grounded:true,rot:0}; mSpikes=[];mCoins=[];mScore=0; document.getElementById('makerScore').textContent='0'; }
+    function runMakerGame() { if(!makerScript.length)loadMakerTemplate('gd'); resetMakerRun(); makerRunning=true; document.getElementById('makerGameStatus').textContent='Running! Space/Tap to jump.'; cancelAnimationFrame(makerRaf); makerLoop(); }
+    function stopMakerGame() { makerRunning=false; cancelAnimationFrame(makerRaf); makerDraw(); }
+    function triggerMakerJump() { if(makerRunning&&mPlayer&&mCfg.jump&&mPlayer.grounded){mPlayer.vy=-mCfg.jump;mPlayer.grounded=false;} }
+    makerCanvas.addEventListener('pointerdown', () => triggerMakerJump());
+    function makerLoop() {
+      if (!makerRunning) return;
+      if (mCfg.gravity>0){mPlayer.vy+=mCfg.gravity;mPlayer.y+=mPlayer.vy;if(mPlayer.y>=MGROUND-mPlayer.size){mPlayer.y=MGROUND-mPlayer.size;mPlayer.vy=0;mPlayer.grounded=true;mPlayer.rot=0;}else mPlayer.rot+=0.14;}
+      if (mCfg.speed>0){
+        if(mCfg.spikeGap>0&&(!mSpikes.length||mSpikes[mSpikes.length-1].x<MCW-mCfg.spikeGap))mSpikes.push({x:MCW+20,s:mCfg.spikeSize});
+        if(mCfg.coinEvery>0&&(!mCoins.length||mCoins[mCoins.length-1].x<MCW-mCfg.coinEvery))mCoins.push({x:MCW+60,y:MGROUND-65-Math.random()*40,r:9});
+        mSpikes.forEach(o=>o.x-=mCfg.speed); mSpikes=mSpikes.filter(o=>o.x+o.s>-20);
+        mCoins.forEach(c=>c.x-=mCfg.speed); mCoins=mCoins.filter(c=>c.x+c.r>-20);
+      }
+      for (const o of mSpikes) if (mPlayer.x+mPlayer.size-6>o.x+5 && mPlayer.x+6<o.x+o.s-5 && mPlayer.y+mPlayer.size-4>MGROUND-o.s+6) { document.getElementById('makerGameStatus').textContent='💥 Hit spike! Reset.'; resetMakerRun(); break; }
+      mCoins = mCoins.filter(c => { const hit=mPlayer.x+mPlayer.size>c.x-c.r&&mPlayer.x<c.x+c.r&&mPlayer.y+mPlayer.size>c.y-c.r&&mPlayer.y<c.y+c.r; if(hit){mScore+=mCfg.coinPts;document.getElementById('makerScore').textContent=mScore;} return !hit; });
+      makerDraw(); makerRaf = requestAnimationFrame(makerLoop);
+    }
+    function makerDraw() {
+      mctx.fillStyle=mCfg.bg||'#141b36'; mctx.fillRect(0,0,MCW,MCH); mctx.fillStyle='#253159'; mctx.fillRect(0,MGROUND,MCW,MCH-MGROUND); mctx.fillStyle='#4361ee'; mctx.fillRect(0,MGROUND,MCW,4);
+      if (!mPlayer) return;
+      mctx.fillStyle='#e94560'; for (const o of mSpikes){mctx.beginPath();mctx.moveTo(o.x,MGROUND);mctx.lineTo(o.x+o.s/2,MGROUND-o.s);mctx.lineTo(o.x+o.s,MGROUND);mctx.closePath();mctx.fill();}
+      mctx.fillStyle='#ffd166'; for (const c of mCoins){mctx.beginPath();mctx.arc(c.x,c.y,c.r,0,Math.PI*2);mctx.fill();}
+      mctx.save(); mctx.translate(mPlayer.x+mPlayer.size/2,mPlayer.y+mPlayer.size/2); mctx.rotate(mPlayer.rot); mctx.fillStyle='#2ecc71'; mctx.fillRect(-mPlayer.size/2,-mPlayer.size/2,mPlayer.size,mPlayer.size); mctx.restore();
+    }
+    renderMakerPalette(); renderMakerScript(); resetMakerRun(); makerDraw();
+
     window.addEventListener('keydown', e => {
-      if (document.activeElement && document.activeElement.tagName==='INPUT') return;
+      if (bindingBlockId) {
+        e.preventDefault(); const k = e.key.toLowerCase();
+        if (k.length===1 && /[a-z0-9]/.test(k)) { Object.keys(makerHotkeys).forEach(o=>{if(makerHotkeys[o]===bindingBlockId)delete makerHotkeys[o];}); makerHotkeys[k]=bindingBlockId; saveMakerPrefs(); renderMakerPalette(); document.getElementById('bindPreview').textContent=`Bound to [ ${k.toUpperCase()} ]!`; setTimeout(()=>closeModal('bindModal'),380); }
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const k = e.key.toLowerCase();
-      if (currentScreen==='pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
+      if (currentScreen === 'maker') {
+        if (e.code === 'Space' && makerRunning) { e.preventDefault(); triggerMakerJump(); return; }
+        if (!e.repeat && makerHotkeys[k]) { e.preventDefault(); addMakerBlock(makerHotkeys[k]); return; }
+      }
+      if (currentScreen === 'pong' && ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) {
         e.preventDefault(); keysDown.add(k);
         if (k===' ' && !e.repeat && !pongRunning && !(activeMatch && activeMatch.game==='pong' && activeMatch.role==='guest')) startPongServe();
       }
       if (e.repeat) return;
-      if (currentScreen==='reaction' && e.code==='Space') { e.preventDefault(); handleReactionClick('P1'); }
-      if (currentScreen==='tow') { if(k==='a'||k===' ') pullTow(-1); if(k==='l') pullTow(1); }
+      if (currentScreen === 'reaction' && e.code === 'Space') { e.preventDefault(); handleReactionClick('P1'); }
+      if (currentScreen === 'tow') { if(k==='a'||k===' ') pullTow(-1); if(k==='l') pullTow(1); }
     });
     window.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
   </script>
