@@ -1,738 +1,1593 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scratch Studio (White · Snap Blocks + Scratch Pop)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ryan's Game Arcade</title>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --panel: #ffffff;
-      --card: #f8fafc;
-      --border: #d5deea;
-      --text: #0f172a;
-      --muted: #475569;
-      --motion: #4c97ff;
-      --looks: #9966ff;
-      --sound: #cf63cf;
-      --events: #ffbf00;
-      --control: #ffab19;
-      --sensing: #5cb1d6;
-      --operators: #59c059;
-      --variables: #ff8c1a;
-      --super: #0891b2;
+      --bg: #1a1a2e;
+      --card: #16213e;
+      --accent: #e94560;
+      --accent2: #4361ee;
+      --text: #eaeaea;
+      --muted: #98a2b3;
+      --win: #2ecc71;
+      --warn: #f39c12;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
     header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      padding: 10px 16px; background: #ffffff; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 30;
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    h1 { margin: 0; font-size: 1.15rem; }
-    h1 span { color: var(--motion); }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: 0.5px; }
+    h1 span { color: var(--accent); }
     .btn {
-      background: var(--motion); color: #fff; border: none; border-radius: 8px; padding: 7px 12px;
-      font-weight: 700; cursor: pointer; font-size: 0.84rem;
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-size: 0.95rem;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .btn:hover { filter: brightness(0.96); }
-    .btn.green { background: #16a34a; }
-    .btn.pink { background: #e11d48; }
-    .btn.cyan { background: var(--super); }
-    .btn.light { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
-    .btn.tiny { padding: 3px 6px; font-size: 0.72rem; border-radius: 5px; }
-    .input, select.param-select {
-      background: #ffffff; color: var(--text); border: 1px solid rgba(15, 23, 42, 0.22);
-      border-radius: 999px; padding: 2px 7px; font-size: 0.75rem; font-weight: 700;
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.96); }
+    .btn.pink { background: var(--accent); }
+    .btn.green { background: #1e9e5a; }
+    .btn.dark { background: #263357; }
+    .btn.small { padding: 7px 12px; font-size: 0.85rem; }
+    .btn.tiny { padding: 5px 8px; font-size: 0.78rem; border-radius: 7px; }
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .layout {
-      display: grid; grid-template-columns: 295px 1fr 410px; gap: 10px; padding: 10px; flex: 1; min-height: 0;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
     }
-    @media (max-width: 1140px) { .layout { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: calc(100vh - 114px);
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .game-card {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      touch-action: manipulation;
+    }
+    .game-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .game-emoji { font-size: 2.2rem; }
+    .game-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
+    .game-desc { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .goal-bar {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(0,0,0,0.28);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .goal-bar.show { display: flex; }
+    .win-goal-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(255, 209, 102, 0.08);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+    .match-over-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(46,204,113,0.22), rgba(67,97,238,0.22));
+      border: 2px solid var(--win);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+    .match-over-banner.show { display: flex; }
+    .custom-goal-wrap { display: none; align-items: center; gap: 6px; }
+    .custom-goal-wrap.show { display: inline-flex; }
+    .goal-input {
+      width: 92px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .ttt-slider { accent-color: var(--accent); cursor: pointer; width: 160px; }
+
+    /* Online bar & drawers */
+    .online-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: rgba(11, 16, 34, 0.9); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 10px 16px;
+    }
+    .online-pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--win); box-shadow: 0 0 10px var(--win); }
+    .dot.off { background: var(--warn); box-shadow: none; }
+    .online-panel {
+      display: none; margin-top: 4px; background: #101935;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 16px;
+    }
+    .online-panel.show { display: block; }
+    .online-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 10px; }
+    .roster-item {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: rgba(0,0,0,0.28); padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.9rem;
+    }
+    .invite-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+    .invite-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(67, 97, 238, 0.25); border: 2px solid var(--accent2); border-radius: 14px; padding: 12px 16px;
+    }
+    .invite-banner.show { display: flex; }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 14px;
+      background: linear-gradient(180deg, #0b1022 0%, #101935 100%);
+      border: 2px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 16px;
+      box-shadow: inset 0 2px 14px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .score-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px 14px; border-radius: 14px; border: 2px solid transparent; min-height: 112px;
+    }
+    .score-card.p1 { background: linear-gradient(180deg, rgba(233, 69, 96, 0.25) 0%, rgba(233, 69, 96, 0.08) 100%); border-color: rgba(233, 69, 96, 0.85); }
+    .score-card.p2 { background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%); border-color: rgba(67, 97, 238, 0.85); }
+    .score-label { font-size: 0.9rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; text-align: center; }
+    .score-card.p1 .score-label { color: #ff9eb0; }
+    .score-card.p2 .score-label { color: #a8c0ff; }
+    .score-value { font-size: 3.4rem; font-weight: 900; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+    .score-mid {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 110px; padding: 10px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .score-mid-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
+    .score-mid-val { font-size: 2.3rem; font-weight: 900; color: #ffd166; line-height: 1.1; margin-top: 4px; }
+    @media (max-width: 580px) {
+      .score-value { font-size: 2.4rem; }
+      .score-mid { min-width: 80px; padding: 8px; }
+      .score-mid-val { font-size: 1.7rem; }
     }
 
-    /* Button-triggered Category Dropdown */
-    .dd-wrap { position: relative; }
-    .dd-trigger {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #ffffff; color: var(--text); border: 1px solid #cbd5e1; border-radius: 9px;
-      padding: 8px 11px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    /* Reaction */
+    .reaction-box {
+      height: 200px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 800; text-align: center; padding: 16px;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; background: #2b2d42;
     }
-    .dd-menu {
-      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px);
-      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14); z-index: 50; padding: 5px;
-    }
-    .dd-menu.open { display: flex; flex-direction: column; gap: 2px; }
-    .dd-option {
-      display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
-      background: transparent; border: none; border-radius: 7px; padding: 7px 9px;
-      font-weight: 700; font-size: 0.84rem; color: var(--text); cursor: pointer;
-    }
-    .dd-option:hover { background: #f1f5f9; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .reaction-box.wait { background: #c0392b; }
+    .reaction-box.go { background: #27ae60; }
 
-    /* Compact Scratch-style Snap Blocks */
-    .block-item {
+    /* RPS */
+    .rps-arena {
+      display: flex; justify-content: space-around; align-items: center;
+      background: rgba(0,0,0,0.28); border-radius: 14px; padding: 18px 12px; border: 2px solid transparent;
+    }
+    .rps-fighter { text-align: center; min-width: 110px; }
+    .rps-fighter-label { font-size: 0.85rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .rps-hand { font-size: 3.8rem; line-height: 1; }
+    .rps-vs { font-size: 1.5rem; font-weight: 900; color: var(--muted); }
+    .rps-choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .rps-btn { font-size: 1.25rem; padding: 14px 22px; }
+
+    .status-box {
+      text-align: center; padding: 14px; background: rgba(0,0,0,0.28); border-radius: 12px;
+      font-size: 1.18rem; font-weight: 800; min-height: 54px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* TTT */
+    .ttt-board { display: grid; grid-template-columns: repeat(3, minmax(84px, 98px)); gap: 8px; justify-content: center; margin: 8px auto; }
+    .ttt-cell {
+      width: 100%; height: 94px; background: #0f172a; border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 14px; font-size: 2.7rem; font-weight: 800; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    }
+    .ttt-cell.x { color: var(--accent); }
+    .ttt-cell.o { color: var(--accent2); }
+
+    /* Ping Pong */
+    .pong-wrap {
+      position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.16); background: #0b2545;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .pong-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
+    @media (max-width: 640px) { .pong-canvas { height: 250px; } }
+
+    /* Tug of War */
+    .tow-arena {
       position: relative;
-      display: flex; justify-content: space-between; align-items: center; gap: 5px;
-      padding: 5px 8px 6px 10px;
-      border-radius: 4px 10px 10px 4px;
-      color: #ffffff;
-      cursor: pointer; font-size: 0.78rem; font-weight: 700;
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-      transition: transform 0.08s ease;
+      background: linear-gradient(180deg, #1b2845 0%, #274060 58%, #2e5e32 58%, #1e3f20 100%);
+      border: 2px solid rgba(255,255,255,0.15); border-radius: 14px; height: 220px; overflow: hidden;
     }
-    .block-item::before {
-      content: "";
-      position: absolute; top: 0; left: 12px; width: 14px; height: 4px;
-      background: var(--panel); border-radius: 0 0 4px 4px;
+    .tow-zone {
+      position: absolute; top: 0; bottom: 0; width: 14%; display: flex;
+      align-items: flex-start; justify-content: center; padding-top: 10px;
+      font-weight: 800; font-size: 0.8rem; letter-spacing: 1px;
     }
-    .block-item:active { transform: scale(0.97); }
-
-    .script-stack { display: flex; flex-direction: column; gap: 0; padding-top: 4px; }
-    .snap-block {
-      position: relative;
-      color: #ffffff;
-      padding: 6px 9px 8px 10px;
-      margin-top: -3px;
-      border-radius: 3px 10px 10px 10px;
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-      display: flex; flex-direction: column; gap: 4px;
+    .tow-zone.left { left: 0; background: rgba(233,69,96,0.22); border-right: 3px dashed #e94560; color: #ff8fa3; }
+    .tow-zone.right { right: 0; background: rgba(67,97,238,0.22); border-left: 3px dashed #4361ee; color: #9ab2ff; }
+    .tow-center-line { position: absolute; top: 58%; bottom: 0; left: 50%; width: 4px; transform: translateX(-50%); background: #fff; opacity: 0.65; }
+    .tow-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .tow-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tow-tap {
+      padding: 20px 10px; font-size: 1.15rem; font-weight: 800; border-radius: 12px;
+      border: none; color: #fff; cursor: pointer; touch-action: manipulation;
+      user-select: none; -webkit-user-select: none;
     }
-    .snap-block::before {
-      content: "";
-      position: absolute; top: 0; left: 12px; width: 14px; height: 4px;
-      background: var(--panel); border-radius: 0 0 4px 4px;
-    }
-    .snap-block.is-hat {
-      margin-top: 0;
-      border-radius: 16px 16px 10px 3px;
-      padding-top: 8px;
-    }
-    .snap-block.is-hat::before { display: none; }
-    .snap-block.just-snapped {
-      animation: scratchSnap 220ms cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-    @keyframes scratchSnap {
-      0% { transform: translateY(-10px) scale(0.96); filter: brightness(1.18); }
-      65% { transform: translateY(2px) scale(1.01); }
-      100% { transform: translateY(0) scale(1); filter: brightness(1); }
-    }
-
-    .bg-motion { background: var(--motion); }
-    .bg-looks { background: var(--looks); }
-    .bg-sound { background: var(--sound); }
-    .bg-events { background: var(--events); color: #0f172a; }
-    .bg-control { background: var(--control); color: #0f172a; }
-    .bg-sensing { background: var(--sensing); color: #0f172a; }
-    .bg-operators { background: var(--operators); }
-    .bg-variables { background: var(--variables); }
-    .bg-super { background: var(--super); }
-
-    .cat-header { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 6px; color: var(--muted); }
-    .block-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .block-params { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 0.72rem; }
-    .block-params .input { width: 58px; }
-    .combo-slot { display: inline-flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.22); padding: 1px 5px; border-radius: 999px; }
-    .key-badge {
-      padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.92); border: 1px solid rgba(15,23,42,0.18);
-      color: #0f172a; font-size: 0.68rem; font-weight: 800;
-    }
-    canvas {
-      display: block; width: 100%; height: 270px; background: #ffffff;
-      border-radius: 10px; border: 2px solid var(--border); cursor: pointer;
-    }
-    .sprites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 6px; }
-    .sprite-card {
-      background: var(--card); border: 2px solid var(--border); border-radius: 10px;
-      padding: 6px; text-align: center; cursor: pointer; font-size: 0.78rem; font-weight: 700;
-    }
-    .sprite-card.active { border-color: var(--motion); background: #eff6ff; }
-    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .status {
-      background: #f1f5f9; border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px;
-      font-size: 0.82rem; font-weight: 700; min-height: 34px; display: flex; align-items: center;
-    }
-    .muted { color: var(--muted); font-size: 0.78rem; }
-    .quick-bar {
-      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-      padding: 7px 14px; background: #ffffff; border-top: 1px solid var(--border);
-    }
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      align-items: center; justify-content: center; z-index: 60; padding: 16px;
-    }
-    .modal-bg.show { display: flex; }
-    .modal {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
-    }
+    .tow-tap:active { transform: scale(0.96); }
+    .tow-tap.p1b { background: var(--accent); }
+    .tow-tap.p2b { background: var(--accent2); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
   </style>
-</head>
-<body>
+</head><body>
   <header>
-    <h1>Scratch <span>Studio</span> <span class="muted" style="font-weight:700;">(Snap Blocks · White)</span></h1>
-    <div class="row">
-      <button class="btn light" onclick="loadStarterProject('gd')">⚡ GD Starter</button>
-      <button class="btn cyan" onclick="openPackModal()">📦 Pack → Super Block</button>
-      <button class="btn light" onclick="openShareModal()">🔗 Export / Import</button>
-      <button class="btn green" onclick="startProject()">🚩 Green Flag</button>
-      <button class="btn pink" onclick="stopProject()">■ Stop</button>
+    <h1>Ryan's <span>Game Arcade</span></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">🏠 Home</button>
+      <button class="btn small" id="onlineBtn" onclick="toggleOnlinePanel()">🌐 Online &amp; Friends</button>
+      <button class="btn dark small" id="muteBtn" onclick="toggleMute()">🔊 Sound On</button>
     </div>
   </header>
 
-  <div class="layout">
-    <!-- LEFT: Category Dropdown + Snap Block Palette -->
-    <div class="panel">
-      <div class="dd-wrap">
-        <button type="button" class="dd-trigger" id="catDdBtn" onclick="toggleCatMenu(event)">
-          <span style="display:flex;align-items:center;gap:8px;">
-            <span class="dot" id="catDdDot" style="background:#4c97ff;"></span>
-            <span id="catDdLabel">All Categories</span>
-          </span>
-          <span>▾</span>
-        </button>
-        <div class="dd-menu" id="catDdMenu"></div>
+  <div class="container">
+    <!-- LIVE ONLINE BAR -->
+    <div class="online-bar">
+      <div class="online-pill">
+        <span class="dot off" id="onlineDot"></span>
+        <span id="onlineStatusText">Connecting...</span>
+        <span style="color:#ffd166;" id="onlineCountText">(0 online)</span>
       </div>
-      <div id="paletteArea" style="display:flex;flex-direction:column;gap:6px;"></div>
-    </div>
-
-    <!-- MIDDLE: Snap Stack Area (No ↑/↓ arrows) -->
-    <div class="panel">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Code: <span id="activeSpriteName">Sprite1</span> (<span id="scriptCount">0</span>)</strong>
-        <button class="btn light tiny" onclick="clearActiveScript()">Clear</button>
-      </div>
-      <div id="scriptArea" class="script-stack"></div>
-      <div class="status" id="editorStatus">Snap blocks in with a click or hotkey. Scratch pop sound is on!</div>
-    </div>
-
-    <!-- RIGHT: Stage + Sprites -->
-    <div class="panel">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Stage (<span id="backdropLabel">backdrop1</span>)</strong>
-        <span class="muted">Timer: <strong id="timerOut">0.0s</strong> | Vars: <span id="varsOut">{}</span></span>
-      </div>
-      <canvas id="stage" width="520" height="270"></canvas>
-      <div class="status" id="runStatus">Press 🚩 Green Flag to run.</div>
-
-      <div class="row" style="justify-content:space-between;margin-top:4px;">
-        <strong>Sprites</strong>
-        <button class="btn green tiny" onclick="addNewSprite()">+ Sprite</button>
-      </div>
-      <div class="sprites-grid" id="spritesGrid"></div>
-      <div id="spriteInspector" style="background:#f8fafc;border:1px solid var(--border);padding:8px;border-radius:8px;display:flex;flex-direction:column;gap:6px;"></div>
-    </div>
-  </div>
-
-  <div class="quick-bar" id="quickBar"></div>
-
-  <!-- Bind Key Modal -->
-  <div class="modal-bg" id="bindModal">
-    <div class="modal">
-      <h3 style="margin:0;">⌨️ Bind Key</h3>
-      <p class="muted" id="bindTargetText" style="margin:0;"></p>
-      <div class="status" id="bindPreview" style="justify-content:center;font-size:1.1rem;">Press a key...</div>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="btn light" onclick="unbindCurrent()">Unbind</button>
-        <button class="btn pink" onclick="closeModal('bindModal')">Cancel</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="muted">Code: <strong id="myFriendCode" style="color:#fff;">------</strong></span>
+        <button class="btn dark small" onclick="copyFriendCode()">Copy Code</button>
+        <button class="btn pink small" id="leaveMatchBtn" onclick="leaveOnlineMatch()" style="display:none;">Leave Match</button>
       </div>
     </div>
-  </div>
 
-  <!-- Pack Super Block Modal -->
-  <div class="modal-bg" id="packModal">
-    <div class="modal">
-      <h3 style="margin:0;">📦 Create Super Block</h3>
-      <input id="superNameInput" class="input" style="border-radius:8px;padding:7px 10px;" placeholder="Name (e.g. Platformer Loop)" maxlength="26" />
-      <div class="row" style="justify-content:flex-end;">
-        <button class="btn light" onclick="closeModal('packModal')">Cancel</button>
-        <button class="btn cyan" onclick="saveSuperBlock()">Save</button>
+    <!-- INCOMING INVITE BANNER -->
+    <div class="invite-banner" id="inviteBanner">
+      <div id="inviteText">Friend invited you to play!</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn green small" onclick="acceptInvite()">Accept &amp; Join</button>
+        <button class="btn dark small" onclick="declineInvite()">Decline</button>
       </div>
     </div>
-  </div>
 
-  <!-- Share Modal -->
-  <div class="modal-bg" id="shareModal">
-    <div class="modal">
-      <h3 style="margin:0;">🔗 Export / Import Project</h3>
-      <textarea id="shareBox" class="input" rows="6" style="width:100%;border-radius:8px;font-family:monospace;"></textarea>
-      <div class="row" style="justify-content:space-between;">
-        <button class="btn light" onclick="navigator.clipboard?.writeText(document.getElementById('shareBox').value)">Copy</button>
-        <div class="row">
-          <button class="btn green" onclick="importProject()">Load</button>
-          <button class="btn pink" onclick="closeModal('shareModal')">Close</button>
+    <!-- ONLINE & FRIENDS DRAWER -->
+    <div class="online-panel" id="onlinePanel">
+      <div class="controls-row">
+        <label class="muted" style="font-weight:700;">Name:</label>
+        <input id="nameInput" class="goal-input" style="width:150px;" maxlength="16" placeholder="Your name" />
+        <button class="btn small" onclick="saveDisplayName()">Save Name</button>
+        <span class="muted" style="margin-left:auto;">Add Friend by Code:</span>
+        <input id="addFriendInput" class="goal-input" style="width:120px;text-transform:uppercase;" maxlength="8" placeholder="ABC123" />
+        <button class="btn green small" onclick="sendFriendRequest()">Add Friend</button>
+      </div>
+      <div class="online-cols">
+        <div>
+          <h3 style="margin:0 0 8px;">👥 Friends &amp; Requests</h3>
+          <div id="friendRequestsList"></div>
+          <div id="friendsList"><p class="muted">No friends yet. Share your code or add a friend!</p></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;">🟢 Online Now</h3>
+          <div id="onlinePlayersList"><p class="muted">Loading online players...</p></div>
         </div>
       </div>
     </div>
+
+    <!-- HOME -->
+    <section id="home" class="screen active">
+      <div class="grid">
+        <div class="card game-card" onclick="showScreen('reaction')">
+          <div class="game-emoji">⚡</div>
+          <h2 class="game-title">Reaction-Time Tester</h2>
+          <p class="game-desc">Custom Win Goal! 1P, 2P, Goal vs. AI, or Online.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('rps')">
+          <div class="game-emoji">✊</div>
+          <h2 class="game-title">Rock, Paper, Scissors</h2>
+          <p class="game-desc">Custom Win Goal! Local 2P, AI, or Online.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('ttt')">
+          <div class="game-emoji">❌</div>
+          <h2 class="game-title">Tic-Tac-Toe</h2>
+          <p class="game-desc">Custom Win Goal! AI levels, 2P, or Online.</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('pong')">
+          <div class="game-emoji">🏓</div>
+          <h2 class="game-title">Ping Pong</h2>
+          <p class="game-desc">Custom Win Goal + Auto-Serve + Speed Modes!</p>
+        </div>
+        <div class="card game-card" onclick="showScreen('tow')">
+          <div class="game-emoji">🪢</div>
+          <h2 class="game-title">Tug of War</h2>
+          <p class="game-desc">Custom Win Goal! Multi-touch spam or A vs L.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REACTION -->
+    <section id="reaction" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time Tester</h2>
+          <button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P (Space)</button>
+          <button class="btn pink small" onclick="startReaction()">Start Round</button>
+          <button class="btn green small" onclick="restartMatch('reaction')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="reactWinPreset" class="btn dark small" onchange="onWinPresetChange('reaction')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="reactCustomWinWrap">
+            <input type="number" id="reactWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('reaction');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('reaction')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="reactWinBanner">
+          <span id="reactWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('reaction')">Restart Match</button>
+        </div>
+        <div class="goal-bar" id="reactGoalBar">
+          <span class="muted" style="font-weight:700;">Speed Goal:</span>
+          <select id="reactGoalPreset" class="btn dark small" onchange="changeGoalPreset()">
+            <option value="260">Easy (260 ms)</option>
+            <option value="215" selected>Medium (215 ms)</option>
+            <option value="195">Hard (195 ms)</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="customGoalWrap">
+            <input type="number" id="reactGoalInput" class="goal-input" value="180" min="50" max="2000" step="5" onkeydown="if(event.key==='Enter'){updateReactGoal();}" />
+            <span class="muted">ms</span>
+            <button class="btn small" onclick="updateReactGoal()">Set Goal</button>
+          </span>
+          <span class="muted" id="reactGoalHint" style="margin-left:auto;">Beat 215 ms to pass!</span>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="reactL1">Best Time</div>
+            <div class="score-value" id="reactV1">--</div>
+          </div>
+          <div class="score-mid">
+            <div class="score-mid-label" id="reactMidLabel">GOAL</div>
+            <div class="score-mid-val" id="reactMidVal">5</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="reactL2">Rounds</div>
+            <div class="score-value" id="reactV2">0</div>
+          </div>
+        </div>
+        <div class="reaction-box" id="reactionBox" onpointerdown="handleReactionPointer(event)">Tap "Start Round" to begin!</div>
+      </div>
+    </section>
+
+    <!-- RPS -->
+    <section id="rps" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">✊ Rock, Paper, Scissors</h2>
+          <button class="btn small" id="rpsModeBtn" onclick="toggleRpsMode()">Mode: vs. Computer</button>
+          <button class="btn green small" onclick="restartMatch('rps')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="rpsWinPreset" class="btn dark small" onchange="onWinPresetChange('rps')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="rpsCustomWinWrap">
+            <input type="number" id="rpsWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('rps');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('rps')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="rpsWinBanner">
+          <span id="rpsWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('rps')">Restart Match</button>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="rpsS1Label">Player 1</div>
+            <div class="score-value" id="rpsS1">0</div>
+          </div>
+          <div class="score-mid">
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="rpsGoalVal">5</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="rpsS2Label">Computer</div>
+            <div class="score-value" id="rpsS2">0</div>
+          </div>
+        </div>
+        <div class="rps-arena" id="rpsArena">
+          <div class="rps-fighter">
+            <div class="rps-fighter-label" id="rpsP1Label">PLAYER 1</div>
+            <div class="rps-hand" id="rpsP1Hand">❔</div>
+          </div>
+          <div class="rps-vs">VS</div>
+          <div class="rps-fighter">
+            <div class="rps-fighter-label" id="rpsP2Label">COMPUTER</div>
+            <div class="rps-hand" id="rpsP2Hand">❔</div>
+          </div>
+        </div>
+        <div class="status-box" id="rpsStatus">First to 5 wins! Pick Rock, Paper, or Scissors.</div>
+        <div class="rps-choices">
+          <button class="btn rps-btn" onclick="playRps('rock')">✊ Rock</button>
+          <button class="btn rps-btn" onclick="playRps('paper')">✋ Paper</button>
+          <button class="btn rps-btn" onclick="playRps('scissors')">✌️ Scissors</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIC-TAC-TOE -->
+    <section id="ttt" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">❌ Tic-Tac-Toe</h2>
+          <select id="tttMode" class="btn dark small" onchange="onTttModeChange()">
+            <option value="hard">vs. AI (Hard)</option>
+            <option value="impossible">vs. AI (Impossible)</option>
+            <option value="medium">vs. AI (Medium)</option>
+            <option value="easy">vs. AI (Easy)</option>
+            <option value="custom">vs. AI (Custom %)</option>
+            <option value="2p">2 Players</option>
+          </select>
+          <button class="btn pink small" onclick="resetTtt()">Next Board</button>
+          <button class="btn green small" onclick="restartMatch('ttt')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="tttWinPreset" class="btn dark small" onchange="onWinPresetChange('ttt')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="tttCustomWinWrap">
+            <input type="number" id="tttWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('ttt');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('ttt')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="tttWinBanner">
+          <span id="tttWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('ttt')">Restart Match</button>
+        </div>
+        <div class="goal-bar" id="tttCustomBar">
+          <span class="muted" style="font-weight:700;">AI Smartness:</span>
+          <input type="range" id="tttCustomRange" class="ttt-slider" min="0" max="100" value="75" oninput="updateTttCustomLabel()" />
+          <strong id="tttCustomVal" style="color:#ffd166;min-width:44px;">75%</strong>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="tttXLabel">Player X</div>
+            <div class="score-value" id="tttWX">0</div>
+          </div>
+          <div class="score-mid">
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="tttGoalVal">5</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="tttOLabel">AI (O)</div>
+            <div class="score-value" id="tttWO">0</div>
+          </div>
+        </div>
+        <div class="status-box" id="tttStatus">Your turn (X) — First to 5 wins match!</div>
+        <div class="ttt-board" id="tttBoard"></div>
+      </div>
+    </section>
+
+    <!-- PING PONG -->
+    <section id="pong" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🏓 Ping Pong</h2>
+          <button class="btn small" id="autoServeBtn" onclick="toggleAutoServe()">Auto-Serve: ON</button>
+          <button class="btn pink small" onclick="startPongServe()">Serve Now</button>
+          <button class="btn green small" onclick="restartMatch('pong')">Restart Match</button>
+          <select id="pongSpeedPreset" class="btn dark small" onchange="setPongSpeed(this.value)">
+            <option value="0.75">Ball: Chill</option>
+            <option value="1" selected>Ball: Normal</option>
+            <option value="1.45">Ball: Fast</option>
+            <option value="2.1">Ball: Insane</option>
+          </select>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
+          <select id="pongWinPreset" class="btn dark small" onchange="onWinPresetChange('pong')">
+            <option value="5">5</option>
+            <option value="7" selected>7</option>
+            <option value="11">11</option>
+            <option value="15">15</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="pongCustomWinWrap">
+            <input type="number" id="pongWinInput" class="goal-input" value="7" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('pong');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('pong')">Set</button>
+          </span>
+          <span class="muted">Auto-Serve keeps rallies flowing!</span>
+        </div>
+        <div class="match-over-banner" id="pongWinBanner">
+          <span id="pongWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('pong')">Restart Match</button>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="pongL1">P1 (Left)</div>
+            <div class="score-value" id="pongS1">0</div>
+          </div>
+          <div class="score-mid">
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="pongGoalVal">7</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="pongL2">P2 (Right)</div>
+            <div class="score-value" id="pongS2">0</div>
+          </div>
+        </div>
+        <div class="status-box" id="pongStatus">Drag your paddle on the table — Auto-Serve ON!</div>
+        <div class="pong-wrap">
+          <canvas id="pongCanvas" class="pong-canvas" width="900" height="340"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TUG OF WAR -->
+    <section id="tow" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🪢 Tug of War</h2>
+          <button class="btn pink small" onclick="startTow()">Start Round</button>
+          <button class="btn green small" onclick="restartMatch('tow')">Restart Match</button>
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#ffd166;font-weight:800;">🏆 Rounds to Win:</span>
+          <select id="towWinPreset" class="btn dark small" onchange="onWinPresetChange('tow')">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="custom">Custom</option>
+          </select>
+          <span class="custom-goal-wrap" id="towCustomWinWrap">
+            <input type="number" id="towWinInput" class="goal-input" value="5" min="1" max="99" onkeydown="if(event.key==='Enter'){applyCustomWinGoal('tow');}" />
+            <button class="btn small" onclick="applyCustomWinGoal('tow')">Set</button>
+          </span>
+          <span class="muted">Match locks until Restart Match!</span>
+        </div>
+        <div class="match-over-banner" id="towWinBanner">
+          <span id="towWinText">🏆 Match Over!</span>
+          <button class="btn green small" onclick="restartMatch('tow')">Restart Match</button>
+        </div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="towL1">Player 1 (Red)</div>
+            <div class="score-value" id="towW1">0</div>
+          </div>
+          <div class="score-mid">
+            <div class="score-mid-label">GOAL</div>
+            <div class="score-mid-val" id="towGoalVal">5</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="towL2">Player 2 (Blue)</div>
+            <div class="score-value" id="towW2">0</div>
+          </div>
+        </div>
+        <div class="status-box" id="towStatus">Tap "Start Round" then SPAM tap or A vs L!</div>
+        <div class="tow-arena">
+          <div class="tow-zone left">P1 WIN</div>
+          <div class="tow-zone right">P2 WIN</div>
+          <div class="tow-center-line"></div>
+          <svg class="tow-svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid meet">
+            <g id="towRig" transform="translate(0, 0)">
+              <line x1="170" y1="126" x2="630" y2="126" stroke="#a37f43" stroke-width="10" stroke-linecap="round" />
+              <line x1="170" y1="126" x2="630" y2="126" stroke="#d4b170" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round" />
+              <line x1="400" y1="126" x2="400" y2="162" stroke="#e94560" stroke-width="4" />
+              <polygon points="400,132 426,142 400,152" fill="#f1c40f" stroke="#fff" stroke-width="1.5" />
+              <circle cx="400" cy="126" r="9" fill="#f1c40f" stroke="#fff" stroke-width="2" />
+              <g id="p1Char" transform="translate(215, 0)">
+                <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
+                <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
+                <path d="M 4 138 L -18 92" stroke="#e94560" stroke-width="26" stroke-linecap="round"/>
+                <circle cx="-25" cy="68" r="18" fill="#f2c6a0" stroke="#c8966e" stroke-width="2"/>
+                <path d="M -42 62 Q -25 46 -8 62" fill="#2b1e16" />
+                <rect x="-42" y="57" width="34" height="6" rx="3" fill="#e94560" />
+                <path d="M -12 102 L 18 118 L 48 126" stroke="#f2c6a0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </g>
+              <g id="p2Char" transform="translate(585, 0) scale(-1, 1)">
+                <path d="M 0 135 L -28 168 L -38 192" stroke="#2c3e50" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M 10 135 L 22 164 L 30 192" stroke="#34495e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <ellipse cx="-42" cy="195" rx="12" ry="6" fill="#111" />
+                <ellipse cx="35" cy="195" rx="12" ry="6" fill="#111" />
+                <path d="M 4 138 L -18 92" stroke="#4361ee" stroke-width="26" stroke-linecap="round"/>
+                <circle cx="-25" cy="68" r="18" fill="#d9a077" stroke="#a66e46" stroke-width="2"/>
+                <path d="M -42 62 Q -25 46 -8 62" fill="#1a120d" />
+                <rect x="-42" y="57" width="34" height="6" rx="3" fill="#4361ee" />
+                <path d="M -12 102 L 18 118 L 48 126" stroke="#d9a077" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="tow-buttons">
+          <button class="tow-tap p1b" onpointerdown="handleTowPointer(event, -1)">PULL P1 (A)</button>
+          <button class="tow-tap p2b" onpointerdown="handleTowPointer(event, 1)">PULL P2 (L)</button>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
-    const CATS = [
-      { id: 'motion', label: 'Motion', color: '#4c97ff' },
-      { id: 'looks', label: 'Looks', color: '#9966ff' },
-      { id: 'sound', label: 'Sound', color: '#cf63cf' },
-      { id: 'events', label: 'Events', color: '#ffbf00' },
-      { id: 'control', label: 'Control', color: '#ffab19' },
-      { id: 'sensing', label: 'Sensing', color: '#5cb1d6' },
-      { id: 'operators', label: 'Operators', color: '#59c059' },
-      { id: 'variables', label: 'Variables', color: '#ff8c1a' },
-      { id: 'super', label: 'Super Blocks', color: '#0891b2' }
-    ];
-
-    const BLOCK_DEFS = [
-      // Motion (6)
-      { type: 'moveSteps', cat: 'motion', label: 'move () steps', params: { steps: 10 }, choices: { steps: [5, 10, 20, 40] } },
-      { type: 'turnRight', cat: 'motion', label: 'turn ↻ () deg', params: { deg: 15 }, choices: { deg: [15, 45, 90, 180] } },
-      { type: 'turnLeft', cat: 'motion', label: 'turn ↺ () deg', params: { deg: 15 }, choices: { deg: [15, 45, 90, 180] } },
-      { type: 'goToXY', cat: 'motion', label: 'go to x: () y: ()', params: { x: 100, y: 180 } },
-      { type: 'changeXBy', cat: 'motion', label: 'change x by ()', params: { dx: 8 }, choices: { dx: [-12, -6, 6, 12] } },
-      { type: 'bounceEdge', cat: 'motion', label: 'if on edge, bounce', params: {} },
-
-      // Looks (5)
-      { type: 'say', cat: 'looks', label: 'say ()', params: { text: 'Hi!' }, choices: { text: ['Hi!', 'Jump!', 'Nice!', 'Ouch!'] } },
-      { type: 'switchCostume', cat: 'looks', label: 'switch costume to ()', params: { emoji: '🟩' }, choices: { emoji: ['🟩', '🟦', '🟥', '🔺', '🪙', '⭐', '🐱'] } },
-      { type: 'switchBackdrop', cat: 'looks', label: 'switch backdrop to ()', params: { name: 'backdrop1' }, choices: { name: ['backdrop1', 'sunset', 'grid', 'sky'] } },
-      { type: 'changeSize', cat: 'looks', label: 'change size by ()', params: { ds: 4 }, choices: { ds: [-8, -4, 4, 8] } },
-      { type: 'showHide', cat: 'looks', label: 'set visible ()', params: { mode: 'show' }, choices: { mode: ['show', 'hide'] } },
-
-      // Sound (2)
-      { type: 'playNote', cat: 'sound', label: 'play tone () Hz', params: { freq: 520, dur: 0.08 }, choices: { freq: [262, 330, 392, 520, 660, 880] } },
-      { type: 'stopSounds', cat: 'sound', label: 'mute sounds ()', params: { mode: 'off' }, choices: { mode: ['off', 'on'] } },
-
-      // Events (3)
-      { type: 'whenFlag', cat: 'events', label: 'when 🚩 clicked', params: {} },
-      { type: 'whenKey', cat: 'events', label: 'when [] key pressed', params: { key: 'space' }, choices: { key: ['space', 'up', 'down', 'left', 'right', 'w', 'a', 's', 'd'] } },
-      { type: 'whenClicked', cat: 'events', label: 'when this sprite clicked', params: {} },
-
-      // Control (5)
-      { type: 'forever', cat: 'control', label: 'forever', params: {} },
-      { type: 'waitTicks', cat: 'control', label: 'wait every () ticks', params: { n: 2 }, choices: { n: [2, 3, 5, 10] } },
-      { type: 'ifTouching', cat: 'control', label: 'if touching ()', params: { name: 'Spike' }, choices: { name: ['Sprite1', 'Spike', 'Coin'] } },
-      { type: 'endBlock', cat: 'control', label: 'end', params: {} },
-      { type: 'stopAll', cat: 'control', label: 'stop all', params: {} },
-
-      // Sensing (4)
-      { type: 'ifKeyHeld', cat: 'sensing', label: 'if key () pressed?', params: { key: 'right' }, choices: { key: ['space', 'up', 'down', 'left', 'right', 'w', 'a', 's', 'd'] } },
-      { type: 'resetTimer', cat: 'sensing', label: 'reset timer', params: {} },
-      { type: 'gravityStep', cat: 'sensing', label: 'gravity () floor ()', params: { force: 0.65, floorY: 215 } },
-      { type: 'jumpStep', cat: 'sensing', label: 'jump () floor ()', params: { power: 12, floorY: 215 }, choices: { power: [9, 12, 15] } },
-
-      // Operators (3)
-      { type: 'pickRandomX', cat: 'operators', label: 'go to random x (floor)', params: { floorY: 145 } },
-      { type: 'scrollLeft', cat: 'operators', label: 'scroll left ()', params: { speed: 5 }, choices: { speed: [2, 5, 8, 12] } },
-      { type: 'resetSprite', cat: 'operators', label: 'go to start pos', params: {} },
-
-      // Variables (4)
-      { type: 'setVar', cat: 'variables', label: 'set () to ()', params: { name: 'score', val: 0 }, choices: { name: ['score', 'lives', 'coins'] } },
-      { type: 'changeVar', cat: 'variables', label: 'change () by ()', params: { name: 'score', d: 1 }, choices: { name: ['score', 'lives', 'coins'] } },
-      { type: 'ifVarAtLeast', cat: 'variables', label: 'if () >= ()', params: { name: 'score', val: 10 }, choices: { name: ['score', 'lives', 'coins'] } },
-      { type: 'clearVars', cat: 'variables', label: 'clear variables', params: {} }
-    ];
-
-    let activeCat = 'all';
-    let superBlocks = JSON.parse(localStorage.getItem('ryan_scratch_super_v2') || '[]');
-    let hotkeys = JSON.parse(localStorage.getItem('ryan_scratch_keys_v2') || '{"j":"jumpStep","g":"gravityStep","m":"moveSteps"}');
-    let sprites = [], activeSpriteId = null, bindingBlockId = null;
-    let running = false, raf = null, backdrop = 'backdrop1', tick = 0, startTime = 0, soundMuted = false;
-    let vars = { score: 0 }, keysHeld = new Set(), actx = null, threads = [];
-    let lastSnappedIndex = -1;
-
-    function ensureAudio() {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    // ---- Audio ----
+    let muted = false;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function beep(freq = 440, dur = 0.08, type = 'sine') {
+      if (muted) return;
+      if (!actx) actx = new AudioCtx();
       if (actx.state === 'suspended') actx.resume().catch(() => {});
-    }
-    // Crisp Scratch-style block-snap pop sound
-    function playSnapPop() {
-      if (soundMuted) return;
-      ensureAudio();
-      const now = actx.currentTime;
-      const osc = actx.createOscillator();
-      const gain = actx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(1180, now + 0.032);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.16, now + 0.005);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-      osc.connect(gain);
-      gain.connect(actx.destination);
-      osc.start(now);
-      osc.stop(now + 0.06);
-    }
-    function beep(freq = 440, dur = 0.08) {
-      if (soundMuted) return;
-      ensureAudio();
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.frequency.value = Number(freq) || 440;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
       g.gain.setValueAtTime(0.08, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (Number(dur) || 0.08));
-      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (Number(dur) || 0.08));
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    }
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
     }
 
-    function savePrefs() {
-      localStorage.setItem('ryan_scratch_super_v2', JSON.stringify(superBlocks));
-      localStorage.setItem('ryan_scratch_keys_v2', JSON.stringify(hotkeys));
-    }
-    function getActiveSprite() { return sprites.find(s => s.id === activeSpriteId) || sprites[0]; }
-    function getBoundKey(id) { return Object.keys(hotkeys).find(k => hotkeys[k] === id) || ''; }
-    function expandScript(list) {
-      const out = [];
-      for (const b of list) {
-        if (b.isSuper && Array.isArray(b.blocks)) out.push(...expandScript(b.blocks));
-        else out.push({ type: b.type, cat: b.cat, label: b.label, params: { ...(b.params || {}) } });
-      }
-      return out;
-    }
+    // ---- Customizable Win Goals & Match Lock ----
+    const winGoals = { reaction: 5, rps: 5, ttt: 5, pong: 7, tow: 5 };
+    const matchLocked = { reaction: false, rps: false, ttt: false, pong: false, tow: false };
 
-    function toggleCatMenu(e) { e.stopPropagation(); document.getElementById('catDdMenu').classList.toggle('open'); }
-    document.addEventListener('click', () => document.getElementById('catDdMenu').classList.remove('open'));
-    function renderCatMenu() {
-      const opts = [{ id: 'all', label: `All (${BLOCK_DEFS.length} blocks)`, color: '#4c97ff' }, ...CATS];
-      document.getElementById('catDdMenu').innerHTML = opts.map(o =>
-        `<button type="button" class="dd-option" onclick="selectCat('${o.id}','${o.label}','${o.color}')">
-          <span class="dot" style="background:${o.color};"></span>${o.label}
-        </button>`
-      ).join('');
-      const cur = opts.find(o => o.id === activeCat) || opts[0];
-      document.getElementById('catDdLabel').textContent = cur.label;
-      document.getElementById('catDdDot').style.background = cur.color;
-    }
-    function selectCat(id, label, color) {
-      activeCat = id;
-      document.getElementById('catDdLabel').textContent = label;
-      document.getElementById('catDdDot').style.background = color;
-      document.getElementById('catDdMenu').classList.remove('open');
-      renderPalette();
-    }
-
-    function renderPalette() {
-      const supersHtml = superBlocks.length
-        ? superBlocks.map(sb => {
-            const k = getBoundKey(sb.id);
-            return `<div class="block-item bg-super" onclick="addBlock('${sb.id}')">
-              <span>📦 ${sb.label} (${sb.blocks.length})</span>
-              <span style="display:flex;gap:3px;align-items:center;">
-                ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
-                <button class="btn light tiny" onclick="event.stopPropagation();openBindModal('${sb.id}','${sb.label}')">⌨️</button>
-                <button class="btn pink tiny" onclick="event.stopPropagation();deleteSuperBlock('${sb.id}')">✕</button>
-              </span>
-            </div>`;
-          }).join('')
-        : '<p class="muted">No Super Blocks yet.</p>';
-
-      const p = document.getElementById('paletteArea');
-      if (activeCat === 'super') { p.innerHTML = supersHtml; }
-      else if (activeCat === 'all') {
-        p.innerHTML = CATS.filter(c => c.id !== 'super').map(c => {
-          const items = BLOCK_DEFS.filter(b => b.cat === c.id).map(b => {
-            const k = getBoundKey(b.type);
-            return `<div class="block-item bg-${b.cat}" onclick="addBlock('${b.type}')">
-              <span>${b.label}</span>
-              <span style="display:flex;gap:3px;align-items:center;">
-                ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
-                <button class="btn light tiny" onclick="event.stopPropagation();openBindModal('${b.type}','${b.label}')">⌨️</button>
-              </span>
-            </div>`;
-          }).join('');
-          return `<div class="cat-header">${c.label}</div>${items}`;
-        }).join('') + `<div class="cat-header">Super Blocks</div>${supersHtml}`;
+    function onWinPresetChange(game) {
+      const sel = document.getElementById(`${game}WinPreset`);
+      const wrap = document.getElementById(`${game}CustomWinWrap`);
+      if (sel.value === 'custom') {
+        wrap.classList.add('show');
+        applyCustomWinGoal(game);
       } else {
-        p.innerHTML = BLOCK_DEFS.filter(b => b.cat === activeCat).map(b => {
-          const k = getBoundKey(b.type);
-          return `<div class="block-item bg-${b.cat}" onclick="addBlock('${b.type}')">
-            <span>${b.label}</span>
-            <span style="display:flex;gap:3px;align-items:center;">
-              ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
-              <button class="btn light tiny" onclick="event.stopPropagation();openBindModal('${b.type}','${b.label}')">⌨️</button>
-            </span>
-          </div>`;
-        }).join('');
+        wrap.classList.remove('show');
+        setWinGoal(game, sel.value, true);
       }
-      renderQuickBar();
     }
 
-    function renderQuickBar() {
-      const all = [...BLOCK_DEFS, ...superBlocks.map(s => ({ type: s.id, label: s.label }))];
-      document.getElementById('quickBar').innerHTML = '<span class="muted" style="font-weight:700;">Hotkeys:</span>' +
-        Object.entries(hotkeys).map(([k, id]) => {
-          const d = all.find(x => x.type === id);
-          return d ? `<button class="btn light tiny" onclick="addBlock('${id}')"><span class="key-badge">${k.toUpperCase()}</span> ${d.label}</button>` : '';
-        }).join('');
+    function applyCustomWinGoal(game) {
+      const inp = document.getElementById(`${game}WinInput`);
+      setWinGoal(game, inp.value, true);
     }
 
-    function renderSprites() {
-      document.getElementById('spritesGrid').innerHTML = sprites.map(s =>
-        `<div class="sprite-card ${s.id === activeSpriteId ? 'active' : ''}" onclick="activeSpriteId='${s.id}';renderSprites();renderScript();renderInspector();">
-          <div style="font-size:1.5rem;">${s.emoji}</div>
-          <div>${s.name}</div>
-        </div>`
-      ).join('');
+    function setWinGoal(game, val, syncOnline = false) {
+      const n = Math.max(1, Math.min(99, parseInt(val, 10) || 5));
+      winGoals[game] = n;
+      const inp = document.getElementById(`${game}WinInput`);
+      if (inp) inp.value = n;
+      if (game === 'reaction') document.getElementById('reactMidVal').textContent = n;
+      if (game === 'rps') document.getElementById('rpsGoalVal').textContent = n;
+      if (game === 'ttt') document.getElementById('tttGoalVal').textContent = n;
+      if (game === 'pong') document.getElementById('pongGoalVal').textContent = n;
+      if (game === 'tow') document.getElementById('towGoalVal').textContent = n;
+      if (syncOnline && activeMatch && activeMatch.game === game && matchRef) {
+        matchRef.update({ winGoal: n });
+      }
+      checkMatchWin(game);
     }
 
-    function renderInspector() {
-      const s = getActiveSprite(); if (!s) return;
-      document.getElementById('spriteInspector').innerHTML = `
-        <div class="row" style="justify-content:space-between;">
-          <input class="input" style="width:110px;border-radius:6px;" value="${s.name}" onchange="getActiveSprite().name=this.value;renderSprites();renderScript();" />
-          <input class="input" style="width:48px;border-radius:6px;text-align:center;" value="${s.emoji}" onchange="getActiveSprite().emoji=this.value;renderSprites();drawStage();" />
-          <button class="btn pink tiny" onclick="deleteActiveSprite()">Delete</button>
-        </div>
-        <div class="row muted">
-          x:<input class="input" style="width:54px;border-radius:6px;" type="number" value="${Math.round(s.x)}" onchange="getActiveSprite().x=Number(this.value);getActiveSprite().startX=Number(this.value);drawStage();" />
-          y:<input class="input" style="width:54px;border-radius:6px;" type="number" value="${Math.round(s.y)}" onchange="getActiveSprite().y=Number(this.value);getActiveSprite().startY=Number(this.value);drawStage();" />
-          size:<input class="input" style="width:50px;border-radius:6px;" type="number" value="${s.size}" onchange="getActiveSprite().size=Number(this.value);drawStage();" />
-        </div>`;
+    function showWinBanner(game, winnerLabel) {
+      matchLocked[game] = true;
+      const map = {
+        reaction: ['reactWinBanner', 'reactWinText'],
+        rps: ['rpsWinBanner', 'rpsWinText'],
+        ttt: ['tttWinBanner', 'tttWinText'],
+        pong: ['pongWinBanner', 'pongWinText'],
+        tow: ['towWinBanner', 'towWinText']
+      };
+      const [bid, tid] = map[game];
+      document.getElementById(tid).textContent = `🏆 ${winnerLabel} WON THE MATCH (First to ${winGoals[game]})! Hit Restart Match to play again.`;
+      document.getElementById(bid).classList.add('show');
+      beep(880, 0.25, 'triangle');
     }
 
-    function renderScript() {
-      const s = getActiveSprite(); if (!s) return;
-      document.getElementById('activeSpriteName').textContent = s.name;
-      document.getElementById('scriptCount').textContent = s.script.length;
-      const area = document.getElementById('scriptArea');
-      if (!s.script.length) { area.innerHTML = '<p class="muted">No blocks on this sprite.</p>'; return; }
-      area.innerHTML = s.script.map((b, i) => {
-        const def = BLOCK_DEFS.find(d => d.type === b.type);
-        const isHat = ['whenFlag', 'whenKey', 'whenClicked'].includes(b.type);
-        const snapClass = i === lastSnappedIndex ? ' just-snapped' : '';
-        const paramsHtml = Object.entries(b.params || {}).map(([k, v]) => {
-          const choices = def?.choices?.[k];
-          if (choices) {
-            const opts = choices.map(c => `<option value="${c}" ${String(c)===String(v)?'selected':''}>${c}</option>`).join('');
-            return `<span class="combo-slot"><label>${k}:</label>
-              <select class="param-select" onchange="updateParam(${i},'${k}',this.value)">${opts}</select>
-              <input class="input" value="${v}" onchange="updateParam(${i},'${k}',this.value)" />
-            </span>`;
+    function hideWinBanner(game) {
+      matchLocked[game] = false;
+      const bid = { reaction:'reactWinBanner', rps:'rpsWinBanner', ttt:'tttWinBanner', pong:'pongWinBanner', tow:'towWinBanner' }[game];
+      document.getElementById(bid).classList.remove('show');
+    }
+
+    function syncOnlineMatchLock(game, winnerLabel) {
+      if (!activeMatch || activeMatch.game !== game || !matchRef) return;
+      matchRef.update({ locked: true, winner: winnerLabel });
+    }
+
+    function checkMatchWin(game) {
+      const goal = winGoals[game];
+      if (game === 'reaction') {
+        if (reactMode === '2p' || reactMode === 'online') {
+          const s1 = parseInt(document.getElementById('reactV1').textContent, 10) || 0;
+          const s2 = parseInt(document.getElementById('reactV2').textContent, 10) || 0;
+          if (s1 >= goal) {
+            const w = document.getElementById('reactL1').textContent;
+            clearTimeout(reactTimer); reactState = 'idle'; showWinBanner('reaction', w); syncOnlineMatchLock('reaction', w);
+          } else if (s2 >= goal) {
+            const w = document.getElementById('reactL2').textContent;
+            clearTimeout(reactTimer); reactState = 'idle'; showWinBanner('reaction', w); syncOnlineMatchLock('reaction', w);
           }
-          return `<span class="combo-slot"><label>${k}:</label><input class="input" value="${v}" onchange="updateParam(${i},'${k}',this.value)" /></span>`;
-        }).join('');
-        return `<div class="snap-block bg-${b.cat}${isHat ? ' is-hat' : ''}${snapClass}">
-          <div class="block-head">
-            <span>${b.isSuper ? '📦 ' : ''}${b.label}</span>
-            <div class="row">
-              ${b.isSuper ? `<button class="btn cyan tiny" onclick="unpackBlock(${i})">Unpack</button>` : ''}
-              <button class="btn pink tiny" onclick="removeBlock(${i})">✕</button>
-            </div>
-          </div>
-          ${b.isSuper ? `<div style="font-size:0.72rem;opacity:0.9;">Packed ${b.blocks.length} blocks</div>` : (paramsHtml ? `<div class="block-params">${paramsHtml}</div>` : '')}
-        </div>`;
-      }).join('');
-      lastSnappedIndex = -1;
-    }
-
-    function addBlock(id) {
-      const s = getActiveSprite(); if (!s) return;
-      const def = BLOCK_DEFS.find(b => b.type === id);
-      if (def) s.script.push({ type: def.type, cat: def.cat, label: def.label, params: { ...def.params } });
-      else {
-        const sb = superBlocks.find(x => x.id === id); if (!sb) return;
-        s.script.push({ id: sb.id, isSuper: true, cat: 'super', label: sb.label, blocks: JSON.parse(JSON.stringify(sb.blocks)) });
+        }
+      } else if (game === 'rps') {
+        if (rpsS1 >= goal) { const w = document.getElementById('rpsS1Label').textContent; showWinBanner('rps', w); syncOnlineMatchLock('rps', w); }
+        else if (rpsS2 >= goal) { const w = document.getElementById('rpsS2Label').textContent; showWinBanner('rps', w); syncOnlineMatchLock('rps', w); }
+      } else if (game === 'ttt') {
+        if (tttWX >= goal) { const w = document.getElementById('tttXLabel').textContent; showWinBanner('ttt', w); syncOnlineMatchLock('ttt', w); }
+        else if (tttWO >= goal) { const w = document.getElementById('tttOLabel').textContent; showWinBanner('ttt', w); syncOnlineMatchLock('ttt', w); }
+      } else if (game === 'pong') {
+        if (pongS1 >= goal) { const w = document.getElementById('pongL1').textContent; pongRunning = false; showWinBanner('pong', w); syncOnlineMatchLock('pong', w); }
+        else if (pongS2 >= goal) { const w = document.getElementById('pongL2').textContent; pongRunning = false; showWinBanner('pong', w); syncOnlineMatchLock('pong', w); }
+      } else if (game === 'tow') {
+        if (towW1 >= goal) { const w = document.getElementById('towL1').textContent; towActive = false; showWinBanner('tow', w); syncOnlineMatchLock('tow', w); }
+        else if (towW2 >= goal) { const w = document.getElementById('towL2').textContent; towActive = false; showWinBanner('tow', w); syncOnlineMatchLock('tow', w); }
       }
-      lastSnappedIndex = s.script.length - 1;
-      playSnapPop();
-      renderScript();
-    }
-    function unpackBlock(i) { const s = getActiveSprite(), b = s.script[i]; if (!b?.isSuper) return; s.script.splice(i, 1, ...JSON.parse(JSON.stringify(b.blocks))); playSnapPop(); renderScript(); }
-    function updateParam(i, k, v) {
-      const n = Number(v);
-      getActiveSprite().script[i].params[k] = (v !== '' && !isNaN(n) && !['text','key','name','emoji','mode'].includes(k)) ? n : v;
-      renderScript();
-    }
-    function removeBlock(i) { getActiveSprite().script.splice(i, 1); playSnapPop(); renderScript(); }
-    function clearActiveScript() { getActiveSprite().script = []; renderScript(); }
-    function addNewSprite() {
-      const sp = { id:'sp_'+Date.now(), name:'Sprite'+(sprites.length+1), emoji:'⭐', x:260, y:140, startX:260, startY:140, vx:0, vy:0, dir:0, size:32, visible:true, sayText:'', script:[] };
-      sprites.push(sp); activeSpriteId = sp.id; playSnapPop(); renderSprites(); renderScript(); renderInspector(); drawStage();
-    }
-    function deleteActiveSprite() {
-      if (sprites.length <= 1) return;
-      sprites = sprites.filter(s => s.id !== activeSpriteId); activeSpriteId = sprites[0].id;
-      renderSprites(); renderScript(); renderInspector(); drawStage();
     }
 
-    function openPackModal() { if (!getActiveSprite().script.length) return; document.getElementById('superNameInput').value = ''; document.getElementById('packModal').classList.add('show'); }
-    function saveSuperBlock() {
-      const name = document.getElementById('superNameInput').value.trim(); if (!name) return;
-      superBlocks.push({ id:'sb_'+Date.now(), label:name, blocks:expandScript(getActiveSprite().script) });
-      savePrefs(); playSnapPop(); selectCat('super', 'Super Blocks', '#0891b2'); closeModal('packModal');
-    }
-    function deleteSuperBlock(id) { superBlocks = superBlocks.filter(s=>s.id!==id); Object.keys(hotkeys).forEach(k=>{if(hotkeys[k]===id)delete hotkeys[k];}); savePrefs(); renderPalette(); }
-    function openBindModal(id, label) { bindingBlockId=id; document.getElementById('bindTargetText').textContent=`Key for "${label}":`; document.getElementById('bindPreview').textContent='Press a key...'; document.getElementById('bindModal').classList.add('show'); }
-    function unbindCurrent() { Object.keys(hotkeys).forEach(k=>{if(hotkeys[k]===bindingBlockId)delete hotkeys[k];}); savePrefs(); renderPalette(); closeModal('bindModal'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('show'); if (id==='bindModal') bindingBlockId=null; }
-    function openShareModal() { document.getElementById('shareBox').value = JSON.stringify({ sprites, superBlocks, hotkeys }); document.getElementById('shareModal').classList.add('show'); }
-    function importProject() {
-      try { const d = JSON.parse(document.getElementById('shareBox').value); if(Array.isArray(d.sprites)){sprites=d.sprites;activeSpriteId=sprites[0]?.id;} if(Array.isArray(d.superBlocks))superBlocks=d.superBlocks; if(d.hotkeys)hotkeys=d.hotkeys; savePrefs(); renderPalette(); renderSprites(); renderScript(); renderInspector(); drawStage(); closeModal('shareModal'); } catch { alert('Invalid JSON'); }
+    function restartMatch(game) {
+      hideWinBanner(game);
+      if (game === 'reaction') {
+        reactBest = reactLast = null; reactRounds = reactW1 = reactW2 = reactPass = reactFail = 0;
+        if (activeMatch && activeMatch.game === 'reaction' && matchRef) matchRef.update({ s1: 0, s2: 0, state: 'idle', locked: false, winner: null, msg: 'Match restarted! Tap Start Round!' });
+        else {
+          document.getElementById('reactV1').textContent = reactMode === '2p' ? '0' : '--';
+          document.getElementById('reactV2').textContent = '0';
+          document.getElementById('reactionBox').className = 'reaction-box';
+          document.getElementById('reactionBox').textContent = 'Match restarted! Tap Start Round!';
+        }
+      } else if (game === 'rps') {
+        rpsS1 = rpsS2 = rpsTies = 0;
+        document.getElementById('rpsS1').textContent = document.getElementById('rpsS2').textContent = '0';
+        if (activeMatch && activeMatch.game === 'rps' && matchRef) matchRef.update({ p1: null, p2: null, s1: 0, s2: 0, locked: false, winner: null });
+        document.getElementById('rpsStatus').textContent = `First to ${winGoals.rps} wins!`;
+      } else if (game === 'ttt') {
+        tttWX = tttWO = tttTies = 0;
+        document.getElementById('tttWX').textContent = document.getElementById('tttWO').textContent = '0';
+        if (activeMatch && activeMatch.game === 'ttt' && matchRef) matchRef.update({ board: Array(9).fill(''), turn: 'X', w1: 0, w2: 0, locked: false, winner: null });
+        resetTtt();
+        document.getElementById('tttStatus').textContent = `First to ${winGoals.ttt} wins match!`;
+      } else if (game === 'pong') {
+        pongS1 = pongS2 = 0; pongRunning = false; pongStuckFrames = 0; ball.vx = ball.vy = 0;
+        document.getElementById('pongS1').textContent = document.getElementById('pongS2').textContent = '0';
+        if (activeMatch && activeMatch.game === 'pong' && matchRef) {
+          matchRef.update({ running: false, s1: 0, s2: 0, locked: false, winner: null, bx: W/2, by: H*0.28, status: 'Match restarted! Tap Serve Now!' });
+        } else {
+          document.getElementById('pongStatus').textContent = 'Match restarted! Drag paddle — Auto-Serve ON!';
+          if (autoServe) setTimeout(() => { if (currentScreen === 'pong' && !matchLocked.pong) startPongServe(); }, 600);
+        }
+      } else if (game === 'tow') {
+        towW1 = towW2 = towPos = 0; towActive = false; clearInterval(towCd);
+        document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
+        document.getElementById('towW1').textContent = document.getElementById('towW2').textContent = '0';
+        if (activeMatch && activeMatch.game === 'tow' && matchRef) matchRef.update({ w1: 0, w2: 0, pos: 0, active: false, locked: false, winner: null, status: 'Match restarted! Tap Start Round!' });
+        else document.getElementById('towStatus').textContent = 'Match restarted! Tap Start Round!';
+      }
     }
 
-    function normKey(e) {
-      if (e.code === 'Space') return 'space';
-      if (e.key === 'ArrowUp') return 'up';
-      if (e.key === 'ArrowDown') return 'down';
-      if (e.key === 'ArrowLeft') return 'left';
-      if (e.key === 'ArrowRight') return 'right';
-      return e.key.toLowerCase();
+    // ---- Navigation ----
+    let currentScreen = 'home';
+    function showScreen(id) {
+      currentScreen = id;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
+      updatePresenceGame(id);
+      if (id === 'pong' && autoServe && !pongRunning && !matchLocked.pong && !(activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest')) {
+        setTimeout(() => { if (currentScreen === 'pong' && !pongRunning && !matchLocked.pong) startPongServe(); }, 450);
+      }
+      beep(520, 0.06);
     }
-    window.addEventListener('keydown', e => {
-      if (bindingBlockId) {
-        e.preventDefault(); const k = e.key.toLowerCase();
-        if (k.length===1 && /[a-z0-9]/.test(k)) { Object.keys(hotkeys).forEach(o=>{if(hotkeys[o]===bindingBlockId)delete hotkeys[o];}); hotkeys[k]=bindingBlockId; savePrefs(); playSnapPop(); renderPalette(); document.getElementById('bindPreview').textContent=`Bound to [ ${k.toUpperCase()} ]!`; setTimeout(()=>closeModal('bindModal'),350); }
+
+    // ---- Firebase Online, Friends & ALL 5 Games Live Invites ----
+    const firebaseConfig = {
+      apiKey: "AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",
+      authDomain: "ryans-game-arcade.firebaseapp.com",
+      databaseURL: "https://ryans-game-arcade-default-rtdb.firebaseio.com",
+      projectId: "ryans-game-arcade",
+      storageBucket: "ryans-game-arcade.firebasestorage.app",
+      messagingSenderId: "205624291825",
+      appId: "1:205624291825:web:5bbd72ef944354e8b95450"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth();
+    const fbDb = firebase.database();
+
+    let myUid = null, myCode = null;
+    let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
+    let onlinePlayersMap = {}, friendsMap = {}, pendingInvite = null;
+    let activeMatch = null, matchRef = null, lastPongSync = 0, lastPaddleSync = 0;
+
+    function toggleOnlinePanel() { document.getElementById('onlinePanel').classList.toggle('show'); }
+    function copyFriendCode() { if (myCode) { navigator.clipboard?.writeText(myCode); alert(`Copied friend code: ${myCode}`); } }
+    function saveDisplayName() {
+      const val = document.getElementById('nameInput').value.trim();
+      if (!val || !myUid) return;
+      myName = val.slice(0, 16); localStorage.setItem('ryan_arcade_name', myName);
+      fbDb.ref(`users/${myUid}/name`).set(myName); updatePresenceGame(currentScreen); beep(660, 0.08);
+    }
+    function updatePresenceGame(screenId) {
+      if (!myUid) return;
+      const gameLabel = activeMatch ? `In ${activeMatch.game.toUpperCase()} match` : (screenId === 'home' ? 'In Lobby' : screenId);
+      const pRef = fbDb.ref(`presence/${myUid}`);
+      pRef.set({ uid: myUid, code: myCode, name: myName, game: gameLabel, online: true, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+      pRef.onDisconnect().remove();
+    }
+    function sendFriendRequest() {
+      const rawCode = document.getElementById('addFriendInput').value.trim().toUpperCase();
+      if (!rawCode || !myUid) return;
+      if (rawCode === myCode) return alert("That's your own code!");
+      fbDb.ref(`codes/${rawCode}`).once('value', snap => {
+        const targetUid = snap.val();
+        if (!targetUid) return alert('Friend code not found!');
+        fbDb.ref(`friendRequests/${targetUid}/${myUid}`).set({ fromUid: myUid, fromCode: myCode, fromName: myName });
+        document.getElementById('addFriendInput').value = ''; alert('Friend request sent!');
+      });
+    }
+    function acceptFriendRequest(fromUid, fromName, fromCode) {
+      fbDb.ref(`friends/${myUid}/${fromUid}`).set({ uid: fromUid, name: fromName, code: fromCode });
+      fbDb.ref(`friends/${fromUid}/${myUid}`).set({ uid: myUid, name: myName, code: myCode });
+      fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove();
+    }
+    function declineFriendRequest(fromUid) { fbDb.ref(`friendRequests/${myUid}/${fromUid}`).remove(); }
+
+    function sendGameInvite(targetUid, game) {
+      if (!myUid || targetUid === myUid) return;
+      const roomId = `room_${myUid.slice(0,6)}_${targetUid.slice(0,6)}_${Date.now()}`;
+      fbDb.ref(`invites/${targetUid}`).set({ fromUid: myUid, fromName: myName, game, roomId, createdAt: Date.now() });
+      joinOnlineMatch(roomId, game, 'host', targetUid, onlinePlayersMap[targetUid]?.name || 'Friend');
+      document.getElementById('onlinePanel').classList.remove('show');
+    }
+    function acceptInvite() {
+      if (!pendingInvite) return;
+      const inv = pendingInvite; pendingInvite = null;
+      document.getElementById('inviteBanner').classList.remove('show');
+      fbDb.ref(`invites/${myUid}`).remove();
+      joinOnlineMatch(inv.roomId, inv.game, 'guest', inv.fromUid, inv.fromName);
+    }
+    function declineInvite() {
+      pendingInvite = null; document.getElementById('inviteBanner').classList.remove('show');
+      if (myUid) fbDb.ref(`invites/${myUid}`).remove();
+    }
+
+    function syncRoomGoalAndLock(d, game) {
+      if (!d) return;
+      if (typeof d.winGoal === 'number' && d.winGoal !== winGoals[game]) {
+        setWinGoal(game, d.winGoal, false);
+      }
+      if (d.locked && d.winner) {
+        if (game === 'pong') pongRunning = false;
+        if (game === 'tow') towActive = false;
+        if (game === 'reaction') { clearTimeout(reactTimer); reactState = 'idle'; }
+        showWinBanner(game, d.winner);
+      } else if (d.locked === false && matchLocked[game]) {
+        hideWinBanner(game);
+      }
+    }
+
+    function joinOnlineMatch(roomId, game, role, opponentUid, opponentName) {
+      if (matchRef) matchRef.off();
+      activeMatch = { roomId, game, role, opponentUid, opponentName };
+      hideWinBanner(game);
+      document.getElementById('leaveMatchBtn').style.display = 'inline-block';
+      showScreen(game);
+      matchRef = fbDb.ref(`matches/${roomId}`);
+      const p1Name = role === 'host' ? myName : opponentName;
+      const p2Name = role === 'guest' ? myName : opponentName;
+
+      if (game === 'ttt') {
+        document.getElementById('tttMode').value = '2p';
+        document.getElementById('tttXLabel').textContent = `${p1Name} (X)`;
+        document.getElementById('tttOLabel').textContent = `${p2Name} (O)`;
+        if (role === 'host') matchRef.set({ board: Array(9).fill(''), turn: 'X', w1: 0, w2: 0, winGoal: winGoals.ttt, locked: false, winner: null });
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          tttBoard = d.board || Array(9).fill(''); tttTurn = d.turn || 'X'; tttWX = d.w1 || 0; tttWO = d.w2 || 0;
+          document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttWO').textContent = tttWO;
+          tttOver = !!checkTttWin(tttBoard); renderTtt();
+          syncRoomGoalAndLock(d, 'ttt');
+          if (!d.locked) checkMatchWin('ttt');
+        });
+      } else if (game === 'rps') {
+        rpsMode = 'online'; document.getElementById('rpsModeBtn').textContent = 'Mode: Online Match';
+        document.getElementById('rpsS1Label').textContent = p1Name; document.getElementById('rpsS2Label').textContent = p2Name;
+        if (role === 'host') matchRef.set({ p1: null, p2: null, s1: 0, s2: 0, winGoal: winGoals.rps, locked: false, winner: null });
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          rpsS1 = d.s1 || 0; rpsS2 = d.s2 || 0;
+          document.getElementById('rpsS1').textContent = rpsS1; document.getElementById('rpsS2').textContent = rpsS2;
+          document.getElementById('rpsP1Hand').textContent = d.p1 ? (d.p2 ? rpsEmoji[d.p1] : '✅') : '❔';
+          document.getElementById('rpsP2Hand').textContent = d.p2 ? (d.p1 ? rpsEmoji[d.p2] : '✅') : '❔';
+          syncRoomGoalAndLock(d, 'rps');
+          if (!d.locked) checkMatchWin('rps');
+          if (d.p1 && d.p2 && role === 'host' && !matchLocked.rps && !d.locked) {
+            const w = rpsWinner(d.p1, d.p2);
+            const ns1 = rpsS1 + (w === 1 ? 1 : 0), ns2 = rpsS2 + (w === 2 ? 1 : 0);
+            setTimeout(() => matchRef && matchRef.update({ p1: null, p2: null, s1: ns1, s2: ns2 }), 1400);
+          }
+        });
+      } else if (game === 'reaction') {
+        reactMode = 'online'; document.getElementById('reactModeBtn').textContent = 'Mode: Online Duel';
+        document.getElementById('reactL1').textContent = p1Name; document.getElementById('reactL2').textContent = p2Name;
+        if (role === 'host') matchRef.set({ state: 'idle', s1: 0, s2: 0, goAt: 0, winGoal: winGoals.reaction, locked: false, winner: null, msg: 'Host: tap Start Round!' });
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          document.getElementById('reactV1').textContent = d.s1 || 0; document.getElementById('reactV2').textContent = d.s2 || 0;
+          const box = document.getElementById('reactionBox'); clearTimeout(reactTimer);
+          if (d.state === 'waiting' && !matchLocked.reaction && !d.locked) {
+            reactState = 'waiting'; box.className = 'reaction-box wait'; box.textContent = 'Wait for green...';
+            reactTimer = setTimeout(() => {
+              if (activeMatch && activeMatch.game === 'reaction' && !matchLocked.reaction) {
+                reactState = 'go'; reactStart = performance.now(); box.className = 'reaction-box go'; box.textContent = 'NOW! Tap or press SPACE!'; beep(880, 0.12);
+              }
+            }, Math.max(0, (d.goAt || Date.now()) - Date.now()));
+          } else { reactState = 'idle'; box.className = 'reaction-box'; box.textContent = d.msg || 'Tap Start Round!'; }
+          syncRoomGoalAndLock(d, 'reaction');
+          if (!d.locked) checkMatchWin('reaction');
+        });
+      } else if (game === 'pong') {
+        clearTimeout(autoServeTimer);
+        document.getElementById('pongL1').textContent = p1Name; document.getElementById('pongL2').textContent = p2Name;
+        if (role === 'host') {
+          matchRef.set({
+            running: false, s1: 0, s2: 0, winGoal: winGoals.pong, locked: false, winner: null, speedMult: pongSpeedMult,
+            bx: W/2, by: H*0.28, p1x: 55, p1y: H/2 - padH/2, p2x: W - 55 - padW, p2y: H/2 - padH/2,
+            status: 'Tap Serve Now!'
+          });
+        }
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          pongS1 = d.s1 || 0; pongS2 = d.s2 || 0;
+          if (typeof d.speedMult === 'number') pongSpeedMult = d.speedMult;
+          document.getElementById('pongS1').textContent = pongS1; document.getElementById('pongS2').textContent = pongS2;
+          if (role === 'guest') {
+            pongRunning = !!d.running;
+            if (typeof d.bx === 'number') ball.x = d.bx;
+            if (typeof d.by === 'number') ball.y = d.by;
+            if (typeof d.p1x === 'number') p1.x = d.p1x;
+            if (typeof d.p1y === 'number') p1.y = d.p1y;
+          } else {
+            if (typeof d.p2x === 'number') p2.x = d.p2x;
+            if (typeof d.p2y === 'number') p2.y = d.p2y;
+          }
+          if (d.status) document.getElementById('pongStatus').textContent = d.status;
+          syncRoomGoalAndLock(d, 'pong');
+          if (!d.locked && role === 'host') checkMatchWin('pong');
+        });
+      } else if (game === 'tow') {
+        document.getElementById('towL1').textContent = `${p1Name} (Red)`; document.getElementById('towL2').textContent = `${p2Name} (Blue)`;
+        if (role === 'host') matchRef.set({ pos: 0, w1: 0, w2: 0, active: false, winGoal: winGoals.tow, locked: false, winner: null, status: 'Host: tap Start Round!' });
+        matchRef.on('value', snap => {
+          const d = snap.val(); if (!d) return;
+          towPos = d.pos || 0; towW1 = d.w1 || 0; towW2 = d.w2 || 0; towActive = !!d.active;
+          document.getElementById('towRig').setAttribute('transform', `translate(${towPos*1.15},0)`);
+          document.getElementById('towW1').textContent = towW1; document.getElementById('towW2').textContent = towW2;
+          document.getElementById('towStatus').textContent = d.status || 'SPAM tap!';
+          syncRoomGoalAndLock(d, 'tow');
+          if (!d.locked) checkMatchWin('tow');
+        });
+      }
+    }
+
+    function leaveOnlineMatch() {
+      if (matchRef) matchRef.off();
+      matchRef = null; activeMatch = null; document.getElementById('leaveMatchBtn').style.display = 'none';
+      if (rpsMode === 'online') { rpsMode = 'ai'; document.getElementById('rpsModeBtn').textContent = 'Mode: vs. Computer'; }
+      if (reactMode === 'online') { reactMode = '1p'; document.getElementById('reactModeBtn').textContent = 'Mode: 1P (Space)'; }
+      updatePresenceGame(currentScreen);
+    }
+
+    function inviteButtonsHtml(uid) {
+      return `<div class="invite-btns">
+        <button class="btn tiny" onclick="sendGameInvite('${uid}','pong')">🏓 Pong</button>
+        <button class="btn pink tiny" onclick="sendGameInvite('${uid}','reaction')">⚡ React</button>
+        <button class="btn green tiny" onclick="sendGameInvite('${uid}','tow')">🪢 Tow</button>
+        <button class="btn dark tiny" onclick="sendGameInvite('${uid}','ttt')">❌ TTT</button>
+        <button class="btn dark tiny" onclick="sendGameInvite('${uid}','rps')">✊ RPS</button>
+      </div>`;
+    }
+    function renderOnlineUI() {
+      const players = Object.values(onlinePlayersMap);
+      document.getElementById('onlineCountText').textContent = `(${players.length} online)`;
+      document.getElementById('onlinePlayersList').innerHTML = !players.length ? '<p class="muted">No one else online.</p>' : players.map(p => `<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':''}<br><span class="muted">${escapeHtml(p.game||'In Lobby')}</span></div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('');
+      const friends = Object.values(friendsMap);
+      document.getElementById('friendsList').innerHTML = !friends.length ? '<p class="muted">No friends yet.</p>' : friends.map(f => { const live = onlinePlayersMap[f.uid]; return `<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong><br><span class="muted">${live?'🟢 Online':'⚪ Offline'}</span></div>${live?inviteButtonsHtml(f.uid):''}</div>`; }).join('');
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    fbAuth.signInAnonymously().then(cred => {
+      myUid = cred.user.uid; document.getElementById('nameInput').value = myName;
+      document.getElementById('onlineDot').classList.remove('off'); document.getElementById('onlineStatusText').textContent = 'Connected';
+      fbDb.ref(`users/${myUid}/code`).once('value', snap => {
+        myCode = snap.val() || Math.random().toString(36).substring(2, 8).toUpperCase();
+        fbDb.ref(`users/${myUid}`).set({ name: myName, code: myCode });
+        fbDb.ref(`codes/${myCode}`).set(myUid);
+        document.getElementById('myFriendCode').textContent = myCode; updatePresenceGame(currentScreen);
+      });
+      fbDb.ref('presence').on('value', snap => { onlinePlayersMap = snap.val() || {}; renderOnlineUI(); });
+      fbDb.ref(`friends/${myUid}`).on('value', snap => { friendsMap = snap.val() || {}; renderOnlineUI(); });
+      fbDb.ref(`friendRequests/${myUid}`).on('value', snap => {
+        const reqs = Object.values(snap.val() || {});
+        document.getElementById('friendRequestsList').innerHTML = reqs.map(r => `<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div style="display:flex;gap:4px;"><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');
+      });
+      fbDb.ref(`invites/${myUid}`).on('value', snap => {
+        const inv = snap.val();
+        if (inv && Date.now() - (inv.createdAt || 0) < 120000) { pendingInvite = inv; document.getElementById('inviteText').textContent = `🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`; document.getElementById('inviteBanner').classList.add('show'); }
+        else { pendingInvite = null; document.getElementById('inviteBanner').classList.remove('show'); }
+      });
+    }).catch(() => { document.getElementById('onlineStatusText').textContent = 'Offline mode'; });
+
+    // ---- Reaction ----
+    let reactMode = '1p', reactState = 'idle', reactTimer = null, reactStart = 0, reactBest = null, reactLast = null, reactRounds = 0, reactW1 = 0, reactW2 = 0, reactGoal = 215, reactPass = 0, reactFail = 0;
+    function changeGoalPreset() { const v = document.getElementById('reactGoalPreset').value; document.getElementById('customGoalWrap').classList.toggle('show', v === 'custom'); if (v !== 'custom') { reactGoal = parseInt(v,10); document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms!`; } }
+    function updateReactGoal() { reactGoal = Math.max(50, parseInt(document.getElementById('reactGoalInput').value,10)||195); document.getElementById('reactGoalHint').textContent = `Beat ${reactGoal} ms!`; }
+    function getTrickyDelay() { return 850 + Math.random() * 4200; }
+    function toggleReactMode() {
+      if (activeMatch && activeMatch.game === 'reaction') return;
+      reactMode = reactMode === '1p' ? '2p' : (reactMode === '2p' ? 'ai' : '1p');
+      document.getElementById('reactModeBtn').textContent = reactMode === '1p' ? 'Mode: 1P (Space)' : (reactMode === '2p' ? 'Mode: 2P (A vs L)' : 'Mode: vs. Computer');
+      document.getElementById('reactGoalBar').classList.toggle('show', reactMode === 'ai');
+      document.getElementById('reactL1').textContent = reactMode === '2p' ? 'Player 1' : (reactMode === 'ai' ? 'Passed' : 'Best Time');
+      document.getElementById('reactL2').textContent = reactMode === '2p' ? 'Player 2' : (reactMode === 'ai' ? 'Missed' : 'Rounds');
+      document.getElementById('reactV1').textContent = reactMode === '2p' ? reactW1 : (reactMode === 'ai' ? reactPass : (reactBest ?? '--'));
+      document.getElementById('reactV2').textContent = reactMode === '2p' ? reactW2 : (reactMode === 'ai' ? reactFail : reactRounds);
+    }
+    function startReaction() {
+      if (matchLocked.reaction) return;
+      if (activeMatch && activeMatch.game === 'reaction' && matchRef) { matchRef.update({ state: 'waiting', goAt: Date.now() + Math.round(getTrickyDelay()), msg: 'Wait for green...' }); return; }
+      clearTimeout(reactTimer); const box = document.getElementById('reactionBox'); box.className = 'reaction-box wait'; box.textContent = 'Wait for green...'; reactState = 'waiting';
+      reactTimer = setTimeout(() => { box.className = 'reaction-box go'; box.textContent = 'NOW! Tap or press SPACE!'; reactState = 'go'; reactStart = performance.now(); beep(880, 0.12); }, getTrickyDelay());
+    }
+    function handleReactionPointer(e) { e.preventDefault(); handleReactionClick('P1'); }
+    function handleReactionClick(who = 'P1') {
+      if (matchLocked.reaction) return;
+      if (activeMatch && activeMatch.game === 'reaction' && matchRef) {
+        const isHost = activeMatch.role === 'host';
+        if (reactState === 'waiting') matchRef.transaction(d => { if (!d||d.state!=='waiting'||d.locked) return d; d.state='done'; if(isHost) d.s2=(d.s2||0)+1; else d.s1=(d.s1||0)+1; d.msg='False start!'; return d; });
+        else if (reactState === 'go') { reactState='idle'; const ms = Math.round(performance.now()-reactStart); matchRef.transaction(d => { if (!d||d.state!=='waiting'||d.locked) return d; d.state='done'; if(isHost) d.s1=(d.s1||0)+1; else d.s2=(d.s2||0)+1; d.msg=`🏆 ${myName} (${ms} ms)!`; return d; }); }
         return;
       }
-      const tag = document.activeElement?.tagName;
-      if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
-      const k = normKey(e); keysHeld.add(k);
-      if (running) {
-        if (k==='space') e.preventDefault();
-        for (const sp of sprites) {
-          const flat = expandScript(sp.script);
-          for (let i=0;i<flat.length;i++) if (flat[i].type==='whenKey' && String(flat[i].params.key||'').toLowerCase()===k) runSlice(sp, flat.slice(i+1));
+      const box = document.getElementById('reactionBox');
+      if (reactState === 'waiting') {
+        clearTimeout(reactTimer); reactState='idle'; box.className='reaction-box'; box.textContent='Too early!';
+        if (reactMode === 'ai') { reactFail++; document.getElementById('reactV2').textContent = reactFail; }
+      } else if (reactState === 'go') {
+        const ms = Math.round(performance.now()-reactStart); reactState='idle'; reactRounds++; box.className='reaction-box';
+        if (reactMode === '2p') {
+          box.textContent = `${ms} ms!`;
+          if (who==='P1') reactW1++; else reactW2++;
+          document.getElementById('reactV1').textContent=reactW1; document.getElementById('reactV2').textContent=reactW2; checkMatchWin('reaction');
+        } else if (reactMode === 'ai') {
+          const passed = ms <= reactGoal;
+          if (passed) reactPass++; else reactFail++;
+          box.textContent = `${ms} ms — ${passed ? 'PASSED!' : `Missed (Goal ${reactGoal} ms)`}`;
+          document.getElementById('reactV1').textContent = reactPass;
+          document.getElementById('reactV2').textContent = reactFail;
+        } else {
+          box.textContent = `${ms} ms!`;
+          if (reactBest===null||ms<reactBest) reactBest=ms;
+          document.getElementById('reactV1').textContent=reactBest; document.getElementById('reactV2').textContent=reactRounds;
         }
-      } else if (!e.repeat && hotkeys[k]) { e.preventDefault(); addBlock(hotkeys[k]); }
+      }
+    }
+
+    // ---- RPS ----
+    const rpsEmoji = { rock:'✊', paper:'✋', scissors:'✌️' };
+    let rpsMode = 'ai', rpsS1 = 0, rpsS2 = 0, rpsTies = 0;
+    function toggleRpsMode() { rpsMode = rpsMode==='ai'?'2p':'ai'; document.getElementById('rpsModeBtn').textContent = rpsMode==='ai'?'Mode: vs. Computer':'Mode: 2 Players'; }
+    function rpsWinner(a,b) { if(a===b) return 0; return ((a==='rock'&&b==='scissors')||(a==='paper'&&b==='rock')||(a==='scissors'&&b==='paper'))?1:2; }
+    function playRps(choice) {
+      if (matchLocked.rps) return;
+      if (activeMatch && activeMatch.game === 'rps' && matchRef) { matchRef.update({ [activeMatch.role==='host'?'p1':'p2']: choice }); return; }
+      const ai = ['rock','paper','scissors'][Math.floor(Math.random()*3)];
+      const w = rpsWinner(choice, ai);
+      document.getElementById('rpsP1Hand').textContent = rpsEmoji[choice]; document.getElementById('rpsP2Hand').textContent = rpsEmoji[ai];
+      if (w===1) rpsS1++; else if (w===2) rpsS2++;
+      document.getElementById('rpsS1').textContent = rpsS1; document.getElementById('rpsS2').textContent = rpsS2;
+      document.getElementById('rpsStatus').textContent = w===0 ? 'Tie!' : (w===1 ? 'Point P1!' : 'Point AI!');
+      checkMatchWin('rps');
+    }
+
+    // ---- TTT (Depth-Aware Minimax) ----
+    let tttBoard = Array(9).fill(''), tttTurn = 'X', tttOver = false, tttWX = 0, tttWO = 0, tttTies = 0;
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function onTttModeChange() { document.getElementById('tttCustomBar').classList.toggle('show', document.getElementById('tttMode').value==='custom'); resetTtt(); }
+    function updateTttCustomLabel() { document.getElementById('tttCustomVal').textContent = `${document.getElementById('tttCustomRange').value}%`; }
+    function checkTttWin(b) { for (const [a,c,d] of wins) if (b[a]&&b[a]===b[c]&&b[a]===b[d]) return b[a]; return b.includes('')?null:'tie'; }
+    function renderTtt() { const el = document.getElementById('tttBoard'); el.innerHTML=''; tttBoard.forEach((v,i)=>{ const b=document.createElement('button'); b.className='ttt-cell '+(v?v.toLowerCase():''); b.textContent=v; b.onclick=()=>moveTtt(i); el.appendChild(b); }); }
+    function resetTtt() { tttBoard=Array(9).fill(''); tttTurn='X'; tttOver=false; if(activeMatch&&activeMatch.game==='ttt'&&matchRef) matchRef.update({board:tttBoard,turn:'X'}); renderTtt(); }
+
+    function minimaxTtt(board, depth, isMax) {
+      const res = checkTttWin(board);
+      if (res === 'O') return 10 - depth;
+      if (res === 'X') return depth - 10;
+      if (res === 'tie') return 0;
+      let best = isMax ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+          board[i] = isMax ? 'O' : 'X';
+          const score = minimaxTtt(board, depth + 1, !isMax);
+          board[i] = '';
+          best = isMax ? Math.max(best, score) : Math.min(best, score);
+        }
+      }
+      return best;
+    }
+
+    function bestAiMoveTtt(board) {
+      const mode = document.getElementById('tttMode').value;
+      const empties = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+      if (!empties.length) return -1;
+
+      const smartChance = {
+        easy: 0.25,
+        medium: 0.65,
+        hard: 0.92,
+        impossible: 1.0,
+        custom: (parseInt(document.getElementById('tttCustomRange').value, 10) || 75) / 100
+      }[mode] ?? 0.9;
+
+      if (Math.random() > smartChance) {
+        return empties[Math.floor(Math.random() * empties.length)];
+      }
+
+      let bestScore = -Infinity;
+      let bestMove = empties[0];
+      for (const idx of empties) {
+        const copy = board.slice();
+        copy[idx] = 'O';
+        const score = minimaxTtt(copy, 0, false);
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = idx;
+        }
+      }
+      return bestMove;
+    }
+
+    function moveTtt(i) {
+      if (matchLocked.ttt || tttOver || tttBoard[i]) return;
+      const mode = document.getElementById('tttMode').value;
+
+      if (activeMatch && activeMatch.game === 'ttt' && matchRef) {
+        const myMark = activeMatch.role === 'host' ? 'X' : 'O';
+        if (tttTurn !== myMark) return;
+        const nextBoard = tttBoard.slice();
+        nextBoard[i] = myMark;
+        const res = checkTttWin(nextBoard);
+        const updates = { board: nextBoard, turn: myMark === 'X' ? 'O' : 'X' };
+        if (res === 'X') updates.w1 = (tttWX || 0) + 1;
+        else if (res === 'O') updates.w2 = (tttWO || 0) + 1;
+        matchRef.update(updates);
+        beep(600, 0.06);
+        return;
+      }
+
+      tttBoard[i] = tttTurn;
+      beep(600, 0.06);
+      const res = checkTttWin(tttBoard);
+      if (res) {
+        tttOver = true;
+        if (res === 'X') { tttWX++; document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttStatus').textContent = 'Player X wins the board!'; }
+        else if (res === 'O') { tttWO++; document.getElementById('tttWO').textContent = tttWO; document.getElementById('tttStatus').textContent = 'Player O wins the board!'; }
+        else { tttTies++; document.getElementById('tttStatus').textContent = 'Tie board!'; }
+        renderTtt();
+        checkMatchWin('ttt');
+        return;
+      }
+
+      if (mode === '2p') {
+        tttTurn = tttTurn === 'X' ? 'O' : 'X';
+        document.getElementById('tttStatus').textContent = `Turn: ${tttTurn}`;
+        renderTtt();
+        return;
+      }
+
+      tttTurn = 'O';
+      renderTtt();
+      const aiIdx = bestAiMoveTtt(tttBoard);
+      if (aiIdx !== -1) {
+        tttBoard[aiIdx] = 'O';
+        const res2 = checkTttWin(tttBoard);
+        if (res2) {
+          tttOver = true;
+          if (res2 === 'O') { tttWO++; document.getElementById('tttWO').textContent = tttWO; document.getElementById('tttStatus').textContent = 'AI (O) wins the board!'; }
+          else if (res2 === 'X') { tttWX++; document.getElementById('tttWX').textContent = tttWX; document.getElementById('tttStatus').textContent = 'Player X wins the board!'; }
+          else { tttTies++; document.getElementById('tttStatus').textContent = 'Tie board!'; }
+          checkMatchWin('ttt');
+        } else {
+          tttTurn = 'X';
+          document.getElementById('tttStatus').textContent = 'Your turn (X)';
+        }
+      }
+      renderTtt();
+    }
+    renderTtt();
+
+    // ---- Ping Pong (Speed Modes + Auto-Serve + Fixed Net Collision + Two-Way Sync) ----
+    const pongCanvas = document.getElementById('pongCanvas');
+    const pctx = pongCanvas.getContext('2d');
+    const W = pongCanvas.width, H = pongCanvas.height, padW = 14, padH = 82;
+    let pongSpeedMult = 1.0;
+    let p1 = { x: 55, y: H / 2 - padH / 2, vy: 0 };
+    let p2 = { x: W - 55 - padW, y: H / 2 - padH / 2, vy: 0 };
+    let ball = { x: W / 2, y: H * 0.28, vx: 0, vy: 0, r: 9 };
+    let pongS1 = 0, pongS2 = 0, pongRunning = false, autoServe = true, autoServeTimer = null, pongStuckFrames = 0;
+    const keys = {};
+    const activeTouches = new Map();
+
+    function getBaseBallSpeed() {
+      return 6.3 * pongSpeedMult;
+    }
+
+    function getMaxBallSpeed() {
+      return 12.2 * pongSpeedMult;
+    }
+
+    function setPongSpeed(val) {
+      const parsed = parseFloat(val);
+      pongSpeedMult = Number.isFinite(parsed) ? Math.max(0.5, Math.min(3.0, parsed)) : 1.0;
+      const spd = Math.hypot(ball.vx, ball.vy);
+      if (spd > 0.01) {
+        const clamped = Math.min(getMaxBallSpeed(), Math.max(getBaseBallSpeed() * 0.85, spd));
+        const scale = clamped / spd;
+        ball.vx *= scale;
+        ball.vy *= scale;
+      }
+      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host' && matchRef) {
+        matchRef.update({ speedMult: pongSpeedMult });
+      }
+    }
+
+    function toggleAutoServe() {
+      autoServe = !autoServe;
+      document.getElementById('autoServeBtn').textContent = `Auto-Serve: ${autoServe ? 'ON' : 'OFF'}`;
+      if (autoServe && !pongRunning && !matchLocked.pong && !(activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest')) {
+        startPongServe();
+      }
+    }
+
+    function startPongServe() {
+      if (matchLocked.pong) return;
+      clearTimeout(autoServeTimer);
+      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest') return;
+      ball.x = W / 2;
+      ball.y = H * 0.24 + Math.random() * (H * 0.14);
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const baseSpd = getBaseBallSpeed();
+      ball.vx = dir * baseSpd;
+      ball.vy = (Math.random() * 2.4 - 1.2) * pongSpeedMult;
+      pongRunning = true;
+      pongStuckFrames = 0;
+      document.getElementById('pongStatus').textContent = 'Rally on! Drag your paddle!';
+      if (activeMatch && activeMatch.game === 'pong' && matchRef) {
+        matchRef.update({ running: true, bx: ball.x, by: ball.y, status: 'Rally on!' });
+      }
+      beep(660, 0.07);
+    }
+
+    function scheduleAutoServe() {
+      clearTimeout(autoServeTimer);
+      if (!autoServe || matchLocked.pong) return;
+      if (activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest') return;
+      autoServeTimer = setTimeout(() => {
+        if (currentScreen === 'pong' && !pongRunning && !matchLocked.pong) startPongServe();
+      }, 950);
+    }
+
+    function setPaddleFromClientPos(clientX, clientY, forcedSide = null) {
+      const rect = pongCanvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * W;
+      const y = ((clientY - rect.top) / rect.height) * H;
+      const isOnlineGuest = activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest';
+      const isOnlineHost = activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host';
+      const side = forcedSide || (isOnlineGuest ? 'right' : (isOnlineHost ? 'left' : (x < W / 2 ? 'left' : 'right')));
+
+      if (side === 'left') {
+        p1.y = Math.max(0, Math.min(H - padH, y - padH / 2));
+        p1.x = Math.max(12, Math.min(W * 0.43, x - padW / 2));
+      } else {
+        p2.y = Math.max(0, Math.min(H - padH, y - padH / 2));
+        p2.x = Math.max(W * 0.57, Math.min(W - padW - 12, x - padW / 2));
+      }
+
+      if (activeMatch && activeMatch.game === 'pong' && matchRef) {
+        const now = performance.now();
+        if (now - lastPaddleSync > 45) {
+          lastPaddleSync = now;
+          if (isOnlineGuest) matchRef.update({ p2x: p2.x, p2y: p2.y });
+          else matchRef.update({ p1x: p1.x, p1y: p1.y });
+        }
+      }
+    }
+
+    pongCanvas.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      pongCanvas.setPointerCapture?.(e.pointerId);
+      activeTouches.set(e.pointerId, null);
+      setPaddleFromClientPos(e.clientX, e.clientY);
+    }, { passive: false });
+
+    pongCanvas.addEventListener('pointermove', e => {
+      if (!activeTouches.has(e.pointerId) && e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && e.buttons === 0) return;
+      e.preventDefault();
+      setPaddleFromClientPos(e.clientX, e.clientY);
+    }, { passive: false });
+
+    pongCanvas.addEventListener('pointerup', e => activeTouches.delete(e.pointerId));
+    pongCanvas.addEventListener('pointercancel', e => activeTouches.delete(e.pointerId));
+
+    function pongPointScored(scorer) {
+      pongRunning = false;
+      ball.vx = 0;
+      ball.vy = 0;
+      if (scorer === 1) pongS1++; else pongS2++;
+      document.getElementById('pongS1').textContent = pongS1;
+      document.getElementById('pongS2').textContent = pongS2;
+      document.getElementById('pongStatus').textContent = scorer === 1 ? 'Point P1!' : 'Point P2!';
+      beep(scorer === 1 ? 740 : 320, 0.14);
+      checkMatchWin('pong');
+      if (activeMatch && activeMatch.game === 'pong' && matchRef) {
+        matchRef.update({ running: false, s1: pongS1, s2: pongS2, bx: W / 2, by: H * 0.28, status: scorer === 1 ? 'Point P1!' : 'Point P2!' });
+      }
+      if (!matchLocked.pong) scheduleAutoServe();
+    }
+
+    function updatePong() {
+      const isOnlineGuest = activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'guest';
+      const isOnlineHost = activeMatch && activeMatch.game === 'pong' && activeMatch.role === 'host';
+
+      if (!isOnlineGuest) {
+        if (keys['KeyW']) p1.y = Math.max(0, p1.y - 7.5);
+        if (keys['KeyS']) p1.y = Math.min(H - padH, p1.y + 7.5);
+      }
+      if (!isOnlineHost && !isOnlineGuest) {
+        if (keys['ArrowUp']) p2.y = Math.max(0, p2.y - 7.5);
+        if (keys['ArrowDown']) p2.y = Math.min(H - padH, p2.y + 7.5);
+      }
+      if (isOnlineGuest) {
+        if (keys['ArrowUp'] || keys['KeyW']) p2.y = Math.max(0, p2.y - 7.5);
+        if (keys['ArrowDown'] || keys['KeyS']) p2.y = Math.min(H - padH, p2.y + 7.5);
+      }
+
+      if (pongRunning && !isOnlineGuest && !matchLocked.pong) {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); beep(420, 0.04); }
+        if (ball.y + ball.r > H) { ball.y = H - ball.r; ball.vy = -Math.abs(ball.vy); beep(420, 0.04); }
+
+        // Net collision only when actually near the net vertically
+        const netTop = H * 0.62;
+        if (ball.y + ball.r > netTop && Math.abs(ball.x - W / 2) < ball.r + 4) {
+          ball.vx = -ball.vx * 0.85;
+          ball.x += ball.vx > 0 ? 6 : -6;
+          beep(300, 0.05);
+        }
+
+        // Paddle 1 collision
+        if (
+          ball.vx < 0 &&
+          ball.x - ball.r <= p1.x + padW &&
+          ball.x + ball.r >= p1.x &&
+          ball.y + ball.r >= p1.y &&
+          ball.y - ball.r <= p1.y + padH
+        ) {
+          const hitOffset = (ball.y - (p1.y + padH / 2)) / (padH / 2);
+          const nextSpeed = Math.min(getMaxBallSpeed(), Math.hypot(ball.vx, ball.vy) * 1.05 + 0.15);
+          ball.vx = Math.abs(nextSpeed * Math.cos(hitOffset * 0.55));
+          ball.vy = nextSpeed * Math.sin(hitOffset * 0.55);
+          ball.x = p1.x + padW + ball.r + 1;
+          beep(540, 0.05);
+        }
+
+        // Paddle 2 collision
+        if (
+          ball.vx > 0 &&
+          ball.x + ball.r >= p2.x &&
+          ball.x - ball.r <= p2.x + padW &&
+          ball.y + ball.r >= p2.y &&
+          ball.y - ball.r <= p2.y + padH
+        ) {
+          const hitOffset = (ball.y - (p2.y + padH / 2)) / (padH / 2);
+          const nextSpeed = Math.min(getMaxBallSpeed(), Math.hypot(ball.vx, ball.vy) * 1.05 + 0.15);
+          ball.vx = -Math.abs(nextSpeed * Math.cos(hitOffset * 0.55));
+          ball.vy = nextSpeed * Math.sin(hitOffset * 0.55);
+          ball.x = p2.x - ball.r - 1;
+          beep(590, 0.05);
+        }
+
+        if (Math.abs(ball.vx) < 1.2) {
+          pongStuckFrames++;
+          if (pongStuckFrames > 40) {
+            ball.vx = (ball.x < W / 2 ? 1 : -1) * getBaseBallSpeed();
+            pongStuckFrames = 0;
+          }
+        } else {
+          pongStuckFrames = 0;
+        }
+
+        if (ball.x < -24) pongPointScored(2);
+        else if (ball.x > W + 24) pongPointScored(1);
+
+        if (activeMatch && activeMatch.game === 'pong' && isOnlineHost && matchRef) {
+          const now = performance.now();
+          if (now - lastPongSync > 55) {
+            lastPongSync = now;
+            matchRef.update({ running: pongRunning, bx: ball.x, by: ball.y, p1x: p1.x, p1y: p1.y });
+          }
+        }
+      }
+
+      // Draw court
+      pctx.fillStyle = '#0b2545';
+      pctx.fillRect(0, 0, W, H);
+      pctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      pctx.lineWidth = 3;
+      pctx.strokeRect(10, 10, W - 20, H - 20);
+      pctx.beginPath();
+      pctx.moveTo(W / 2, 10);
+      pctx.lineTo(W / 2, H - 10);
+      pctx.stroke();
+      pctx.fillStyle = 'rgba(255,255,255,0.65)';
+      pctx.fillRect(W / 2 - 3, H * 0.62, 6, H * 0.38 - 10);
+
+      // Paddles
+      pctx.fillStyle = '#e94560';
+      pctx.beginPath();
+      pctx.roundRect(p1.x, p1.y, padW, padH, 7);
+      pctx.fill();
+
+      pctx.fillStyle = '#4361ee';
+      pctx.beginPath();
+      pctx.roundRect(p2.x, p2.y, padW, padH, 7);
+      pctx.fill();
+
+      // Ball
+      pctx.fillStyle = '#ffd166';
+      pctx.beginPath();
+      pctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      pctx.fill();
+
+      requestAnimationFrame(updatePong);
+    }
+    requestAnimationFrame(updatePong);
+
+    // ---- Tug of War ----
+    let towPos = 0, towW1 = 0, towW2 = 0, towActive = false, towCd = null;
+    function startTow() {
+      if (matchLocked.tow) return;
+      clearInterval(towCd);
+      if (activeMatch && activeMatch.game === 'tow' && matchRef) {
+        if (activeMatch.role !== 'host') return;
+        let n = 3; towActive = false; matchRef.update({ pos: 0, active: false, status: `Get ready... ${n}` });
+        towCd = setInterval(() => {
+          n--;
+          if (n > 0) matchRef.update({ status: `Get ready... ${n}` });
+          else { clearInterval(towCd); towActive = true; matchRef.update({ active: true, status: 'PULL NOW!' }); beep(880, 0.14); }
+        }, 700);
+        return;
+      }
+      towPos = 0; towActive = false; document.getElementById('towRig').setAttribute('transform', 'translate(0,0)');
+      let n = 3; document.getElementById('towStatus').textContent = `Get ready... ${n}`;
+      towCd = setInterval(() => {
+        n--;
+        if (n > 0) document.getElementById('towStatus').textContent = `Get ready... ${n}`;
+        else { clearInterval(towCd); towActive = true; document.getElementById('towStatus').textContent = 'PULL NOW! SPAM TAP!'; beep(880, 0.14); }
+      }, 700);
+    }
+    function handleTowPointer(e, dir) { e.preventDefault(); pullTow(dir); }
+    function pullTow(dir) {
+      if (!towActive || matchLocked.tow) return;
+      if (activeMatch && activeMatch.game === 'tow' && matchRef) {
+        const myDir = activeMatch.role === 'host' ? -1 : 1;
+        matchRef.transaction(d => {
+          if (!d || !d.active || d.locked) return d;
+          d.pos = (d.pos || 0) + myDir * 7;
+          if (d.pos <= -100) { d.active = false; d.w1 = (d.w1 || 0) + 1; d.status = `🏆 ${myName} wins round!`; }
+          else if (d.pos >= 100) { d.active = false; d.w2 = (d.w2 || 0) + 1; d.status = '🏆 Opponent wins round!'; }
+          return d;
+        });
+        return;
+      }
+      towPos += dir * 7;
+      document.getElementById('towRig').setAttribute('transform', `translate(${towPos * 1.15},0)`);
+      if (towPos <= -100) { towActive = false; towW1++; document.getElementById('towW1').textContent = towW1; document.getElementById('towStatus').textContent = '🏆 Player 1 wins round!'; checkMatchWin('tow'); }
+      else if (towPos >= 100) { towActive = false; towW2++; document.getElementById('towW2').textContent = towW2; document.getElementById('towStatus').textContent = '🏆 Player 2 wins round!'; checkMatchWin('tow'); }
+    }
+
+    // ---- Keyboard ----
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (currentScreen === 'reaction' && e.code === 'Space') { e.preventDefault(); handleReactionClick('P1'); }
+      if (currentScreen === 'tow' && !e.repeat) {
+        if (e.code === 'KeyA') pullTow(-1);
+        if (e.code === 'KeyL') pullTow(1);
+      }
     });
-    window.addEventListener('keyup', e => keysHeld.delete(normKey(e)));
-
-    function loadStarterProject(name) {
-      if (name === 'gd') {
-        sprites = [
-          { id:'sp_1', name:'Sprite1', emoji:'🟩', x:90, y:215, startX:90, startY:215, vx:0, vy:0, dir:0, size:32, visible:true, sayText:'', script:[
-            { type:'whenFlag', cat:'events', label:'when 🚩 clicked', params:{} },
-            { type:'forever', cat:'control', label:'forever', params:{} },
-            { type:'gravityStep', cat:'sensing', label:'gravity () floor ()', params:{ force:0.65, floorY:215 } },
-            { type:'ifTouching', cat:'control', label:'if touching ()', params:{ name:'Spike' } },
-            { type:'resetSprite', cat:'operators', label:'go to start pos', params:{} },
-            { type:'playNote', cat:'sound', label:'play tone () Hz', params:{ freq:220, dur:0.1 } },
-            { type:'endBlock', cat:'control', label:'end', params:{} },
-            { type:'whenKey', cat:'events', label:'when [] key pressed', params:{ key:'space' } },
-            { type:'jumpStep', cat:'sensing', label:'jump () floor ()', params:{ power:12, floorY:215 } },
-            { type:'playNote', cat:'sound', label:'play tone () Hz', params:{ freq:560, dur:0.06 } }
-          ]},
-          { id:'sp_2', name:'Spike', emoji:'🔺', x:460, y:215, startX:460, startY:215, vx:0, vy:0, dir:0, size:32, visible:true, sayText:'', script:[
-            { type:'whenFlag', cat:'events', label:'when 🚩 clicked', params:{} },
-            { type:'forever', cat:'control', label:'forever', params:{} },
-            { type:'scrollLeft', cat:'operators', label:'scroll left ()', params:{ speed:5 } }
-          ]},
-          { id:'sp_3', name:'Coin', emoji:'🪙', x:350, y:145, startX:350, startY:145, vx:0, vy:0, dir:0, size:26, visible:true, sayText:'', script:[
-            { type:'whenFlag', cat:'events', label:'when 🚩 clicked', params:{} },
-            { type:'forever', cat:'control', label:'forever', params:{} },
-            { type:'scrollLeft', cat:'operators', label:'scroll left ()', params:{ speed:4 } },
-            { type:'ifTouching', cat:'control', label:'if touching ()', params:{ name:'Sprite1' } },
-            { type:'changeVar', cat:'variables', label:'change () by ()', params:{ name:'score', d:1 } },
-            { type:'playNote', cat:'sound', label:'play tone () Hz', params:{ freq:880, dur:0.07 } },
-            { type:'pickRandomX', cat:'operators', label:'go to random x (floor)', params:{ floorY:145 } },
-            { type:'endBlock', cat:'control', label:'end', params:{} }
-          ]}
-        ];
-        activeSpriteId = sprites[0].id; renderSprites(); renderScript(); renderInspector(); drawStage();
-      }
-    }
-
-    const canvas = document.getElementById('stage'), ctx = canvas.getContext('2d');
-    const SW = canvas.width, SH = canvas.height;
-    function touching(a, b) { return Math.abs(a.x-b.x) < (a.size+b.size)*0.45 && Math.abs(a.y-b.y) < (a.size+b.size)*0.45; }
-
-    function runSlice(sp, blocks) {
-      let skip = 0;
-      for (let i = 0; i < blocks.length; i++) {
-        const b = blocks[i], p = b.params || {};
-        if (['whenFlag','whenKey','whenClicked'].includes(b.type)) break;
-        if (b.type === 'endBlock') { if (skip > 0) skip--; continue; }
-        if (skip > 0) { if (['ifTouching','ifKeyHeld','ifVarAtLeast'].includes(b.type)) skip++; continue; }
-
-        if (b.type === 'moveSteps') { const r=(sp.dir||0)*Math.PI/180; sp.x+=Math.cos(r)*(Number(p.steps)||0); sp.y+=Math.sin(r)*(Number(p.steps)||0); }
-        else if (b.type === 'turnRight') sp.dir=(sp.dir||0)+(Number(p.deg)||0);
-        else if (b.type === 'turnLeft') sp.dir=(sp.dir||0)-(Number(p.deg)||0);
-        else if (b.type === 'goToXY') { sp.x=Number(p.x)||0; sp.y=Number(p.y)||0; }
-        else if (b.type === 'changeXBy') sp.x+=Number(p.dx)||0;
-        else if (b.type === 'bounceEdge') { if(sp.x<16||sp.x>SW-16)sp.dir=(sp.dir||0)+180; sp.x=Math.max(16,Math.min(SW-16,sp.x)); }
-        else if (b.type === 'say') sp.sayText=String(p.text||'');
-        else if (b.type === 'switchCostume') sp.emoji=String(p.emoji||'🟩');
-        else if (b.type === 'switchBackdrop') { backdrop=String(p.name||'backdrop1'); document.getElementById('backdropLabel').textContent=backdrop; }
-        else if (b.type === 'changeSize') sp.size=Math.max(8,sp.size+(Number(p.ds)||0));
-        else if (b.type === 'showHide') sp.visible=p.mode!=='hide';
-        else if (b.type === 'playNote') beep(p.freq||520, p.dur||0.08);
-        else if (b.type === 'stopSounds') soundMuted=p.mode==='off';
-        else if (b.type === 'waitTicks') { if (tick % Math.max(1,Number(p.n)||2) !== 0) return; }
-        else if (b.type === 'ifTouching') { const t=sprites.find(o=>o.name.toLowerCase()===String(p.name||'').toLowerCase()); if(!t||!touching(sp,t)) skip=1; }
-        else if (b.type === 'ifKeyHeld') { if(!keysHeld.has(String(p.key||'').toLowerCase())) skip=1; }
-        else if (b.type === 'resetTimer') startTime=performance.now();
-        else if (b.type === 'gravityStep') { const fl=Number(p.floorY)||215; sp.vy=(sp.vy||0)+(Number(p.force)||0.65); sp.y+=sp.vy; if(sp.y>=fl){sp.y=fl;sp.vy=0;} }
-        else if (b.type === 'jumpStep') { const fl=Number(p.floorY)||215; if(sp.y>=fl-2)sp.vy=-(Number(p.power)||12); }
-        else if (b.type === 'pickRandomX') { sp.x=SW+Math.random()*140; sp.y=Number(p.floorY)||145; }
-        else if (b.type === 'scrollLeft') { sp.x-=Number(p.speed)||5; if(sp.x<-20)sp.x=SW+20; }
-        else if (b.type === 'resetSprite') { sp.x=sp.startX; sp.y=sp.startY; sp.vx=0; sp.vy=0; }
-        else if (b.type === 'setVar') { vars[p.name||'score']=Number(p.val)||0; syncVars(); }
-        else if (b.type === 'changeVar') { const n=p.name||'score'; vars[n]=(Number(vars[n])||0)+(Number(p.d)||1); syncVars(); }
-        else if (b.type === 'ifVarAtLeast') { if((Number(vars[p.name||'score'])||0)<(Number(p.val)||10)) skip=1; }
-        else if (b.type === 'clearVars') { vars={}; syncVars(); }
-        else if (b.type === 'stopAll') { stopProject(); return; }
-      }
-    }
-    function syncVars() { document.getElementById('varsOut').textContent = JSON.stringify(vars); }
-
-    function startProject() {
-      vars = { score: 0 }; syncVars(); backdrop = 'backdrop1'; document.getElementById('backdropLabel').textContent = backdrop;
-      tick = 0; soundMuted = false; startTime = performance.now(); threads = [];
-      for (const sp of sprites) {
-        sp.x=sp.startX; sp.y=sp.startY; sp.vx=0; sp.vy=0; sp.sayText=''; sp.visible=true;
-        const flat = expandScript(sp.script);
-        const fIdx = flat.findIndex(b => b.type === 'forever');
-        if (fIdx !== -1) threads.push({ sp, loopBlocks: flat.slice(fIdx + 1) });
-        const sIdx = flat.findIndex(b => b.type === 'whenFlag');
-        if (sIdx !== -1 && (fIdx === -1 || sIdx < fIdx)) runSlice(sp, flat.slice(sIdx + 1, fIdx !== -1 ? fIdx : undefined));
-      }
-      running = true; document.getElementById('runStatus').textContent = 'Running! Press Space to jump.';
-      cancelAnimationFrame(raf); loop();
-    }
-    function stopProject() { running = false; cancelAnimationFrame(raf); drawStage(); }
-
-    canvas.addEventListener('pointerdown', e => {
-      if (!running) return;
-      const r = canvas.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * SW, y = ((e.clientY - r.top) / r.height) * SH;
-      for (const sp of sprites) {
-        if (Math.abs(sp.x - x) < sp.size && Math.abs(sp.y - y) < sp.size) {
-          const flat = expandScript(sp.script), idx = flat.findIndex(b => b.type === 'whenClicked');
-          if (idx !== -1) runSlice(sp, flat.slice(idx + 1));
-        }
-      }
-    });
-
-    function loop() {
-      if (!running) return;
-      tick++;
-      document.getElementById('timerOut').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
-      for (const t of threads) runSlice(t.sp, t.loopBlocks);
-      drawStage(); raf = requestAnimationFrame(loop);
-    }
-
-    function drawStage() {
-      const fills = { backdrop1:'#ffffff', sunset:'#fff7ed', grid:'#f8fafc', sky:'#f0f9ff' };
-      ctx.fillStyle = fills[backdrop] || '#ffffff'; ctx.fillRect(0, 0, SW, SH);
-      if (backdrop === 'grid') {
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-        for (let x=0;x<SW;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,SH);ctx.stroke();}
-        for (let y=0;y<SH;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(SW,y);ctx.stroke();}
-      }
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 232, SW, SH - 232);
-      ctx.fillStyle = '#4c97ff'; ctx.fillRect(0, 232, SW, 3);
-      for (const sp of sprites) {
-        if (!sp.visible) continue;
-        ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate((sp.dir || 0) * Math.PI / 180);
-        ctx.font = `${sp.size}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sp.emoji, 0, 0); ctx.restore();
-        if (sp.sayText) {
-          ctx.fillStyle = '#0f172a'; ctx.fillRect(sp.x - 32, sp.y - sp.size - 18, 64, 20);
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-          ctx.fillText(sp.sayText, sp.x, sp.y - sp.size - 4);
-        }
-      }
-    }
-
-    renderCatMenu(); renderPalette(); loadStarterProject('gd');
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
   </script>
-</body>
-</html>
+</body></html>
