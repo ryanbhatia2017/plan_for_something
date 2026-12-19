@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ryan's Scratch-Style Block Engine</title>
+  <title>Ryan's Scratch Studio (White + 50 Blocks)</title>
   <style>
     :root {
-      --bg: #0f1224;
-      --panel: #171c36;
-      --card: #21284a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --card: #f8fafc;
+      --border: #d8e0ec;
+      --text: #0f172a;
+      --muted: #526075;
       --events: #f59e0b;
       --motion: #3b82f6;
       --looks: #8b5cf6;
@@ -24,46 +25,64 @@
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
     header {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      padding: 10px 16px; background: #0a0d1b; border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 16px; background: #ffffff; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
     }
-    h1 { margin: 0; font-size: 1.2rem; }
-    h1 span { color: #e94560; }
+    h1 { margin: 0; font-size: 1.18rem; }
+    h1 span { color: #4361ee; }
     .btn {
       background: #4361ee; color: #fff; border: none; border-radius: 8px; padding: 7px 12px;
       font-weight: 700; cursor: pointer; font-size: 0.84rem;
     }
-    .btn:hover { opacity: 0.92; }
-    .btn.green { background: #1e9e5a; }
-    .btn.pink { background: #e94560; }
+    .btn:hover { filter: brightness(0.96); }
+    .btn.green { background: #16a34a; }
+    .btn.pink { background: #e11d48; }
     .btn.cyan { background: #0891b2; }
-    .btn.dark { background: #263156; }
+    .btn.light { background: #eef2f7; color: #0f172a; border: 1px solid var(--border); }
     .btn.tiny { padding: 4px 7px; font-size: 0.74rem; border-radius: 6px; }
-    .input {
-      background: #0d1226; color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    .input, select.param-select {
+      background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;
       border-radius: 6px; padding: 4px 7px; font-size: 0.82rem; font-weight: 700;
     }
     .layout {
-      display: grid; grid-template-columns: 280px 1fr 410px; gap: 10px; padding: 10px; flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 295px 1fr 410px; gap: 10px; padding: 10px; flex: 1; min-height: 0;
     }
-    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .layout { grid-template-columns: 1fr; } }
     .panel {
-      background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
-      padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: calc(100vh - 110px);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: calc(100vh - 114px);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .cat-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-    .cat-tab {
-      border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.74rem; font-weight: 800;
-      color: #fff; cursor: pointer; opacity: 0.75;
+
+    /* Button-triggered Dropdown */
+    .dd-wrap { position: relative; }
+    .dd-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 9px;
+      padding: 8px 11px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
     }
-    .cat-tab.active { opacity: 1; outline: 2px solid #fff; }
+    .dd-menu {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14); z-index: 40; padding: 5px;
+    }
+    .dd-menu.open { display: flex; flex-direction: column; gap: 2px; }
+    .dd-option {
+      display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+      background: transparent; border: none; border-radius: 7px; padding: 7px 9px;
+      font-weight: 700; font-size: 0.84rem; color: #0f172a; cursor: pointer;
+    }
+    .dd-option:hover { background: #f1f5f9; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
     .block-item {
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      padding: 7px 9px; border-radius: 8px; background: var(--card); cursor: pointer;
-      font-size: 0.82rem; font-weight: 700; border-left: 5px solid #3b82f6;
+      padding: 7px 9px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+      cursor: pointer; font-size: 0.82rem; font-weight: 700; border-left-width: 5px;
     }
     .block-card {
-      background: var(--card); border-radius: 9px; padding: 8px 10px;
-      border-left: 5px solid #3b82f6; display: flex; flex-direction: column; gap: 5px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 10px; border-left-width: 5px; display: flex; flex-direction: column; gap: 5px;
     }
     .cat-events { border-left-color: var(--events) !important; }
     .cat-motion { border-left-color: var(--motion) !important; }
@@ -73,89 +92,101 @@
     .cat-physics { border-left-color: var(--physics) !important; }
     .cat-vars { border-left-color: var(--vars) !important; }
     .cat-super { border-left-color: var(--super) !important; }
+    .cat-header { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 6px; color: var(--muted); }
+
     .block-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .block-params { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.76rem; color: var(--muted); }
-    .block-params input { width: 64px; }
+    .block-params .input { width: 72px; }
+    .combo-slot { display: inline-flex; align-items: center; gap: 3px; }
     .key-badge {
-      padding: 1px 5px; border-radius: 4px; background: #090d1c; border: 1px solid rgba(255,255,255,0.22);
-      color: #ffd166; font-size: 0.7rem; font-weight: 800;
+      padding: 1px 5px; border-radius: 4px; background: #fffbeb; border: 1px solid #f59e0b;
+      color: #92400e; font-size: 0.7rem; font-weight: 800;
     }
     canvas {
-      display: block; width: 100%; height: 270px; background: #0a0e1d;
-      border-radius: 10px; border: 2px solid rgba(255,255,255,0.14); cursor: pointer;
+      display: block; width: 100%; height: 270px; background: #ffffff;
+      border-radius: 10px; border: 2px solid var(--border); cursor: pointer;
     }
     .sprites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
     .sprite-card {
-      background: var(--card); border: 2px solid transparent; border-radius: 10px;
+      background: var(--card); border: 2px solid var(--border); border-radius: 10px;
       padding: 6px; text-align: center; cursor: pointer; font-size: 0.78rem; font-weight: 700;
     }
-    .sprite-card.active { border-color: #ffd166; background: #29335c; }
+    .sprite-card.active { border-color: #4361ee; background: #eef2ff; }
     .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .status {
-      background: rgba(0,0,0,0.32); padding: 7px 10px; border-radius: 8px;
+      background: #f1f5f9; border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px;
       font-size: 0.82rem; font-weight: 700; min-height: 34px; display: flex; align-items: center;
     }
     .muted { color: var(--muted); font-size: 0.78rem; }
     .quick-bar {
       display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-      padding: 7px 14px; background: #0b0f20; border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 7px 14px; background: #ffffff; border-top: 1px solid var(--border);
     }
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
       align-items: center; justify-content: center; z-index: 50; padding: 16px;
     }
     .modal-bg.show { display: flex; }
     .modal {
-      background: var(--panel); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
       padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Ryan's <span>Scratch-Style Block Engine</span></h1>
+    <h1>Ryan's <span>Scratch Studio</span> <span class="muted" style="font-weight:700;">(50 Blocks · White)</span></h1>
     <div class="row">
-      <button class="btn dark" onclick="loadStarterProject('gd')">⚡ Load GD Sprite Demo</button>
-      <button class="btn cyan" onclick="openPackModal()">📦 Pack Sprite Script → Super Block</button>
-      <button class="btn dark" onclick="openShareModal()">🔗 Export / Import</button>
-      <button class="btn green" onclick="startProject()">🚩 Green Flag (Run)</button>
+      <button class="btn light" onclick="loadStarterProject('gd')">⚡ Load GD Demo</button>
+      <button class="btn cyan" onclick="openPackModal()">📦 Pack → Super Block</button>
+      <button class="btn light" onclick="openShareModal()">🔗 Export / Import</button>
+      <button class="btn green" onclick="startProject()">🚩 Green Flag</button>
       <button class="btn pink" onclick="stopProject()">■ Stop</button>
     </div>
   </header>
 
   <div class="layout">
-    <!-- LEFT: Block Palette -->
+    <!-- LEFT: Button Dropdown Palette -->
     <div class="panel">
-      <div class="cat-tabs" id="catTabs"></div>
+      <div class="dd-wrap" id="catDdWrap">
+        <button type="button" class="dd-trigger" id="catDdBtn" onclick="toggleCatMenu(event)">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <span class="dot" id="catDdDot" style="background:#4361ee;"></span>
+            <span id="catDdLabel">All Blocks (50)</span>
+          </span>
+          <span>▾</span>
+        </button>
+        <div class="dd-menu" id="catDdMenu"></div>
+      </div>
       <div id="paletteArea" style="display:flex;flex-direction:column;gap:5px;"></div>
     </div>
 
-    <!-- MIDDLE: Active Sprite Script -->
+    <!-- MIDDLE: Active Sprite Script (No Up/Down Arrows) -->
     <div class="panel">
       <div class="row" style="justify-content:space-between;">
-        <strong style="color:#ffd166;">Script for: <span id="activeSpriteName">Player</span> (<span id="scriptCount">0</span> blocks)</strong>
-        <button class="btn dark tiny" onclick="clearActiveScript()">Clear Script</button>
+        <strong>Script: <span id="activeSpriteName">Player</span> (<span id="scriptCount">0</span> blocks)</strong>
+        <button class="btn light tiny" onclick="clearActiveScript()">Clear</button>
       </div>
       <div id="scriptArea" style="display:flex;flex-direction:column;gap:6px;"></div>
-      <div class="status" id="editorStatus">Click a block on the left (or press a bound key) to add it to this sprite!</div>
+      <div class="status" id="editorStatus">Click a block or press a hotkey. Slots support both dropdowns and custom typing.</div>
     </div>
 
-    <!-- RIGHT: Stage + Sprites -->
+    <!-- RIGHT: White Stage + Sprites -->
     <div class="panel">
       <div class="row" style="justify-content:space-between;">
-        <strong style="color:#ffd166;">Live Stage</strong>
-        <span class="muted">Score: <strong id="scoreOut" style="color:#ffd166;">0</strong> | Vars: <span id="varsOut">{}</span></span>
+        <strong>Stage</strong>
+        <span class="muted">Score: <strong id="scoreOut" style="color:#0f172a;">0</strong> | Vars: <span id="varsOut">{}</span></span>
       </div>
       <canvas id="stage" width="520" height="270"></canvas>
-      <div class="status" id="runStatus">Click 🚩 Green Flag (Run) to execute all sprites!</div>
+      <div class="status" id="runStatus">Hit 🚩 Green Flag to run sprites.</div>
 
       <div class="row" style="justify-content:space-between;margin-top:4px;">
-        <strong style="color:#ffd166;">Sprites</strong>
+        <strong>Sprites</strong>
         <button class="btn green tiny" onclick="addNewSprite()">+ Add Sprite</button>
       </div>
       <div class="sprites-grid" id="spritesGrid"></div>
-
-      <div id="spriteInspector" style="background:rgba(0,0,0,0.22);padding:8px;border-radius:8px;display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="spriteInspector" style="background:#f8fafc;border:1px solid var(--border);padding:8px;border-radius:8px;display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
 
@@ -166,9 +197,9 @@
     <div class="modal">
       <h3 style="margin:0;">⌨️ Bind Keyboard Key</h3>
       <p class="muted" id="bindTargetText" style="margin:0;"></p>
-      <div class="status" id="bindPreview" style="justify-content:center;color:#ffd166;font-size:1.1rem;">Press a key...</div>
+      <div class="status" id="bindPreview" style="justify-content:center;font-size:1.1rem;">Press a key...</div>
       <div class="row" style="justify-content:flex-end;">
-        <button class="btn dark" onclick="unbindCurrent()">Remove Key</button>
+        <button class="btn light" onclick="unbindCurrent()">Remove Key</button>
         <button class="btn pink" onclick="closeModal('bindModal')">Cancel</button>
       </div>
     </div>
@@ -178,11 +209,10 @@
   <div class="modal-bg" id="packModal">
     <div class="modal">
       <h3 style="margin:0;">📦 Pack into 1 Super Block</h3>
-      <p class="muted" style="margin:0;">Packs the active sprite's current script into a reusable block you can drop onto any sprite.</p>
-      <input id="superNameInput" class="input" placeholder="e.g. Gravity + Jump" maxlength="26" />
+      <input id="superNameInput" class="input" placeholder="e.g. GD Cube Combo" maxlength="26" />
       <div class="row" style="justify-content:flex-end;">
-        <button class="btn dark" onclick="closeModal('packModal')">Cancel</button>
-        <button class="btn cyan" onclick="saveSuperBlock()">Create Super Block</button>
+        <button class="btn light" onclick="closeModal('packModal')">Cancel</button>
+        <button class="btn cyan" onclick="saveSuperBlock()">Create</button>
       </div>
     </div>
   </div>
@@ -190,10 +220,10 @@
   <!-- Share Modal -->
   <div class="modal-bg" id="shareModal">
     <div class="modal">
-      <h3 style="margin:0;">🔗 Export / Import Project JSON</h3>
+      <h3 style="margin:0;">🔗 Export / Import JSON</h3>
       <textarea id="shareBox" class="input" rows="6" style="width:100%;font-family:monospace;"></textarea>
       <div class="row" style="justify-content:space-between;">
-        <button class="btn dark" onclick="navigator.clipboard?.writeText(document.getElementById('shareBox').value)">Copy</button>
+        <button class="btn light" onclick="navigator.clipboard?.writeText(document.getElementById('shareBox').value)">Copy</button>
         <div class="row">
           <button class="btn green" onclick="importProject()">Load</button>
           <button class="btn pink" onclick="closeModal('shareModal')">Close</button>
@@ -203,7 +233,6 @@
   </div>
 
   <script>
-    // ---- Categories & 40+ Executable Scratch-Style Blocks ----
     const CATS = [
       { id: 'events', label: 'Events', color: '#f59e0b' },
       { id: 'motion', label: 'Motion', color: '#3b82f6' },
@@ -212,68 +241,84 @@
       { id: 'control', label: 'Control', color: '#f97316' },
       { id: 'physics', label: 'Physics', color: '#10b981' },
       { id: 'vars', label: 'Vars', color: '#ef4444' },
-      { id: 'super', label: 'Super', color: '#06b6d4' }
+      { id: 'super', label: 'Super Blocks', color: '#06b6d4' }
     ];
 
     const BLOCK_DEFS = [
-      // Events
+      // Events (5)
       { type: 'onStart', cat: 'events', label: 'When 🚩 Clicked', params: {} },
-      { type: 'onKey', cat: 'events', label: 'When Key Pressed', params: { key: 'space' } },
+      { type: 'onKey', cat: 'events', label: 'When Key Pressed', params: { key: 'space' }, choices: { key: ['space', 'w', 'a', 's', 'd', 'up', 'down', 'left', 'right'] } },
       { type: 'onClick', cat: 'events', label: 'When Sprite Clicked', params: {} },
-      // Motion
-      { type: 'moveSteps', cat: 'motion', label: 'Move Steps', params: { steps: 10 } },
-      { type: 'turnRight', cat: 'motion', label: 'Turn Right (deg)', params: { deg: 15 } },
-      { type: 'turnLeft', cat: 'motion', label: 'Turn Left (deg)', params: { deg: 15 } },
+      { type: 'onBackdrop', cat: 'events', label: 'When Stage Theme Is', params: { theme: 'day' }, choices: { theme: ['day', 'sunset', 'night', 'grid'] } },
+      { type: 'onScoreReach', cat: 'events', label: 'When Score >=', params: { target: 10 }, choices: { target: [5, 10, 20, 50] } },
+
+      // Motion (12)
+      { type: 'moveSteps', cat: 'motion', label: 'Move Steps', params: { steps: 10 }, choices: { steps: [5, 10, 20, 40] } },
+      { type: 'turnRight', cat: 'motion', label: 'Turn Right (deg)', params: { deg: 15 }, choices: { deg: [15, 45, 90, 180] } },
+      { type: 'turnLeft', cat: 'motion', label: 'Turn Left (deg)', params: { deg: 15 }, choices: { deg: [15, 45, 90, 180] } },
       { type: 'goToXY', cat: 'motion', label: 'Go to X, Y', params: { x: 100, y: 180 } },
-      { type: 'changeX', cat: 'motion', label: 'Change X by', params: { dx: 8 } },
-      { type: 'changeY', cat: 'motion', label: 'Change Y by', params: { dy: -8 } },
+      { type: 'goToRandom', cat: 'motion', label: 'Go to Random Position', params: {} },
+      { type: 'glideToXY', cat: 'motion', label: 'Glide / Snap to X, Y', params: { x: 260, y: 135 } },
+      { type: 'changeX', cat: 'motion', label: 'Change X by', params: { dx: 8 }, choices: { dx: [-12, -6, 6, 12] } },
+      { type: 'changeY', cat: 'motion', label: 'Change Y by', params: { dy: -8 }, choices: { dy: [-12, -6, 6, 12] } },
       { type: 'setX', cat: 'motion', label: 'Set X to', params: { x: 100 } },
       { type: 'setY', cat: 'motion', label: 'Set Y to', params: { y: 180 } },
-      { type: 'pointDir', cat: 'motion', label: 'Point in Direction', params: { deg: 0 } },
+      { type: 'pointDir', cat: 'motion', label: 'Point in Direction', params: { deg: 0 }, choices: { deg: [0, 90, 180, -90] } },
       { type: 'bounceEdge', cat: 'motion', label: 'If On Edge, Bounce', params: {} },
-      // Looks
-      { type: 'say', cat: 'looks', label: 'Say Text', params: { text: 'Hi!' } },
-      { type: 'setColor', cat: 'looks', label: 'Set Color', params: { hex: '#2ecc71' } },
-      { type: 'setSize', cat: 'looks', label: 'Set Size', params: { size: 34 } },
-      { type: 'changeSize', cat: 'looks', label: 'Change Size by', params: { ds: 4 } },
-      { type: 'setEmoji', cat: 'looks', label: 'Switch Costume Emoji', params: { emoji: '🟩' } },
-      { type: 'showSprite', cat: 'looks', label: 'Show Sprite', params: {} },
-      { type: 'hideSprite', cat: 'looks', label: 'Hide Sprite', params: {} },
-      // Sound
-      { type: 'playBeep', cat: 'sound', label: 'Play Beep (Hz, sec)', params: { freq: 520, dur: 0.08 } },
-      // Control
+
+      // Looks (8)
+      { type: 'say', cat: 'looks', label: 'Say Text', params: { text: 'Hi!' }, choices: { text: ['Hi!', 'Jump!', 'Nice!', 'Watch out!'] } },
+      { type: 'clearSay', cat: 'looks', label: 'Clear Speech Bubble', params: {} },
+      { type: 'setColor', cat: 'looks', label: 'Set Tint Color', params: { hex: '#16a34a' }, choices: { hex: ['#16a34a', '#2563eb', '#e11d48', '#d97706', '#7c3aed'] } },
+      { type: 'setSize', cat: 'looks', label: 'Set Size', params: { size: 34 }, choices: { size: [20, 32, 48, 64] } },
+      { type: 'changeSize', cat: 'looks', label: 'Change Size by', params: { ds: 4 }, choices: { ds: [-8, -4, 4, 8] } },
+      { type: 'setEmoji', cat: 'looks', label: 'Switch Costume Emoji', params: { emoji: '🟩' }, choices: { emoji: ['🟩', '🟦', '🟥', '🔺', '🪙', '⭐', '👾', '🚀'] } },
+      { type: 'setTheme', cat: 'looks', label: 'Switch Stage Theme', params: { theme: 'day' }, choices: { theme: ['day', 'sunset', 'night', 'grid'] } },
+      { type: 'toggleVis', cat: 'looks', label: 'Set Visibility', params: { mode: 'show' }, choices: { mode: ['show', 'hide'] } },
+
+      // Sound (3)
+      { type: 'playBeep', cat: 'sound', label: 'Play Tone (Hz)', params: { freq: 520, dur: 0.08 }, choices: { freq: [220, 440, 520, 660, 880] } },
+      { type: 'playCoinChime', cat: 'sound', label: 'Play Coin Chime', params: { pitch: 1 }, choices: { pitch: [0.8, 1, 1.25, 1.5] } },
+      { type: 'muteToggle', cat: 'sound', label: 'Audio Mode', params: { mode: 'on' }, choices: { mode: ['on', 'off'] } },
+
+      // Control (8)
       { type: 'forever', cat: 'control', label: 'Forever Loop (tick)', params: {} },
-      { type: 'waitSec', cat: 'control', label: 'Wait (sec)', params: { sec: 0.5 } },
-      { type: 'repeat', cat: 'control', label: 'Repeat (times)', params: { times: 3 } },
-      { type: 'ifTouching', cat: 'control', label: 'If Touching Sprite', params: { name: 'Spike' } },
+      { type: 'waitFrames', cat: 'control', label: 'Skip Every N Ticks', params: { n: 2 }, choices: { n: [2, 3, 5, 10] } },
+      { type: 'repeatCount', cat: 'control', label: 'Pulse Size (times)', params: { times: 2 }, choices: { times: [1, 2, 3, 5] } },
+      { type: 'ifTouching', cat: 'control', label: 'If Touching Sprite', params: { name: 'Spike' }, choices: { name: ['Player', 'Spike', 'Coin'] } },
       { type: 'ifEdge', cat: 'control', label: 'If Touching Edge', params: {} },
-      { type: 'endBlock', cat: 'control', label: 'End (If / Repeat)', params: {} },
+      { type: 'ifKeyDown', cat: 'control', label: 'If Key Held', params: { key: 'right' }, choices: { key: ['space', 'w', 'a', 's', 'd', 'up', 'down', 'left', 'right'] } },
+      { type: 'endBlock', cat: 'control', label: 'End (If Block)', params: {} },
       { type: 'stopAll', cat: 'control', label: 'Stop All', params: {} },
-      // Physics / Arcade
-      { type: 'gravity', cat: 'physics', label: 'Apply Gravity', params: { force: 0.65, floorY: 225 } },
-      { type: 'jump', cat: 'physics', label: 'Jump (Power)', params: { power: 12, floorY: 225 } },
+
+      // Physics / Arcade (8)
+      { type: 'gravity', cat: 'physics', label: 'Apply Gravity', params: { force: 0.65, floorY: 215 } },
+      { type: 'jump', cat: 'physics', label: 'Jump (Power)', params: { power: 12, floorY: 215 }, choices: { power: [8, 12, 15, 18] } },
       { type: 'setVel', cat: 'physics', label: 'Set Velocity (vx, vy)', params: { vx: 0, vy: 0 } },
-      { type: 'autoScroll', cat: 'physics', label: 'Auto-Scroll Left (wrap)', params: { speed: 5 } },
+      { type: 'addVel', cat: 'physics', label: 'Add Velocity (vx, vy)', params: { vx: 1, vy: 0 } },
+      { type: 'autoScroll', cat: 'physics', label: 'Auto-Scroll Left (wrap)', params: { speed: 5 }, choices: { speed: [2, 5, 8, 12] } },
+      { type: 'autoScrollRight', cat: 'physics', label: 'Auto-Scroll Right (wrap)', params: { speed: 5 }, choices: { speed: [2, 5, 8, 12] } },
+      { type: 'clampStage', cat: 'physics', label: 'Keep Inside Stage', params: {} },
       { type: 'resetPos', cat: 'physics', label: 'Reset to Start Pos', params: {} },
-      // Variables & Score
-      { type: 'setScore', cat: 'vars', label: 'Set Score', params: { val: 0 } },
-      { type: 'changeScore', cat: 'vars', label: 'Change Score by', params: { d: 1 } },
-      { type: 'setVar', cat: 'vars', label: 'Set Variable', params: { name: 'hp', val: 3 } },
-      { type: 'changeVar', cat: 'vars', label: 'Change Variable by', params: { name: 'hp', d: -1 } }
+
+      // Variables & Score (6)
+      { type: 'setScore', cat: 'vars', label: 'Set Score', params: { val: 0 }, choices: { val: [0, 5, 10] } },
+      { type: 'changeScore', cat: 'vars', label: 'Change Score by', params: { d: 1 }, choices: { d: [-1, 1, 2, 5] } },
+      { type: 'setVar', cat: 'vars', label: 'Set Variable', params: { name: 'hp', val: 3 }, choices: { name: ['hp', 'lives', 'speed', 'coins'] } },
+      { type: 'changeVar', cat: 'vars', label: 'Change Variable by', params: { name: 'hp', d: -1 }, choices: { name: ['hp', 'lives', 'speed', 'coins'] } },
+      { type: 'resetVars', cat: 'vars', label: 'Reset All Variables', params: {} },
+      { type: 'winIfScore', cat: 'vars', label: 'Stop & Announce If Score >=', params: { target: 15 }, choices: { target: [5, 10, 15, 25] } }
     ];
 
-    let activeCat = 'events';
+    let activeCat = 'all';
     let superBlocks = JSON.parse(localStorage.getItem('ryan_scratch_super_v1') || '[]');
     let hotkeys = JSON.parse(localStorage.getItem('ryan_scratch_keys_v1') || '{"j":"jump","g":"gravity","m":"moveSteps","b":"playBeep"}');
-    let sprites = [];
-    let activeSpriteId = null;
-    let bindingBlockId = null;
-
-    // Runtime state
-    let running = false, raf = null, score = 0, vars = {}, keysHeld = new Set(), actx = null;
-    let threads = [];
+    let sprites = [], activeSpriteId = null, bindingBlockId = null;
+    let running = false, raf = null, score = 0, vars = {}, stageTheme = 'day', tickCount = 0;
+    let keysHeld = new Set(), actx = null, soundEnabled = true, threads = [];
 
     function beep(freq = 440, dur = 0.08) {
+      if (!soundEnabled) return;
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume().catch(() => {});
       const o = actx.createOscillator(), g = actx.createGain();
@@ -288,7 +333,6 @@
     }
     function getActiveSprite() { return sprites.find(s => s.id === activeSpriteId) || sprites[0]; }
     function getBoundKey(id) { return Object.keys(hotkeys).find(k => hotkeys[k] === id) || ''; }
-
     function expandScript(list) {
       const out = [];
       for (const b of list) {
@@ -298,28 +342,64 @@
       return out;
     }
 
-    // ---- Render UI ----
-    function renderCatTabs() {
-      document.getElementById('catTabs').innerHTML = CATS.map(c =>
-        `<button class="cat-tab ${activeCat === c.id ? 'active' : ''}" style="background:${c.color}" onclick="activeCat='${c.id}';renderCatTabs();renderPalette();">${c.label}</button>`
-      ).join('');
+    function toggleCatMenu(e) {
+      e.stopPropagation();
+      document.getElementById('catDdMenu').classList.toggle('open');
     }
+    document.addEventListener('click', () => document.getElementById('catDdMenu').classList.remove('open'));
+
+    function renderCatMenu() {
+      const menu = document.getElementById('catDdMenu');
+      const options = [{ id: 'all', label: `All Blocks (${BLOCK_DEFS.length})`, color: '#4361ee' }, ...CATS];
+      menu.innerHTML = options.map(o =>
+        `<button type="button" class="dd-option" onclick="selectCat('${o.id}','${o.label}','${o.color}')">
+          <span class="dot" style="background:${o.color};"></span>${o.label}
+        </button>`
+      ).join('');
+      const cur = options.find(o => o.id === activeCat) || options[0];
+      document.getElementById('catDdLabel').textContent = cur.label;
+      document.getElementById('catDdDot').style.background = cur.color;
+    }
+    function selectCat(id, label, color) {
+      activeCat = id;
+      document.getElementById('catDdLabel').textContent = label;
+      document.getElementById('catDdDot').style.background = color;
+      document.getElementById('catDdMenu').classList.remove('open');
+      renderPalette();
+    }
+
     function renderPalette() {
       const p = document.getElementById('paletteArea');
-      if (activeCat === 'super') {
-        p.innerHTML = !superBlocks.length
-          ? '<p class="muted">No Super Blocks yet. Build a script on a sprite and click <strong>📦 Pack</strong>!</p>'
-          : superBlocks.map(sb => {
-              const k = getBoundKey(sb.id);
-              return `<div class="block-item cat-super" onclick="addBlock('${sb.id}')">
-                <span>📦 ${sb.label} <span class="muted">(${sb.blocks.length})</span></span>
-                <span style="display:flex;gap:3px;align-items:center;">
-                  ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
-                  <button class="btn dark tiny" onclick="event.stopPropagation();openBindModal('${sb.id}','${sb.label}')">⌨️</button>
-                  <button class="btn pink tiny" onclick="event.stopPropagation();deleteSuperBlock('${sb.id}')">✕</button>
-                </span>
-              </div>`;
-            }).join('');
+      const supersHtml = superBlocks.length
+        ? superBlocks.map(sb => {
+            const k = getBoundKey(sb.id);
+            return `<div class="block-item cat-super" onclick="addBlock('${sb.id}')">
+              <span>📦 ${sb.label} <span class="muted">(${sb.blocks.length})</span></span>
+              <span style="display:flex;gap:3px;align-items:center;">
+                ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
+                <button class="btn light tiny" onclick="event.stopPropagation();openBindModal('${sb.id}','${sb.label}')">⌨️</button>
+                <button class="btn pink tiny" onclick="event.stopPropagation();deleteSuperBlock('${sb.id}')">✕</button>
+              </span>
+            </div>`;
+          }).join('')
+        : '<p class="muted">No Super Blocks yet. Click "Pack → Super Block".</p>';
+
+      if (activeCat === 'super') { p.innerHTML = supersHtml; }
+      else if (activeCat === 'all') {
+        const groups = CATS.filter(c => c.id !== 'super').map(c => {
+          const items = BLOCK_DEFS.filter(b => b.cat === c.id).map(b => {
+            const k = getBoundKey(b.type);
+            return `<div class="block-item cat-${b.cat}" onclick="addBlock('${b.type}')">
+              <span>${b.label}</span>
+              <span style="display:flex;gap:3px;align-items:center;">
+                ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
+                <button class="btn light tiny" onclick="event.stopPropagation();openBindModal('${b.type}','${b.label}')">⌨️</button>
+              </span>
+            </div>`;
+          }).join('');
+          return `<div class="cat-header">${c.label}</div>${items}`;
+        }).join('');
+        p.innerHTML = `${groups}<div class="cat-header">Super Blocks</div>${supersHtml}`;
       } else {
         p.innerHTML = BLOCK_DEFS.filter(b => b.cat === activeCat).map(b => {
           const k = getBoundKey(b.type);
@@ -327,21 +407,23 @@
             <span>${b.label}</span>
             <span style="display:flex;gap:3px;align-items:center;">
               ${k ? `<span class="key-badge">${k.toUpperCase()}</span>` : ''}
-              <button class="btn dark tiny" onclick="event.stopPropagation();openBindModal('${b.type}','${b.label}')">⌨️</button>
+              <button class="btn light tiny" onclick="event.stopPropagation();openBindModal('${b.type}','${b.label}')">⌨️</button>
             </span>
           </div>`;
         }).join('');
       }
       renderQuickBar();
     }
+
     function renderQuickBar() {
       const all = [...BLOCK_DEFS, ...superBlocks.map(s => ({ type: s.id, label: s.label }))];
-      document.getElementById('quickBar').innerHTML = '<span class="muted" style="font-weight:700;">Pinned Hotkeys:</span>' +
+      document.getElementById('quickBar').innerHTML = '<span class="muted" style="font-weight:700;">Hotkeys:</span>' +
         Object.entries(hotkeys).map(([k, id]) => {
           const d = all.find(x => x.type === id);
-          return d ? `<button class="btn dark tiny" onclick="addBlock('${id}')"><span class="key-badge">${k.toUpperCase()}</span> ${d.label}</button>` : '';
+          return d ? `<button class="btn light tiny" onclick="addBlock('${id}')"><span class="key-badge">${k.toUpperCase()}</span> ${d.label}</button>` : '';
         }).join('');
     }
+
     function renderSprites() {
       document.getElementById('spritesGrid').innerHTML = sprites.map(s =>
         `<div class="sprite-card ${s.id === activeSpriteId ? 'active' : ''}" onclick="activeSpriteId='${s.id}';renderSprites();renderScript();renderInspector();">
@@ -350,6 +432,7 @@
         </div>`
       ).join('');
     }
+
     function renderInspector() {
       const s = getActiveSprite(); if (!s) return;
       document.getElementById('spriteInspector').innerHTML = `
@@ -359,338 +442,282 @@
           <button class="btn pink tiny" onclick="deleteActiveSprite()">Delete</button>
         </div>
         <div class="row muted">
-          X:<input class="input" style="width:52px;" type="number" value="${Math.round(s.x)}" onchange="getActiveSprite().x=Number(this.value);getActiveSprite().startX=Number(this.value);drawStage();" />
-          Y:<input class="input" style="width:52px;" type="number" value="${Math.round(s.y)}" onchange="getActiveSprite().y=Number(this.value);getActiveSprite().startY=Number(this.value);drawStage();" />
-          Size:<input class="input" style="width:48px;" type="number" value="${s.size}" onchange="getActiveSprite().size=Number(this.value);drawStage();" />
+          X:<input class="input" style="width:54px;" type="number" value="${Math.round(s.x)}" onchange="getActiveSprite().x=Number(this.value);getActiveSprite().startX=Number(this.value);drawStage();" />
+          Y:<input class="input" style="width:54px;" type="number" value="${Math.round(s.y)}" onchange="getActiveSprite().y=Number(this.value);getActiveSprite().startY=Number(this.value);drawStage();" />
+          Size:<input class="input" style="width:50px;" type="number" value="${s.size}" onchange="getActiveSprite().size=Number(this.value);drawStage();" />
         </div>`;
     }
+
     function renderScript() {
       const s = getActiveSprite(); if (!s) return;
       document.getElementById('activeSpriteName').textContent = s.name;
       document.getElementById('scriptCount').textContent = s.script.length;
       const area = document.getElementById('scriptArea');
-      if (!s.script.length) {
-        area.innerHTML = '<p class="muted">No blocks on this sprite yet. Click blocks on the left!</p>';
-        return;
-      }
+      if (!s.script.length) { area.innerHTML = '<p class="muted">No blocks on this sprite yet.</p>'; return; }
+
       area.innerHTML = s.script.map((b, i) => {
-        const paramsHtml = Object.entries(b.params || {}).map(([k, v]) =>
-          `<label>${k}: <input class="input" value="${v}" onchange="updateParam(${i},'${k}',this.value)" /></label>`
-        ).join('');
+        const def = BLOCK_DEFS.find(d => d.type === b.type);
+        const paramsHtml = Object.entries(b.params || {}).map(([k, v]) => {
+          const choices = def?.choices?.[k];
+          if (choices) {
+            const opts = choices.map(c => `<option value="${c}" ${String(c)===String(v)?'selected':''}>${c}</option>`).join('');
+            return `<span class="combo-slot"><label>${k}:</label>
+              <select class="param-select" onchange="updateParam(${i},'${k}',this.value)">${opts}</select>
+              <input class="input" value="${v}" onchange="updateParam(${i},'${k}',this.value)" />
+            </span>`;
+          }
+          return `<label>${k}: <input class="input" value="${v}" onchange="updateParam(${i},'${k}',this.value)" /></label>`;
+        }).join('');
+
         return `<div class="block-card cat-${b.cat}">
           <div class="block-head">
             <strong>${b.isSuper ? '📦 ' : ''}${b.label}</strong>
             <div class="row">
               ${b.isSuper ? `<button class="btn cyan tiny" onclick="unpackBlock(${i})">Unpack</button>` : ''}
-              <button class="btn dark tiny" onclick="moveBlock(${i},-1)">↑</button>
-              <button class="btn dark tiny" onclick="moveBlock(${i},1)">↓</button>
               <button class="btn pink tiny" onclick="removeBlock(${i})">✕</button>
             </div>
           </div>
-          ${b.isSuper ? `<div class="muted">Contains ${b.blocks.length} executable blocks</div>` : (paramsHtml ? `<div class="block-params">${paramsHtml}</div>` : '')}
+          ${b.isSuper ? `<div class="muted">Contains ${b.blocks.length} blocks</div>` : (paramsHtml ? `<div class="block-params">${paramsHtml}</div>` : '')}
         </div>`;
       }).join('');
     }
 
-    // ---- Editing Actions ----
     function addBlock(id) {
       const s = getActiveSprite(); if (!s) return;
       const def = BLOCK_DEFS.find(b => b.type === id);
-      if (def) {
-        s.script.push({ type: def.type, cat: def.cat, label: def.label, params: { ...def.params } });
-        document.getElementById('editorStatus').textContent = `Added "${def.label}" to ${s.name}.`;
-      } else {
+      if (def) s.script.push({ type: def.type, cat: def.cat, label: def.label, params: { ...def.params } });
+      else {
         const sb = superBlocks.find(x => x.id === id); if (!sb) return;
         s.script.push({ id: sb.id, isSuper: true, cat: 'super', label: sb.label, blocks: JSON.parse(JSON.stringify(sb.blocks)) });
-        document.getElementById('editorStatus').textContent = `Added Super Block "${sb.label}" (${sb.blocks.length} blocks) to ${s.name}!`;
       }
       renderScript();
     }
-    function unpackBlock(i) {
-      const s = getActiveSprite(); const b = s.script[i];
-      if (!b || !b.isSuper) return;
-      s.script.splice(i, 1, ...JSON.parse(JSON.stringify(b.blocks)));
-      renderScript();
-    }
+    function unpackBlock(i) { const s = getActiveSprite(), b = s.script[i]; if (!b?.isSuper) return; s.script.splice(i, 1, ...JSON.parse(JSON.stringify(b.blocks))); renderScript(); }
     function updateParam(i, k, v) {
       const n = Number(v);
-      getActiveSprite().script[i].params[k] = (v !== '' && !isNaN(n) && k !== 'text' && k !== 'hex' && k !== 'key' && k !== 'name' && k !== 'emoji') ? n : v;
-    }
-    function moveBlock(i, d) {
-      const sc = getActiveSprite().script, j = i + d;
-      if (j < 0 || j >= sc.length) return;
-      [sc[i], sc[j]] = [sc[j], sc[i]]; renderScript();
+      getActiveSprite().script[i].params[k] = (v !== '' && !isNaN(n) && !['text','hex','key','name','emoji','theme','mode'].includes(k)) ? n : v;
+      renderScript();
     }
     function removeBlock(i) { getActiveSprite().script.splice(i, 1); renderScript(); }
     function clearActiveScript() { getActiveSprite().script = []; renderScript(); }
 
     function addNewSprite() {
-      const sp = { id: 'sp_' + Date.now(), name: 'Sprite' + (sprites.length + 1), emoji: '⭐', x: 260, y: 140, startX: 260, startY: 140, vx: 0, vy: 0, dir: 0, size: 32, color: '#3b82f6', visible: true, sayText: '', script: [] };
-      sprites.push(sp); activeSpriteId = sp.id;
-      renderSprites(); renderScript(); renderInspector(); drawStage();
+      const sp = { id:'sp_'+Date.now(), name:'Sprite'+(sprites.length+1), emoji:'⭐', x:260, y:140, startX:260, startY:140, vx:0, vy:0, dir:0, size:32, color:'#2563eb', visible:true, sayText:'', script:[] };
+      sprites.push(sp); activeSpriteId = sp.id; renderSprites(); renderScript(); renderInspector(); drawStage();
     }
     function deleteActiveSprite() {
       if (sprites.length <= 1) return alert('Keep at least 1 sprite!');
-      sprites = sprites.filter(s => s.id !== activeSpriteId);
-      activeSpriteId = sprites[0].id;
+      sprites = sprites.filter(s => s.id !== activeSpriteId); activeSpriteId = sprites[0].id;
       renderSprites(); renderScript(); renderInspector(); drawStage();
     }
 
-    // ---- Super Blocks ----
-    function openPackModal() {
-      if (!getActiveSprite().script.length) return alert('Add blocks to this sprite first!');
-      document.getElementById('superNameInput').value = '';
-      document.getElementById('packModal').classList.add('show');
-    }
+    function openPackModal() { if (!getActiveSprite().script.length) return alert('Add blocks first!'); document.getElementById('superNameInput').value = ''; document.getElementById('packModal').classList.add('show'); }
     function saveSuperBlock() {
-      const name = document.getElementById('superNameInput').value.trim();
-      if (!name) return;
-      const flat = expandScript(getActiveSprite().script);
-      superBlocks.push({ id: 'sb_' + Date.now(), label: name, blocks: flat });
-      savePrefs(); activeCat = 'super'; renderCatTabs(); renderPalette(); closeModal('packModal');
-      document.getElementById('editorStatus').textContent = `Packed ${flat.length} blocks into Super Block "${name}"!`;
+      const name = document.getElementById('superNameInput').value.trim(); if (!name) return;
+      superBlocks.push({ id:'sb_'+Date.now(), label:name, blocks:expandScript(getActiveSprite().script) });
+      savePrefs(); selectCat('super', 'Super Blocks', '#06b6d4'); closeModal('packModal');
     }
-    function deleteSuperBlock(id) {
-      superBlocks = superBlocks.filter(s => s.id !== id);
-      Object.keys(hotkeys).forEach(k => { if (hotkeys[k] === id) delete hotkeys[k]; });
-      savePrefs(); renderPalette();
+    function deleteSuperBlock(id) { superBlocks = superBlocks.filter(s=>s.id!==id); Object.keys(hotkeys).forEach(k=>{if(hotkeys[k]===id)delete hotkeys[k];}); savePrefs(); renderPalette(); }
+
+    function openBindModal(id, label) { bindingBlockId=id; document.getElementById('bindTargetText').textContent=`Key for "${label}":`; document.getElementById('bindPreview').textContent='Press a key...'; document.getElementById('bindModal').classList.add('show'); }
+    function unbindCurrent() { Object.keys(hotkeys).forEach(k=>{if(hotkeys[k]===bindingBlockId)delete hotkeys[k];}); savePrefs(); renderPalette(); closeModal('bindModal'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); if (id==='bindModal') bindingBlockId=null; }
+    function openShareModal() { document.getElementById('shareBox').value = JSON.stringify({ sprites, superBlocks, hotkeys }); document.getElementById('shareModal').classList.add('show'); }
+    function importProject() {
+      try { const d = JSON.parse(document.getElementById('shareBox').value); if(Array.isArray(d.sprites)){sprites=d.sprites;activeSpriteId=sprites[0]?.id;} if(Array.isArray(d.superBlocks))superBlocks=d.superBlocks; if(d.hotkeys)hotkeys=d.hotkeys; savePrefs(); renderPalette(); renderSprites(); renderScript(); renderInspector(); drawStage(); closeModal('shareModal'); } catch { alert('Invalid JSON'); }
     }
 
-    // ---- Keybinds ----
-    function openBindModal(id, label) {
-      bindingBlockId = id;
-      document.getElementById('bindTargetText').textContent = `Press a single letter/number for "${label}":`;
-      document.getElementById('bindPreview').textContent = 'Waiting for key...';
-      document.getElementById('bindModal').classList.add('show');
+    function normalizeKeyEvent(e) {
+      if (e.code === 'Space') return 'space';
+      if (e.key === 'ArrowUp') return 'up';
+      if (e.key === 'ArrowDown') return 'down';
+      if (e.key === 'ArrowLeft') return 'left';
+      if (e.key === 'ArrowRight') return 'right';
+      return e.key.toLowerCase();
     }
-    function unbindCurrent() {
-      Object.keys(hotkeys).forEach(k => { if (hotkeys[k] === bindingBlockId) delete hotkeys[k]; });
-      savePrefs(); renderPalette(); closeModal('bindModal');
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove('show'); if (id === 'bindModal') bindingBlockId = null; }
 
     window.addEventListener('keydown', e => {
       if (bindingBlockId) {
         e.preventDefault(); const k = e.key.toLowerCase();
-        if (k.length === 1 && /[a-z0-9]/.test(k)) {
-          Object.keys(hotkeys).forEach(old => { if (hotkeys[old] === bindingBlockId) delete hotkeys[old]; });
-          hotkeys[k] = bindingBlockId; savePrefs(); renderPalette();
-          document.getElementById('bindPreview').textContent = `Bound to [ ${k.toUpperCase()} ]!`;
-          setTimeout(() => closeModal('bindModal'), 350);
-        }
+        if (k.length===1 && /[a-z0-9]/.test(k)) { Object.keys(hotkeys).forEach(o=>{if(hotkeys[o]===bindingBlockId)delete hotkeys[o];}); hotkeys[k]=bindingBlockId; savePrefs(); renderPalette(); document.getElementById('bindPreview').textContent=`Bound to [ ${k.toUpperCase()} ]!`; setTimeout(()=>closeModal('bindModal'),350); }
         return;
       }
       const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      const k = e.code === 'Space' ? 'space' : e.key.toLowerCase();
+      if (tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+      const k = normalizeKeyEvent(e);
       keysHeld.add(k);
       if (running) {
-        if (k === 'space') e.preventDefault();
+        if (k==='space') e.preventDefault();
         for (const sp of sprites) {
           const flat = expandScript(sp.script);
-          for (let i = 0; i < flat.length; i++) {
-            if (flat[i].type === 'onKey' && String(flat[i].params.key || '').toLowerCase() === k) {
-              runBlockSlice(sp, flat.slice(i + 1));
-            }
-          }
+          for (let i=0;i<flat.length;i++) if (flat[i].type==='onKey' && String(flat[i].params.key||'').toLowerCase()===k) runBlockSlice(sp, flat.slice(i+1));
         }
-      } else if (!e.repeat && hotkeys[k]) {
-        e.preventDefault(); addBlock(hotkeys[k]);
-      }
+      } else if (!e.repeat && hotkeys[k]) { e.preventDefault(); addBlock(hotkeys[k]); }
     });
-    window.addEventListener('keyup', e => { const k = e.code === 'Space' ? 'space' : e.key.toLowerCase(); keysHeld.delete(k); });
+    window.addEventListener('keyup', e => keysHeld.delete(normalizeKeyEvent(e)));
 
-    // ---- Share ----
-    function openShareModal() {
-      document.getElementById('shareBox').value = JSON.stringify({ sprites, superBlocks, hotkeys });
-      document.getElementById('shareModal').classList.add('show');
-    }
-    function importProject() {
-      try {
-        const d = JSON.parse(document.getElementById('shareBox').value);
-        if (Array.isArray(d.sprites)) { sprites = d.sprites; activeSpriteId = sprites[0]?.id; }
-        if (Array.isArray(d.superBlocks)) superBlocks = d.superBlocks;
-        if (d.hotkeys) hotkeys = d.hotkeys;
-        savePrefs(); renderPalette(); renderSprites(); renderScript(); renderInspector(); drawStage(); closeModal('shareModal');
-      } catch { alert('Invalid JSON'); }
-    }
-
-    // ---- Starter Project (GD-style Multi-Sprite Demo) ----
     function loadStarterProject(name) {
       if (name === 'gd') {
         sprites = [
-          {
-            id: 'sp_player', name: 'Player', emoji: '🟩', x: 90, y: 210, startX: 90, startY: 210, vx: 0, vy: 0, dir: 0, size: 32, color: '#2ecc71', visible: true, sayText: '',
-            script: [
-              { type: 'onStart', cat: 'events', label: 'When 🚩 Clicked', params: {} },
-              { type: 'forever', cat: 'control', label: 'Forever Loop (tick)', params: {} },
-              { type: 'gravity', cat: 'physics', label: 'Apply Gravity', params: { force: 0.65, floorY: 215 } },
-              { type: 'ifTouching', cat: 'control', label: 'If Touching Sprite', params: { name: 'Spike' } },
-              { type: 'resetPos', cat: 'physics', label: 'Reset to Start Pos', params: {} },
-              { type: 'playBeep', cat: 'sound', label: 'Play Beep (Hz, sec)', params: { freq: 220, dur: 0.1 } },
-              { type: 'endBlock', cat: 'control', label: 'End (If / Repeat)', params: {} },
-              { type: 'onKey', cat: 'events', label: 'When Key Pressed', params: { key: 'space' } },
-              { type: 'jump', cat: 'physics', label: 'Jump (Power)', params: { power: 12, floorY: 215 } },
-              { type: 'playBeep', cat: 'sound', label: 'Play Beep (Hz, sec)', params: { freq: 560, dur: 0.06 } }
-            ]
-          },
-          {
-            id: 'sp_spike', name: 'Spike', emoji: '🔺', x: 460, y: 215, startX: 460, startY: 215, vx: 0, vy: 0, dir: 0, size: 32, color: '#e94560', visible: true, sayText: '',
-            script: [
-              { type: 'onStart', cat: 'events', label: 'When 🚩 Clicked', params: {} },
-              { type: 'forever', cat: 'control', label: 'Forever Loop (tick)', params: {} },
-              { type: 'autoScroll', cat: 'physics', label: 'Auto-Scroll Left (wrap)', params: { speed: 5 } }
-            ]
-          },
-          {
-            id: 'sp_coin', name: 'Coin', emoji: '🪙', x: 350, y: 145, startX: 350, startY: 145, vx: 0, vy: 0, dir: 0, size: 26, color: '#ffd166', visible: true, sayText: '',
-            script: [
-              { type: 'onStart', cat: 'events', label: 'When 🚩 Clicked', params: {} },
-              { type: 'forever', cat: 'control', label: 'Forever Loop (tick)', params: {} },
-              { type: 'autoScroll', cat: 'physics', label: 'Auto-Scroll Left (wrap)', params: { speed: 4 } },
-              { type: 'ifTouching', cat: 'control', label: 'If Touching Sprite', params: { name: 'Player' } },
-              { type: 'changeScore', cat: 'vars', label: 'Change Score by', params: { d: 1 } },
-              { type: 'playBeep', cat: 'sound', label: 'Play Beep (Hz, sec)', params: { freq: 880, dur: 0.07 } },
-              { type: 'goToXY', cat: 'motion', label: 'Go to X, Y', params: { x: 500, y: 145 } },
-              { type: 'endBlock', cat: 'control', label: 'End (If / Repeat)', params: {} }
-            ]
-          }
+          { id:'sp_player', name:'Player', emoji:'🟩', x:90, y:215, startX:90, startY:215, vx:0, vy:0, dir:0, size:32, color:'#16a34a', visible:true, sayText:'', script:[
+            { type:'onStart', cat:'events', label:'When 🚩 Clicked', params:{} },
+            { type:'forever', cat:'control', label:'Forever Loop (tick)', params:{} },
+            { type:'gravity', cat:'physics', label:'Apply Gravity', params:{ force:0.65, floorY:215 } },
+            { type:'ifTouching', cat:'control', label:'If Touching Sprite', params:{ name:'Spike' } },
+            { type:'resetPos', cat:'physics', label:'Reset to Start Pos', params:{} },
+            { type:'playBeep', cat:'sound', label:'Play Tone (Hz)', params:{ freq:220, dur:0.1 } },
+            { type:'endBlock', cat:'control', label:'End (If Block)', params:{} },
+            { type:'onKey', cat:'events', label:'When Key Pressed', params:{ key:'space' } },
+            { type:'jump', cat:'physics', label:'Jump (Power)', params:{ power:12, floorY:215 } },
+            { type:'playBeep', cat:'sound', label:'Play Tone (Hz)', params:{ freq:560, dur:0.06 } }
+          ]},
+          { id:'sp_spike', name:'Spike', emoji:'🔺', x:460, y:215, startX:460, startY:215, vx:0, vy:0, dir:0, size:32, color:'#e11d48', visible:true, sayText:'', script:[
+            { type:'onStart', cat:'events', label:'When 🚩 Clicked', params:{} },
+            { type:'forever', cat:'control', label:'Forever Loop (tick)', params:{} },
+            { type:'autoScroll', cat:'physics', label:'Auto-Scroll Left (wrap)', params:{ speed:5 } }
+          ]},
+          { id:'sp_coin', name:'Coin', emoji:'🪙', x:350, y:145, startX:350, startY:145, vx:0, vy:0, dir:0, size:26, color:'#d97706', visible:true, sayText:'', script:[
+            { type:'onStart', cat:'events', label:'When 🚩 Clicked', params:{} },
+            { type:'forever', cat:'control', label:'Forever Loop (tick)', params:{} },
+            { type:'autoScroll', cat:'physics', label:'Auto-Scroll Left (wrap)', params:{ speed:4 } },
+            { type:'ifTouching', cat:'control', label:'If Touching Sprite', params:{ name:'Player' } },
+            { type:'changeScore', cat:'vars', label:'Change Score by', params:{ d:1 } },
+            { type:'playCoinChime', cat:'sound', label:'Play Coin Chime', params:{ pitch:1.25 } },
+            { type:'goToXY', cat:'motion', label: 'Go to X, Y', params:{ x:500, y:145 } },
+            { type:'endBlock', cat:'control', label:'End (If Block)', params:{} }
+          ]}
         ];
-        activeSpriteId = sprites[0].id;
-        renderSprites(); renderScript(); renderInspector(); drawStage();
-        document.getElementById('runStatus').textContent = 'Loaded GD Demo (Player, Spike, Coin)! Hit 🚩 Green Flag!';
+        activeSpriteId = sprites[0].id; renderSprites(); renderScript(); renderInspector(); drawStage();
       }
     }
 
-    // ---- Execution Engine ----
     const canvas = document.getElementById('stage'), ctx = canvas.getContext('2d');
     const SW = canvas.width, SH = canvas.height;
-
-    function isTouching(a, b) {
-      return Math.abs(a.x - b.x) < (a.size + b.size) * 0.45 && Math.abs(a.y - b.y) < (a.size + b.size) * 0.45;
-    }
+    function isTouching(a, b) { return Math.abs(a.x-b.x) < (a.size+b.size)*0.45 && Math.abs(a.y-b.y) < (a.size+b.size)*0.45; }
 
     function runBlockSlice(sp, blocks) {
       let skipDepth = 0;
       for (let i = 0; i < blocks.length; i++) {
         const b = blocks[i], p = b.params || {};
-        if (b.type === 'onStart' || b.type === 'onKey' || b.type === 'onClick') break;
+        if (['onStart','onKey','onClick','onBackdrop','onScoreReach'].includes(b.type)) break;
         if (b.type === 'endBlock') { if (skipDepth > 0) skipDepth--; continue; }
-        if (skipDepth > 0) { if (b.type === 'ifTouching' || b.type === 'ifEdge') skipDepth++; continue; }
+        if (skipDepth > 0) { if (['ifTouching','ifEdge','ifKeyDown'].includes(b.type)) skipDepth++; continue; }
 
-        if (b.type === 'moveSteps') { const rad = (sp.dir || 0) * Math.PI / 180; sp.x += Math.cos(rad) * (Number(p.steps) || 0); sp.y += Math.sin(rad) * (Number(p.steps) || 0); }
-        else if (b.type === 'turnRight') sp.dir = (sp.dir || 0) + (Number(p.deg) || 0);
-        else if (b.type === 'turnLeft') sp.dir = (sp.dir || 0) - (Number(p.deg) || 0);
-        else if (b.type === 'pointDir') sp.dir = Number(p.deg) || 0;
-        else if (b.type === 'goToXY') { sp.x = Number(p.x) || 0; sp.y = Number(p.y) || 0; }
-        else if (b.type === 'changeX') sp.x += Number(p.dx) || 0;
-        else if (b.type === 'changeY') sp.y += Number(p.dy) || 0;
-        else if (b.type === 'setX') sp.x = Number(p.x) || 0;
-        else if (b.type === 'setY') sp.y = Number(p.y) || 0;
-        else if (b.type === 'bounceEdge') {
-          if (sp.x < 16 || sp.x > SW - 16) sp.vx = -(sp.vx || 3);
-          if (sp.y < 16 || sp.y > SH - 16) sp.vy = -(sp.vy || 3);
-          sp.x = Math.max(16, Math.min(SW - 16, sp.x)); sp.y = Math.max(16, Math.min(SH - 16, sp.y));
-        }
-        else if (b.type === 'say') sp.sayText = String(p.text || '');
-        else if (b.type === 'setColor') sp.color = String(p.hex || '#2ecc71');
-        else if (b.type === 'setSize') sp.size = Math.max(8, Number(p.size) || 28);
-        else if (b.type === 'changeSize') sp.size = Math.max(8, sp.size + (Number(p.ds) || 0));
-        else if (b.type === 'setEmoji') sp.emoji = String(p.emoji || '⬜');
-        else if (b.type === 'showSprite') sp.visible = true;
-        else if (b.type === 'hideSprite') sp.visible = false;
-        else if (b.type === 'playBeep') beep(p.freq || 520, p.dur || 0.08);
-        else if (b.type === 'gravity') {
-          const fl = Number(p.floorY) || 225;
-          sp.vy = (sp.vy || 0) + (Number(p.force) || 0.65);
-          sp.y += sp.vy;
-          if (sp.y >= fl) { sp.y = fl; sp.vy = 0; }
-        }
-        else if (b.type === 'jump') {
-          const fl = Number(p.floorY) || 225;
-          if (sp.y >= fl - 2) sp.vy = -(Number(p.power) || 12);
-        }
-        else if (b.type === 'setVel') { sp.vx = Number(p.vx) || 0; sp.vy = Number(p.vy) || 0; }
-        else if (b.type === 'autoScroll') { sp.x -= Number(p.speed) || 5; if (sp.x < -20) sp.x = SW + 20; }
-        else if (b.type === 'resetPos') { sp.x = sp.startX; sp.y = sp.startY; sp.vx = 0; sp.vy = 0; }
-        else if (b.type === 'ifTouching') {
-          const target = sprites.find(o => o.name.toLowerCase() === String(p.name || '').toLowerCase());
-          if (!target || !isTouching(sp, target)) skipDepth = 1;
-        }
-        else if (b.type === 'ifEdge') {
-          if (!(sp.x <= 18 || sp.x >= SW - 18 || sp.y <= 18 || sp.y >= SH - 18)) skipDepth = 1;
-        }
-        else if (b.type === 'setScore') { score = Number(p.val) || 0; document.getElementById('scoreOut').textContent = score; }
-        else if (b.type === 'changeScore') { score += Number(p.d) || 1; document.getElementById('scoreOut').textContent = score; }
-        else if (b.type === 'setVar') { vars[p.name || 'v'] = p.val; document.getElementById('varsOut').textContent = JSON.stringify(vars); }
-        else if (b.type === 'changeVar') { const n = p.name || 'v'; vars[n] = (Number(vars[n]) || 0) + (Number(p.d) || 1); document.getElementById('varsOut').textContent = JSON.stringify(vars); }
+        if (b.type === 'moveSteps') { const r=(sp.dir||0)*Math.PI/180; sp.x+=Math.cos(r)*(Number(p.steps)||0); sp.y+=Math.sin(r)*(Number(p.steps)||0); }
+        else if (b.type === 'turnRight') sp.dir=(sp.dir||0)+(Number(p.deg)||0);
+        else if (b.type === 'turnLeft') sp.dir=(sp.dir||0)-(Number(p.deg)||0);
+        else if (b.type === 'pointDir') sp.dir=Number(p.deg)||0;
+        else if (b.type === 'goToXY') { sp.x=Number(p.x)||0; sp.y=Number(p.y)||0; }
+        else if (b.type === 'glideToXY') { sp.x+=(Number(p.x)-sp.x)*0.25; sp.y+=(Number(p.y)-sp.y)*0.25; }
+        else if (b.type === 'goToRandom') { sp.x=24+Math.random()*(SW-48); sp.y=24+Math.random()*(SH-70); }
+        else if (b.type === 'changeX') sp.x+=Number(p.dx)||0;
+        else if (b.type === 'changeY') sp.y+=Number(p.dy)||0;
+        else if (b.type === 'setX') sp.x=Number(p.x)||0;
+        else if (b.type === 'setY') sp.y=Number(p.y)||0;
+        else if (b.type === 'bounceEdge') { if(sp.x<16||sp.x>SW-16)sp.vx=-(sp.vx||3); if(sp.y<16||sp.y>SH-16)sp.vy=-(sp.vy||3); sp.x=Math.max(16,Math.min(SW-16,sp.x)); sp.y=Math.max(16,Math.min(SH-16,sp.y)); }
+        else if (b.type === 'say') sp.sayText=String(p.text||'');
+        else if (b.type === 'clearSay') sp.sayText='';
+        else if (b.type === 'setColor') sp.color=String(p.hex||'#16a34a');
+        else if (b.type === 'setSize') sp.size=Math.max(8,Number(p.size)||28);
+        else if (b.type === 'changeSize') sp.size=Math.max(8,sp.size+(Number(p.ds)||0));
+        else if (b.type === 'setEmoji') sp.emoji=String(p.emoji||'⬜');
+        else if (b.type === 'setTheme') stageTheme=String(p.theme||'day');
+        else if (b.type === 'toggleVis') sp.visible=p.mode!=='hide';
+        else if (b.type === 'playBeep') beep(p.freq||520, p.dur||0.08);
+        else if (b.type === 'playCoinChime') { const r=Number(p.pitch)||1; beep(660*r,0.06); setTimeout(()=>beep(990*r,0.09),65); }
+        else if (b.type === 'muteToggle') soundEnabled=p.mode!=='off';
+        else if (b.type === 'waitFrames') { if (tickCount % Math.max(1,Number(p.n)||2) !== 0) return; }
+        else if (b.type === 'repeatCount') sp.size=Math.max(12,sp.size+Math.sin(tickCount*0.5)*(Number(p.times)||1));
+        else if (b.type === 'ifTouching') { const t=sprites.find(o=>o.name.toLowerCase()===String(p.name||'').toLowerCase()); if(!t||!isTouching(sp,t)) skipDepth=1; }
+        else if (b.type === 'ifEdge') { if(!(sp.x<=18||sp.x>=SW-18||sp.y<=18||sp.y>=SH-18)) skipDepth=1; }
+        else if (b.type === 'ifKeyDown') { if(!keysHeld.has(String(p.key||'').toLowerCase())) skipDepth=1; }
+        else if (b.type === 'gravity') { const fl=Number(p.floorY)||215; sp.vy=(sp.vy||0)+(Number(p.force)||0.65); sp.y+=sp.vy; if(sp.y>=fl){sp.y=fl;sp.vy=0;} }
+        else if (b.type === 'jump') { const fl=Number(p.floorY)||215; if(sp.y>=fl-2)sp.vy=-(Number(p.power)||12); }
+        else if (b.type === 'setVel') { sp.vx=Number(p.vx)||0; sp.vy=Number(p.vy)||0; }
+        else if (b.type === 'addVel') { sp.vx=(sp.vx||0)+(Number(p.vx)||0); sp.vy=(sp.vy||0)+(Number(p.vy)||0); }
+        else if (b.type === 'autoScroll') { sp.x-=Number(p.speed)||5; if(sp.x<-20)sp.x=SW+20; }
+        else if (b.type === 'autoScrollRight') { sp.x+=Number(p.speed)||5; if(sp.x>SW+20)sp.x=-20; }
+        else if (b.type === 'clampStage') { sp.x=Math.max(16,Math.min(SW-16,sp.x)); sp.y=Math.max(16,Math.min(SH-42,sp.y)); }
+        else if (b.type === 'resetPos') { sp.x=sp.startX; sp.y=sp.startY; sp.vx=0; sp.vy=0; }
+        else if (b.type === 'setScore') { score=Number(p.val)||0; document.getElementById('scoreOut').textContent=score; }
+        else if (b.type === 'changeScore') { score+=(Number(p.d)||1); document.getElementById('scoreOut').textContent=score; }
+        else if (b.type === 'setVar') { vars[p.name||'v']=p.val; document.getElementById('varsOut').textContent=JSON.stringify(vars); }
+        else if (b.type === 'changeVar') { const n=p.name||'v'; vars[n]=(Number(vars[n])||0)+(Number(p.d)||1); document.getElementById('varsOut').textContent=JSON.stringify(vars); }
+        else if (b.type === 'resetVars') { vars={}; document.getElementById('varsOut').textContent='{}'; }
+        else if (b.type === 'winIfScore') { if(score>=(Number(p.target)||15)){ stopProject(); document.getElementById('runStatus').textContent=`🏆 Goal reached! Score: ${score}`; return; } }
         else if (b.type === 'stopAll') { stopProject(); return; }
       }
     }
 
     function startProject() {
-      score = 0; vars = {}; document.getElementById('scoreOut').textContent = '0'; document.getElementById('varsOut').textContent = '{}';
-      threads = [];
+      score=0; vars={}; stageTheme='day'; tickCount=0; soundEnabled=true;
+      document.getElementById('scoreOut').textContent='0'; document.getElementById('varsOut').textContent='{}';
+      threads=[];
       for (const sp of sprites) {
-        sp.x = sp.startX; sp.y = sp.startY; sp.vx = 0; sp.vy = 0; sp.sayText = '';
-        const flat = expandScript(sp.script);
-        const fIdx = flat.findIndex(b => b.type === 'forever');
-        if (fIdx !== -1) threads.push({ sp, loopBlocks: flat.slice(fIdx + 1) });
-        const sIdx = flat.findIndex(b => b.type === 'onStart');
-        if (sIdx !== -1 && (fIdx === -1 || sIdx < fIdx)) runBlockSlice(sp, flat.slice(sIdx + 1, fIdx !== -1 ? fIdx : undefined));
+        sp.x=sp.startX; sp.y=sp.startY; sp.vx=0; sp.vy=0; sp.sayText=''; sp.visible=true;
+        const flat=expandScript(sp.script);
+        const fIdx=flat.findIndex(b=>b.type==='forever');
+        if (fIdx!==-1) threads.push({ sp, loopBlocks:flat.slice(fIdx+1) });
+        const sIdx=flat.findIndex(b=>b.type==='onStart');
+        if (sIdx!==-1&&(fIdx===-1||sIdx<fIdx)) runBlockSlice(sp, flat.slice(sIdx+1, fIdx!==-1?fIdx:undefined));
       }
-      running = true;
-      document.getElementById('runStatus').textContent = 'Running! Press Space for GD Jump or click sprites!';
-      cancelAnimationFrame(raf);
-      loop();
+      running=true; document.getElementById('runStatus').textContent='Running! Press Space to jump.';
+      cancelAnimationFrame(raf); loop();
     }
-    function stopProject() {
-      running = false; cancelAnimationFrame(raf);
-      document.getElementById('runStatus').textContent = 'Stopped.';
-      drawStage();
-    }
+    function stopProject() { running=false; cancelAnimationFrame(raf); drawStage(); }
+
     canvas.addEventListener('pointerdown', e => {
       if (!running) return;
-      const r = canvas.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * SW, y = ((e.clientY - r.top) / r.height) * SH;
+      const r=canvas.getBoundingClientRect(), x=((e.clientX-r.left)/r.width)*SW, y=((e.clientY-r.top)/r.height)*SH;
       for (const sp of sprites) {
-        if (Math.abs(sp.x - x) < sp.size && Math.abs(sp.y - y) < sp.size) {
-          const flat = expandScript(sp.script);
-          const idx = flat.findIndex(b => b.type === 'onClick');
-          if (idx !== -1) runBlockSlice(sp, flat.slice(idx + 1));
+        if (Math.abs(sp.x-x)<sp.size && Math.abs(sp.y-y)<sp.size) {
+          const flat=expandScript(sp.script), idx=flat.findIndex(b=>b.type==='onClick');
+          if (idx!==-1) runBlockSlice(sp, flat.slice(idx+1));
         }
       }
     });
+
     function loop() {
       if (!running) return;
-      for (const sp of sprites) { sp.x += sp.vx || 0; sp.y += sp.vy || 0; }
+      tickCount++;
+      for (const sp of sprites) { sp.x+=sp.vx||0; sp.y+=sp.vy||0; }
       for (const t of threads) runBlockSlice(t.sp, t.loopBlocks);
-      drawStage();
-      raf = requestAnimationFrame(loop);
+      for (const sp of sprites) {
+        const flat=expandScript(sp.script);
+        for (let i=0;i<flat.length;i++) {
+          const b=flat[i];
+          if (b.type==='onScoreReach' && score>=(Number(b.params.target)||10)) runBlockSlice(sp, flat.slice(i+1));
+          if (b.type==='onBackdrop' && stageTheme===b.params.theme) runBlockSlice(sp, flat.slice(i+1));
+        }
+      }
+      drawStage(); raf=requestAnimationFrame(loop);
     }
+
     function drawStage() {
-      ctx.fillStyle = '#0d1329'; ctx.fillRect(0, 0, SW, SH);
-      ctx.fillStyle = '#1f2a52'; ctx.fillRect(0, 232, SW, SH - 232);
-      ctx.fillStyle = '#4361ee'; ctx.fillRect(0, 232, SW, 3);
+      const themes = { day:'#ffffff', sunset:'#fff7ed', night:'#e2e8f0', grid:'#f8fafc' };
+      ctx.fillStyle = themes[stageTheme] || '#ffffff'; ctx.fillRect(0, 0, SW, SH);
+      if (stageTheme === 'grid') {
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        for (let x=0;x<SW;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,SH);ctx.stroke();}
+        for (let y=0;y<SH;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(SW,y);ctx.stroke();}
+      }
+      ctx.fillStyle='#e2e8f0'; ctx.fillRect(0, 232, SW, SH-232);
+      ctx.fillStyle='#4361ee'; ctx.fillRect(0, 232, SW, 3);
       for (const sp of sprites) {
         if (!sp.visible) continue;
-        ctx.save();
-        ctx.translate(sp.x, sp.y);
-        ctx.rotate((sp.dir || 0) * Math.PI / 180);
-        ctx.font = `${sp.size}px system-ui`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(sp.emoji || '⬜', 0, 0);
-        ctx.restore();
+        ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate((sp.dir||0)*Math.PI/180);
+        ctx.font=`${sp.size}px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(sp.emoji||'⬜', 0, 0); ctx.restore();
         if (sp.sayText) {
-          ctx.fillStyle = '#fff'; ctx.fillRect(sp.x - 28, sp.y - sp.size - 16, 56, 20);
-          ctx.fillStyle = '#000'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-          ctx.fillText(sp.sayText, sp.x, sp.y - sp.size - 3);
+          ctx.fillStyle='#0f172a'; ctx.fillRect(sp.x-34, sp.y-sp.size-18, 68, 20);
+          ctx.fillStyle='#ffffff'; ctx.font='bold 11px system-ui'; ctx.textAlign='center';
+          ctx.fillText(sp.sayText, sp.x, sp.y-sp.size-4);
         }
       }
     }
 
-    renderCatTabs(); renderPalette(); loadStarterProject('gd');
+    renderCatMenu(); renderPalette(); loadStarterProject('gd');
   </script>
 </body>
 </html>
+
