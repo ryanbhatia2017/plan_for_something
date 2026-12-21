@@ -554,7 +554,41 @@
           <div class="score-card p2"><div class="score-label">P2</div><div class="score-value" id="towW2">0</div></div>
         </div>
         <div class="status-box" id="towStatus">Tap Start Round!</div>
-        <div class="tow-arena"><div class="tow-zone left">P1</div><div class="tow-zone right">P2</div><div class="tow-center-line"></div><svg class="tow-svg" viewBox="0 0 800 210"><g id="towRig"><line x1="170" y1="122" x2="630" y2="122" stroke="#a37f43" stroke-width="10" /><circle cx="400" cy="122" r="9" fill="#f1c40f" /></g></svg></div>
+        <div class="tow-arena">
+          <div class="tow-zone left">P1</div>
+          <div class="tow-zone right">P2</div>
+          <div class="tow-center-line"></div>
+          <svg class="tow-svg" viewBox="0 0 800 210">
+            <g id="towRig">
+              <line x1="120" y1="126" x2="680" y2="126" stroke="#c89d54" stroke-width="10" stroke-linecap="round" />
+              <circle cx="400" cy="126" r="10" fill="#ffd166" stroke="#1a1a2e" stroke-width="2" />
+              <g id="towCrewP1" transform="translate(215, 76)">
+                <circle cx="-48" cy="18" r="13" fill="#e94560" />
+                <path d="M-48 31 L-58 66 L-36 66 Z" fill="#e94560" />
+                <line x1="-54" y1="66" x2="-74" y2="96" stroke="#ff9eb0" stroke-width="8" stroke-linecap="round" />
+                <line x1="-40" y1="66" x2="-24" y2="96" stroke="#ff9eb0" stroke-width="8" stroke-linecap="round" />
+                <line x1="-44" y1="42" x2="35" y2="50" stroke="#ff9eb0" stroke-width="7" stroke-linecap="round" />
+                <circle cx="18" cy="14" r="13" fill="#ff758f" />
+                <path d="M18 27 L6 64 L30 64 Z" fill="#ff758f" />
+                <line x1="10" y1="64" x2="-12" y2="96" stroke="#ffd6e0" stroke-width="8" stroke-linecap="round" />
+                <line x1="24" y1="64" x2="48" y2="96" stroke="#ffd6e0" stroke-width="8" stroke-linecap="round" />
+                <line x1="20" y1="40" x2="95" y2="50" stroke="#ffd6e0" stroke-width="7" stroke-linecap="round" />
+              </g>
+              <g id="towCrewP2" transform="translate(585, 76)">
+                <circle cx="-18" cy="14" r="13" fill="#7aa2ff" />
+                <path d="M-18 27 L-30 64 L-6 64 Z" fill="#7aa2ff" />
+                <line x1="-10" y1="64" x2="12" y2="96" stroke="#dbeafe" stroke-width="8" stroke-linecap="round" />
+                <line x1="-24" y1="64" x2="-48" y2="96" stroke="#dbeafe" stroke-width="8" stroke-linecap="round" />
+                <line x1="-20" y1="40" x2="-95" y2="50" stroke="#dbeafe" stroke-width="7" stroke-linecap="round" />
+                <circle cx="48" cy="18" r="13" fill="#4361ee" />
+                <path d="M48 31 L36 66 L58 66 Z" fill="#4361ee" />
+                <line x1="40" y1="66" x2="24" y2="96" stroke="#a8c0ff" stroke-width="8" stroke-linecap="round" />
+                <line x1="54" y1="66" x2="74" y2="96" stroke="#a8c0ff" stroke-width="8" stroke-linecap="round" />
+                <line x1="44" y1="42" x2="-35" y2="50" stroke="#a8c0ff" stroke-width="7" stroke-linecap="round" />
+              </g>
+            </g>
+          </svg>
+        </div>
         <div class="tow-buttons"><button class="tow-tap p1b" onpointerdown="handleTowPointer(event,-1)">PULL P1 (A)</button><button class="tow-tap p2b" onpointerdown="handleTowPointer(event,1)">PULL P2 (L)</button></div>
       </div>
     </section>
@@ -620,7 +654,7 @@
       { id: 'rps', emoji: '✊', title: 'Rock, Paper, Scissors', desc: 'Classic bluffing rounds.', tags: ['hand', 'bluff', '2p'], pace: 'quick' },
       { id: 'ttt', emoji: '❌', title: 'Tic-Tac-Toe', desc: '3-in-a-row strategy with Hard & Impossible AI.', tags: ['strategy', 'solo', '2p'], pace: 'quick' },
       { id: 'pong', emoji: '🏓', title: 'Ping Pong', desc: 'Touch/drag or keyboard rally.', tags: ['reflex', '2p'], pace: 'rally' },
-      { id: 'tow', emoji: '🪢', title: 'Tug of War', desc: 'Spam-tap rope pull.', tags: ['reflex', '2p'], pace: 'quick' }
+      { id: 'tow', emoji: '🪢', title: 'Tug of War', desc: 'Spam-tap rope pull with animated crews.', tags: ['reflex', '2p'], pace: 'quick' }
     ];
     let publishedRemixes = [], activeTag = 'all', recommendedIds = new Set();
 
@@ -697,7 +731,7 @@
       if (g==='rps'){rpsS1=rpsS2=0;document.getElementById('rpsS1').textContent=document.getElementById('rpsS2').textContent='0';}
       if (g==='ttt'){tttWX=tttWO=0;document.getElementById('tttWX').textContent=document.getElementById('tttWO').textContent='0';resetTtt();}
       if (g==='pong'){pongS1=pongS2=0;pongRunning=false;document.getElementById('pongS1').textContent=document.getElementById('pongS2').textContent='0';startPongServe();}
-      if (g==='tow'){towW1=towW2=towPos=0;towActive=false;document.getElementById('towW1').textContent=document.getElementById('towW2').textContent='0';document.getElementById('towRig').setAttribute('transform','translate(0,0)');}
+      if (g==='tow'){towW1=towW2=towPos=0;towActive=false;document.getElementById('towW1').textContent=document.getElementById('towW2').textContent='0';document.getElementById('towRig').setAttribute('transform','translate(0,0)');updateTowCrewLean(0);}
     }
 
     let currentScreen = 'home';
@@ -1122,6 +1156,7 @@
       const level = document.getElementById('chopAiLevel')?.value || 'pro';
       const aiAlive = [0, 1].filter(i => chopHands[2][i] > 0);
       const p1Alive = [0, 1].filter(i => chopHands[1][i] > 0);
+      const allowRevive = document.getElementById('chopDoubleRevive')?.checked ?? true;
       const moves = [];
 
       if (canSplitHands(2, cap)) {
@@ -1138,19 +1173,28 @@
         return moves[Math.floor(Math.random() * moves.length)];
       }
 
+      const [aiA, aiB] = chopHands[2];
+      const isAiTwoRevive = allowRevive && ((aiA === 2 && aiB === 0) || (aiA === 0 && aiB === 2));
+
       let bestMove = moves[0];
       let bestScore = -Infinity;
       for (const m of moves) {
-        let score = Math.random() * (level === 'smart' ? 18 : 4);
+        let score = Math.random() * (level === 'smart' ? 14 : 2);
         if (m.type === 'split') {
-          const [a, b] = chopHands[2];
-          if (a === 0 || b === 0) score += level === 'pro' ? 36 : 24;
+          if (isAiTwoRevive) {
+            score += level === 'pro' ? 140 : 95;
+          } else if (aiA === 0 || aiB === 0) {
+            score += level === 'pro' ? 45 : 28;
+          }
         } else {
           const nextVal = applyChopMath(chopHands[1][m.toH], chopHands[2][m.fromH], cap);
           const otherVal = chopHands[1][1 - m.toH];
-          if (nextVal === 0 && otherVal === 0) score += 200;
-          else if (nextVal === 0) score += 55;
-          if (level === 'pro' && nextVal === 2 && otherVal === 0) score -= 20;
+          if (nextVal === 0 && otherVal === 0) score += 220;
+          else if (nextVal === 0) score += 65;
+          if (level === 'pro') {
+            if (nextVal === 2 && otherVal === 0) score -= 35;
+            if (isAiTwoRevive && chopHands[2][m.fromH] === 2) score -= 25;
+          }
         }
         if (score > bestScore) {
           bestScore = score;
@@ -1163,7 +1207,7 @@
     function runChopAiTurn() {
       clearTimeout(chopAiTimer);
       const level = document.getElementById('chopAiLevel')?.value || 'pro';
-      const delay = level === 'chill' ? 700 : level === 'smart' ? 520 : 380;
+      const delay = level === 'chill' ? 700 : level === 'smart' ? 500 : 340;
       chopAiTimer = setTimeout(() => {
         if (matchLocked.chopsticks || currentScreen !== 'chopsticks' || chopTurn !== 2 || chopMode !== 'ai' || isChopOnline()) return;
         const cap = activeMutators.has('chop_cap3') ? 3 : 5;
@@ -1173,11 +1217,12 @@
         if (move.type === 'split') {
           const [a, b] = chopHands[2];
           const allowRevive = document.getElementById('chopDoubleRevive')?.checked ?? true;
-          chopHands[2] = (allowRevive && ((a === 2 && b === 0) || (a === 0 && b === 2))) ? [1, 1] : [Math.floor((a + b) / 2), Math.ceil((a + b) / 2)];
+          const revived = allowRevive && ((a === 2 && b === 0) || (a === 0 && b === 2));
+          chopHands[2] = revived ? [1, 1] : [Math.floor((a + b) / 2), Math.ceil((a + b) / 2)];
           chopTurn = 1;
           chopSel = null;
           beep(520, 0.09, 'triangle');
-          renderChop('AI split/revived its hands! Your turn.');
+          renderChop(revived ? 'AI used 2-hand revive → [1, 1]! Your turn.' : 'AI split its hands! Your turn.');
           return;
         }
 
@@ -1343,14 +1388,21 @@
     requestAnimationFrame(updatePong);
 
     let towPos=0,towW1=0,towW2=0,towActive=false,lastTowPull=0;
-    function startTow(){if(matchLocked.tow)return;towPos=0;towActive=true;document.getElementById('towRig').setAttribute('transform','translate(0,0)');document.getElementById('towStatus').textContent='PULL NOW!';}
+    function updateTowCrewLean(pos){
+      const tilt=Math.max(-10,Math.min(10,pos*0.08));
+      const p1=document.getElementById('towCrewP1');
+      const p2=document.getElementById('towCrewP2');
+      if(p1)p1.setAttribute('transform',`translate(215, 76) rotate(${-tilt})`);
+      if(p2)p2.setAttribute('transform',`translate(585, 76) rotate(${tilt})`);
+    }
+    function startTow(){if(matchLocked.tow)return;towPos=0;towActive=true;document.getElementById('towRig').setAttribute('transform','translate(0,0)');updateTowCrewLean(0);document.getElementById('towStatus').textContent='PULL NOW!';}
     function handleTowPointer(e,d){e.preventDefault();pullTow(d);}
-    function pullTow(d){if(!towActive||matchLocked.tow)return;const now=performance.now();const mult=(activeMutators.has('tow_stamina')&&now-lastTowPull<90)?0.55:1;lastTowPull=now;towPos+=d*7*mult;document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);if(towPos<=-100){towActive=false;towW1++;document.getElementById('towW1').textContent=towW1;checkMatchWin('tow');}else if(towPos>=100){towActive=false;towW2++;document.getElementById('towW2').textContent=towW2;checkMatchWin('tow');}}
+    function pullTow(d){if(!towActive||matchLocked.tow)return;const now=performance.now();const mult=(activeMutators.has('tow_stamina')&&now-lastTowPull<90)?0.55:1;lastTowPull=now;towPos+=d*7*mult;document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);updateTowCrewLean(towPos);if(towPos<=-100){towActive=false;towW1++;document.getElementById('towW1').textContent=towW1;checkMatchWin('tow');}else if(towPos>=100){towActive=false;towW2++;document.getElementById('towW2').textContent=towW2;checkMatchWin('tow');}}
 
     window.addEventListener('keydown',e=>{keys[e.code]=true;if(currentScreen==='reaction'&&e.code==='Space'){e.preventDefault();handleReactionClick();}if(currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}});
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
-    renderGameCatalog(); renderChop(); renderNim(); renderTtt(); resetCowboyRound(); populateRemixFields();
+    renderGameCatalog(); renderChop(); renderNim(); renderTtt(); resetCowboyRound(); populateRemixFields(); updateTowCrewLean(0);
   </script>
 </body>
 </html>
