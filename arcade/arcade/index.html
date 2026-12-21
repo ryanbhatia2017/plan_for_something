@@ -73,8 +73,6 @@
       border-radius: 12px; padding: 14px; flex-direction: column; gap: 10px;
     }
     .quiz-box.show { display: flex; }
-    .goal-bar { display: none; gap: 8px; flex-wrap: wrap; align-items: center; background: rgba(0,0,0,0.28); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
-    .goal-bar.show { display: flex; }
     .win-goal-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: rgba(255, 209, 102, 0.08); padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255, 209, 102, 0.25); }
     .match-over-banner {
       display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -125,9 +123,9 @@
     .cowboy-move { font-size: 3.2rem; line-height: 1.1; margin: 6px 0; }
     .chop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 16px; }
     .chop-side { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    .hand-btn { width: 100%; max-width: 220px; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: #0f172a; color: #fff; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
-    .hand-btn.selected { border-color: #ffd166; box-shadow: 0 0 14px rgba(255,209,102,0.45); }
-    .hand-btn.out { opacity: 0.35; text-decoration: line-through; }
+    .hand-btn { width: 100%; max-width: 220px; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: #0f172a; color: #fff; font-size: 1.15rem; font-weight: 800; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease; }
+    .hand-btn.selected { border-color: #ffd166; background: rgba(255,209,102,0.14); box-shadow: 0 0 14px rgba(255,209,102,0.45); transform: scale(1.03); }
+    .hand-btn.out { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
     .nim-sticks { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 20px; min-height: 110px; align-items: center; }
     .stick { width: 14px; height: 64px; border-radius: 7px; background: linear-gradient(180deg, #ffd166, #d97706); box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
     .reaction-box { height: 190px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; font-weight: 800; text-align: center; padding: 16px; user-select: none; touch-action: manipulation; cursor: pointer; background: #2b2d42; }
@@ -354,14 +352,14 @@
       <div class="card">
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">🥢 Chopsticks</h2>
-          <button class="btn small" id="chopModeBtn" onclick="toggleChopMode()">Mode: vs. AI</button>
+          <button class="btn small" id="chopModeBtn" onclick="toggleChopMode()">Mode: vs. AI (Auto)</button>
           <select id="chopRulePreset" class="btn dark small" onchange="resetChopsticks()">
             <option value="exact" selected>Rule: Exact 5 = Out</option>
             <option value="rollover">Rule: Rollover Mod 5</option>
           </select>
           <button class="btn green small" onclick="restartMatch('chopsticks')">Restart Match</button>
         </div>
-        <div class="howto-box"><strong>📖 How to Play Chopsticks:</strong> Tap one of your active hands, then tap an opponent hand to add fingers. Use <strong>Split</strong> to divide your fingers.</div>
+        <div class="howto-box"><strong>📖 How to Play Chopsticks:</strong> Tap one of your active hands (auto-selected when 1 hand remains), then tap an opponent hand to add fingers. The AI takes its turn automatically, and <strong>Split</strong> divides your fingers.</div>
         <div class="win-goal-bar">
           <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
           <select id="chopWinPreset" class="btn dark small" onchange="onWinPresetChange('chopsticks')"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="custom">Custom</option></select>
@@ -375,8 +373,8 @@
         </div>
         <div class="status-box" id="chopStatus">Select your hand, then tap opponent hand.</div>
         <div class="chop-grid">
-          <div class="chop-side"><strong>Player 1</strong><button class="hand-btn" id="chopP1L" onclick="tapChopHand(1,0)">Left: 1</button><button class="hand-btn" id="chopP1R" onclick="tapChopHand(1,1)">Right: 1</button></div>
-          <div class="chop-side"><strong>Player 2 / AI</strong><button class="hand-btn" id="chopP2L" onclick="tapChopHand(2,0)">Left: 1</button><button class="hand-btn" id="chopP2R" onclick="tapChopHand(2,1)">Right: 1</button></div>
+          <div class="chop-side"><strong>Player 1</strong><button class="hand-btn" id="chopP1L" onclick="tapChopHand(1,0)">Left: ☝️ 1</button><button class="hand-btn" id="chopP1R" onclick="tapChopHand(1,1)">Right: ☝️ 1</button></div>
+          <div class="chop-side"><strong>Player 2 / AI</strong><button class="hand-btn" id="chopP2L" onclick="tapChopHand(2,0)">Left: ☝️ 1</button><button class="hand-btn" id="chopP2R" onclick="tapChopHand(2,1)">Right: ☝️ 1</button></div>
         </div>
         <div class="controls-row" style="justify-content:center;"><button class="btn gold" onclick="splitChopHands()">✂️ Split Hands</button><button class="btn dark" onclick="resetChopsticks()">Reset</button></div>
       </div>
@@ -542,7 +540,7 @@
     // ---- Catalog & Search ----
     const BASE_GAMES = [
       { id: 'cowboy', emoji: '🤠', title: 'Cowboy (Deflector)', desc: 'Reload, Shoot, Shield, or bounce bullets back with limited Deflectors.', tags: ['hand', 'bluff', '2p'], pace: 'quick' },
-      { id: 'chopsticks', emoji: '🥢', title: 'Chopsticks', desc: 'Finger-tapping duel with Split and Exact-5 or Rollover rules.', tags: ['hand', 'strategy', '2p'], pace: 'rally' },
+      { id: 'chopsticks', emoji: '🥢', title: 'Chopsticks', desc: 'Finger-tapping duel with Auto-AI turn, Auto-Select, Split, and Exact-5 or Rollover rules.', tags: ['hand', 'strategy', '2p'], pace: 'rally' },
       { id: 'nim', emoji: '🔢', title: 'Nim', desc: 'Take 1–3 sticks per turn and force your opponent to take the last one.', tags: ['strategy', 'solo'], pace: 'rally' },
       { id: 'reaction', emoji: '⚡', title: 'Reaction-Time', desc: 'Wait for green and tap fast.', tags: ['reflex', 'solo'], pace: 'quick' },
       { id: 'rps', emoji: '✊', title: 'Rock, Paper, Scissors', desc: 'Classic bluffing rounds.', tags: ['hand', 'bluff', '2p'], pace: 'quick' },
@@ -628,11 +626,16 @@
 
     let currentScreen = 'home';
     function showScreen(id) {
+      clearTimeout(chopAiTimer);
       currentScreen = id;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       document.getElementById('homeBtn').style.display = id === 'home' ? 'none' : 'inline-block';
       updatePresenceGame(id);
+      if (id === 'chopsticks') {
+        renderChop();
+        if (chopMode === 'ai' && chopTurn === 2 && !matchLocked.chopsticks) runChopAiTurn();
+      }
       if (id === 'pong' && !pongRunning && !matchLocked.pong) startPongServe();
     }
 
@@ -815,30 +818,136 @@
       updateCowboyUI(cbIcons[m1],cbIcons[m2],msg); checkMatchWin('cowboy');
     }
 
-    // ---- Chopsticks ----
-    let chopMode='ai', chopHands={1:[1,1],2:[1,1]}, chopTurn=1, chopSel=null, chopS1=0, chopS2=0;
-    function toggleChopMode(){chopMode=chopMode==='ai'?'2p':'ai';document.getElementById('chopModeBtn').textContent=chopMode==='ai'?'Mode: vs. AI':'Mode: 2P';resetChopsticks();}
-    function resetChopsticks(){chopHands={1:[1,1],2:[1,1]};chopTurn=1;chopSel=null;renderChop();}
-    function renderChop(){
-      const cap = activeMutators.has('chop_cap3') ? 3 : 5;
-      const set=(id,v,sel)=>{const e=document.getElementById(id);e.textContent=v===0?'OUT':`Fingers: ${v}`;e.classList.toggle('out',v===0);e.classList.toggle('selected',!!sel);};
-      set('chopP1L',chopHands[1][0],chopTurn===1&&chopSel===0); set('chopP1R',chopHands[1][1],chopTurn===1&&chopSel===1);
-      set('chopP2L',chopHands[2][0],chopTurn===2&&chopSel===0); set('chopP2R',chopHands[2][1],chopTurn===2&&chopSel===1);
-      document.getElementById('chopStatus').textContent=`P${chopTurn}'s turn (Cap ${cap})`;
+    // ---- Chopsticks (with Auto-AI Turn + Auto-Select) ----
+    let chopMode = 'ai', chopHands = { 1: [1, 1], 2: [1, 1] }, chopTurn = 1, chopSel = null, chopS1 = 0, chopS2 = 0, chopAiTimer = null;
+    const chopFingerIcons = ['✊', '☝️', '✌️', '🤟', '🖖'];
+
+    function toggleChopMode() {
+      clearTimeout(chopAiTimer);
+      chopMode = chopMode === 'ai' ? '2p' : 'ai';
+      document.getElementById('chopModeBtn').textContent = chopMode === 'ai' ? 'Mode: vs. AI (Auto)' : 'Mode: 2P';
+      resetChopsticks();
     }
-    function tapChopHand(p,h){
-      if(matchLocked.chopsticks) return;
+
+    function resetChopsticks() {
+      clearTimeout(chopAiTimer);
+      chopHands = { 1: [1, 1], 2: [1, 1] };
+      chopTurn = 1;
+      chopSel = null;
+      renderChop();
+    }
+
+    function formatHandLabel(sideName, val) {
+      if (val === 0) return `${sideName}: ✊ OUT`;
+      const icon = chopFingerIcons[Math.min(val, 4)] || '🖐️';
+      return `${sideName}: ${icon} ${val}`;
+    }
+
+    function renderChop() {
       const cap = activeMutators.has('chop_cap3') ? 3 : 5;
-      if(p===chopTurn&&chopHands[p][h]>0){chopSel=h;renderChop();return;}
-      if(p!==chopTurn&&chopSel!==null&&chopHands[p][h]>0){
-        let v = chopHands[p][h]+chopHands[chopTurn][chopSel];
-        if(document.getElementById('chopRulePreset').value==='rollover'){v=v%cap;if(v===0)v=0;} else if(v>=cap)v=0;
-        chopHands[p][h]=v; chopSel=null;
-        if(chopHands[p][0]===0&&chopHands[p][1]===0){if(chopTurn===1){chopS1++;document.getElementById('chopS1').textContent=chopS1;}else{chopS2++;document.getElementById('chopS2').textContent=chopS2;} checkMatchWin('chopsticks'); if(!matchLocked.chopsticks)resetChopsticks(); return;}
-        chopTurn=chopTurn===1?2:1; renderChop();
+      if (chopTurn === 1 && chopSel === null) {
+        const alive = [0, 1].filter(i => chopHands[1][i] > 0);
+        if (alive.length === 1) chopSel = alive[0];
+      }
+      const set = (id, label, v, sel) => {
+        const e = document.getElementById(id);
+        e.textContent = formatHandLabel(label, v);
+        e.classList.toggle('out', v === 0);
+        e.classList.toggle('selected', !!sel);
+      };
+      set('chopP1L', 'Left', chopHands[1][0], chopTurn === 1 && chopSel === 0);
+      set('chopP1R', 'Right', chopHands[1][1], chopTurn === 1 && chopSel === 1);
+      set('chopP2L', 'Left', chopHands[2][0], chopTurn === 2 && chopSel === 0);
+      set('chopP2R', 'Right', chopHands[2][1], chopTurn === 2 && chopSel === 1);
+      document.getElementById('chopStatus').textContent =
+        chopTurn === 1
+          ? `Your turn (Cap ${cap}) — ${chopSel === null ? 'tap one of your hands' : 'now tap an AI hand'}.`
+          : 'AI is taking its turn...';
+    }
+
+    function runChopAiTurn() {
+      clearTimeout(chopAiTimer);
+      chopAiTimer = setTimeout(() => {
+        if (matchLocked.chopsticks || currentScreen !== 'chopsticks' || chopTurn !== 2) return;
+        const aiAlive = [0, 1].filter(i => chopHands[2][i] > 0);
+        const p1Alive = [0, 1].filter(i => chopHands[1][i] > 0);
+        if (!aiAlive.length || !p1Alive.length) return;
+
+        // Occasional smart split if AI has 1 hand out and total fingers >= 4
+        const aiSum = chopHands[2][0] + chopHands[2][1];
+        if (aiAlive.length === 1 && aiSum >= 4 && Math.random() < 0.5) {
+          chopHands[2] = [Math.floor(aiSum / 2), Math.ceil(aiSum / 2)];
+          chopTurn = 1;
+          chopSel = null;
+          renderChop();
+          document.getElementById('chopStatus').textContent = 'AI split its hands! Your turn.';
+          return;
+        }
+
+        const fromH = aiAlive[Math.floor(Math.random() * aiAlive.length)];
+        const toH = p1Alive[Math.floor(Math.random() * p1Alive.length)];
+        const cap = activeMutators.has('chop_cap3') ? 3 : 5;
+        let v = chopHands[1][toH] + chopHands[2][fromH];
+        if (document.getElementById('chopRulePreset').value === 'rollover') v = v % cap;
+        else if (v >= cap) v = 0;
+        chopHands[1][toH] = v;
+
+        if (chopHands[1][0] === 0 && chopHands[1][1] === 0) {
+          chopS2++;
+          document.getElementById('chopS2').textContent = chopS2;
+          checkMatchWin('chopsticks');
+          if (!matchLocked.chopsticks) resetChopsticks();
+          return;
+        }
+        chopTurn = 1;
+        chopSel = null;
+        renderChop();
+      }, 550);
+    }
+
+    function tapChopHand(p, h) {
+      if (matchLocked.chopsticks) return;
+      if (chopMode === 'ai' && chopTurn !== 1) return;
+      const cap = activeMutators.has('chop_cap3') ? 3 : 5;
+
+      if (p === chopTurn && chopHands[p][h] > 0) {
+        chopSel = h;
+        renderChop();
+        return;
+      }
+
+      if (p !== chopTurn && chopSel !== null && chopHands[p][h] > 0) {
+        let v = chopHands[p][h] + chopHands[chopTurn][chopSel];
+        if (document.getElementById('chopRulePreset').value === 'rollover') v = v % cap;
+        else if (v >= cap) v = 0;
+        chopHands[p][h] = v;
+        chopSel = null;
+
+        if (chopHands[p][0] === 0 && chopHands[p][1] === 0) {
+          if (chopTurn === 1) { chopS1++; document.getElementById('chopS1').textContent = chopS1; }
+          else { chopS2++; document.getElementById('chopS2').textContent = chopS2; }
+          checkMatchWin('chopsticks');
+          if (!matchLocked.chopsticks) resetChopsticks();
+          return;
+        }
+
+        chopTurn = chopTurn === 1 ? 2 : 1;
+        renderChop();
+        if (chopMode === 'ai' && chopTurn === 2) runChopAiTurn();
       }
     }
-    function splitChopHands(){const sum=chopHands[chopTurn][0]+chopHands[chopTurn][1];if(sum<2)return;chopHands[chopTurn]=[Math.floor(sum/2),Math.ceil(sum/2)];chopSel=null;chopTurn=chopTurn===1?2:1;renderChop();}
+
+    function splitChopHands() {
+      if (matchLocked.chopsticks) return;
+      if (chopMode === 'ai' && chopTurn !== 1) return;
+      const sum = chopHands[chopTurn][0] + chopHands[chopTurn][1];
+      if (sum < 2) return;
+      chopHands[chopTurn] = [Math.floor(sum / 2), Math.ceil(sum / 2)];
+      chopSel = null;
+      chopTurn = chopTurn === 1 ? 2 : 1;
+      renderChop();
+      if (chopMode === 'ai' && chopTurn === 2) runChopAiTurn();
+    }
 
     // ---- Nim ----
     let nimMode='ai', nimSticks=15, nimTurn=1, nimS1=0, nimS2=0;
