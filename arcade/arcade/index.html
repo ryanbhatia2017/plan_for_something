@@ -27,7 +27,7 @@
       --muted: #475569;
       --border: rgba(15,23,42,0.14);
     }
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -254,13 +254,41 @@
     .streak-day { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; font-weight: 800; font-size: 0.85rem; }
     .streak-day.done { background: rgba(46, 204, 113, 0.22); border-color: #2ecc71; color: #6ee7b7; }
     body.light-mode .streak-day.done { color: #15803d; }
+
+    /* Master Owner Control Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">🏠 Home</button>
+      <button class="btn dark small" id="homeBtn" onclick="handleHomeBtnClick()" style="display:none;">🏠 Home</button>
       <button class="btn gold small" onclick="showScreen('streak')">🔥 Streak <span id="headerStreakBadge">0d</span></button>
       <button class="btn small" id="themeBtn" onclick="toggleTheme()">☀️ Light Mode</button>
       <button class="btn gold small" onclick="toggleRemixPanel()">🎨 Remix &amp; Approvals <span id="pendingBadge"></span></button>
@@ -327,18 +355,18 @@
       </div>
     </div>
 
-    <!-- REMIX LAB -->
+    <!-- REMIX LAB (5-DIGIT OWNER PIN FOR NORMAL REMIX APPROVALS) -->
     <div class="drawer-panel" id="remixPanel">
       <div class="controls-row" style="justify-content:space-between;">
         <h3 style="margin:0;">🎨 Remix Lab &amp; Owner Approvals</h3>
         <div class="controls-row">
-          <button class="btn gold tiny" onclick="generate15DigitPin()">🎲 Generate 15-Digit PIN</button>
-          <input id="ownerPinInput" class="goal-input" style="width:190px;" maxlength="15" inputmode="numeric" placeholder="15-digit Owner PIN" />
-          <button class="btn green tiny" onclick="unlockOwnerWithPin()">🔓 Owner Mode</button>
+          <button class="btn gold tiny" onclick="generate5DigitPin()">🎲 Generate 5-Digit PIN</button>
+          <input id="ownerPinInput" class="goal-input" style="width:140px;" maxlength="5" inputmode="numeric" placeholder="5-digit PIN" />
+          <button class="btn green tiny" onclick="unlockOwnerWithPin()">🔓 Approve Mode</button>
         </div>
       </div>
       <p class="muted" style="margin:6px 0 10px;">
-        Only someone with the 15-digit Owner PIN can enter Owner Mode to approve remixes, ban users, and view private requests.
+        Enter the 5-digit Owner PIN to unlock Remix Approvals. Triple-click <strong>🏠 Home</strong> (with PIN verification) to open the <strong>Master Owner Control</strong> modal.
       </p>
 
       <div class="preset-bar">
@@ -385,10 +413,8 @@
       <div id="mutatorPickerList" style="margin-top:10px;"></div>
 
       <div id="ownerQueueSection" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
-        <h4 style="margin:0 0 8px;color:#d97706;">👑 Owner Approval Queue</h4>
+        <h4 style="margin:0 0 8px;color:#d97706;">👑 Remix Approval Queue (5-Digit PIN Unlocked)</h4>
         <div id="pendingRemixesList"><p class="muted">No pending remixes.</p></div>
-        <h4 style="margin:14px 0 8px;">📩 Private Bug &amp; Feature Reports</h4>
-        <div id="featureRequestsList"><p class="muted">No reports yet.</p></div>
       </div>
     </div>
 
@@ -745,6 +771,44 @@
     </section>
   </div>
 
+  <!-- MASTER OWNER CONTROL MODAL (Double-security: triple-click #homeBtn + 5-digit PIN) -->
+  <div class="modal-backdrop" id="ownerSecretModal" onclick="if(event.target===this)closeOwnerSecretModal()">
+    <div class="modal-card">
+      <div class="controls-row" style="justify-content:space-between;">
+        <h3 style="margin:0;color:#e94560;">👑 Master Owner Control</h3>
+        <button class="btn dark small" onclick="closeOwnerSecretModal()">Close</button>
+      </div>
+      <div id="masterAuthBox" class="controls-row">
+        <input id="masterPinInput" class="goal-input" style="width:160px;" maxlength="5" inputmode="numeric" type="password" placeholder="5-digit PIN" />
+        <button class="btn green small" onclick="verifyMasterModalPin()">Verify &amp; Unlock</button>
+        <span class="muted">Double-security gate for bans, moderation, and private reports.</span>
+      </div>
+      <div id="masterControlBody" style="display:none;flex-direction:column;gap:14px;">
+        <div class="card" style="padding:14px;">
+          <h4 style="margin:0 0 8px;">🚫 Ban / Unban Users</h4>
+          <div class="controls-row">
+            <input id="modalBanUidInput" class="goal-input" style="width:240px;" placeholder="Target UID" />
+            <button class="btn gold small" onclick="banUser('chat', 'modalBanUidInput')">Ban Chat</button>
+            <button class="btn pink small" onclick="banUser('game', 'modalBanUidInput')">Ban Game</button>
+            <button class="btn green small" onclick="unbanUser('modalBanUidInput')">Unban</button>
+          </div>
+          <div id="activeBansList" style="margin-top:8px;"><p class="muted">No active bans.</p></div>
+        </div>
+        <div class="card" style="padding:14px;">
+          <h4 style="margin:0 0 8px;">🧹 Chat Moderation</h4>
+          <div class="controls-row" style="margin-bottom:8px;">
+            <button class="btn pink small" onclick="clearGlobalChat()">Clear Global Chat</button>
+          </div>
+          <div class="chat-log" id="modalChatModLog"></div>
+        </div>
+        <div class="card" style="padding:14px;">
+          <h4 style="margin:0 0 8px;">📩 Private Bug &amp; Feature Reports</h4>
+          <div id="modalReportsList"><p class="muted">No reports yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -970,6 +1034,46 @@
       if(id==='laserdodge') resetLaserRound(false);
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
     }
+
+    // ---- Double-security triple-click on #homeBtn for Master Owner Control Modal ----
+    let homeClickTimestamps = [], masterVerified = false;
+    function handleHomeBtnClick(){
+      const now = Date.now();
+      homeClickTimestamps = homeClickTimestamps.filter(t => now - t < 900);
+      homeClickTimestamps.push(now);
+      if(homeClickTimestamps.length >= 3){
+        homeClickTimestamps = [];
+        openOwnerSecretModal();
+        return;
+      }
+      showScreen('home');
+    }
+    function openOwnerSecretModal(){
+      const modal = document.getElementById('ownerSecretModal');
+      modal.classList.add('show');
+      const unlocked = isOwner && masterVerified;
+      document.getElementById('masterAuthBox').style.display = unlocked ? 'none' : 'flex';
+      document.getElementById('masterControlBody').style.display = unlocked ? 'flex' : 'none';
+      if(unlocked) attachMasterModalListeners();
+    }
+    function closeOwnerSecretModal(){
+      document.getElementById('ownerSecretModal').classList.remove('show');
+    }
+    async function verifyMasterModalPin(){
+      const pin = (document.getElementById('masterPinInput').value || '').trim();
+      if(!/^\d{5}$/.test(pin)) return alert('Enter your 5-digit Owner PIN.');
+      const hash = await sha256Hex(pin);
+      const snap = await fbDb.ref('ownerConfig/pinHash').once('value');
+      if(!snap.val()){ await fbDb.ref('ownerConfig/pinHash').set(hash); isOwner = true; masterVerified = true; }
+      else if(snap.val() === hash){ isOwner = true; masterVerified = true; }
+      else return alert('PIN verification failed.');
+      localStorage.setItem('ryan_owner_pin_hash', hash);
+      enableOwnerUI();
+      document.getElementById('masterAuthBox').style.display = 'none';
+      document.getElementById('masterControlBody').style.display = 'flex';
+      attachMasterModalListeners();
+    }
+
     function toggleRemixPanel(){document.getElementById('remixPanel').classList.toggle('show');populateRemixFields();}
     function populateRemixFields(){renderMutatorPicker();}
     function toggleOnlinePanel(){document.getElementById('onlinePanel').classList.toggle('show');}
@@ -1165,16 +1269,16 @@
       }
     }
 
-    // ---- Firebase + Persistent Owner PIN + Bans + Chats + Random Matchmaking ----
+    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Bans + Chats + Random Matchmaking ----
     const firebaseConfig={apiKey:"AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",authDomain:"ryans-game-arcade.firebaseapp.com",databaseURL:"https://ryans-game-arcade-default-rtdb.firebaseio.com",projectId:"ryans-game-arcade",storageBucket:"ryans-game-arcade.firebasestorage.app",messagingSenderId:"205624291825",appId:"1:205624291825:web:5bbd72ef944354e8b95450"};
     firebase.initializeApp(firebaseConfig);
     const fbAuth=firebase.auth(), fbDb=firebase.database();
-    let myUid=null,myCode=null,isOwner=false,ownerAttached=false,chatsAttached=false,bannedChat=false,bannedGame=false;
+    let myUid=null,myCode=null,isOwner=false,ownerAttached=false,masterAttached=false,chatsAttached=false,bannedChat=false,bannedGame=false;
     let myName=localStorage.getItem('ryan_arcade_name')||('Player'+Math.floor(100+Math.random()*899));
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
 
     async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-    function generate15DigitPin(){let p='';for(let i=0;i<15;i++)p+=Math.floor(Math.random()*10);document.getElementById('ownerPinInput').value=p;alert(`15-digit PIN: ${p}`);}
+    function generate5DigitPin(){const p=String(Math.floor(10000+Math.random()*90000));document.getElementById('ownerPinInput').value=p;alert(`5-digit PIN: ${p}`);}
 
     function enableOwnerUI(){
       document.getElementById('ownerBadge').style.display='inline-block';
@@ -1183,8 +1287,28 @@
       if(!ownerAttached){
         ownerAttached=true;
         fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});
-        fbDb.ref('ownerReports').on('value',s=>{const e=Object.values(s.val()||{});document.getElementById('featureRequestsList').innerHTML=e.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.fromName)}</strong>: ${escapeHtml(f.text)}</div></div>`).join('')||'<p class="muted">None.</p>';});
       }
+    }
+
+    function attachMasterModalListeners(){
+      if(masterAttached) return;
+      masterAttached = true;
+      fbDb.ref('bans').on('value',s=>{
+        const entries=Object.entries(s.val()||{});
+        document.getElementById('activeBansList').innerHTML = entries.length
+          ? entries.map(([u,b])=>`<div class="roster-item"><div><strong>${escapeHtml(u)}</strong> — ${b.chat?'Chat Ban ':''}${b.game?'Game Ban':''}</div><button class="btn green tiny" onclick="unbanUserDirect('${escapeHtml(u)}')">Unban</button></div>`).join('')
+          : '<p class="muted">No active bans.</p>';
+      });
+      fbDb.ref('globalChat').limitToLast(40).on('value',s=>{
+        const entries=Object.entries(s.val()||{});
+        document.getElementById('modalChatModLog').innerHTML = entries.map(([k,m])=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span><button class="btn pink tiny" onclick="deleteGlobalChatMsg('${k}')">Delete</button></div>`).join('') || '<p class="muted">Empty.</p>';
+      });
+      fbDb.ref('ownerReports').limitToLast(50).on('value',s=>{
+        const entries=Object.entries(s.val()||{});
+        document.getElementById('modalReportsList').innerHTML = entries.length
+          ? entries.map(([k,f])=>`<div class="roster-item"><div><strong>${escapeHtml(f.fromName||f.name||'User')}:</strong> ${escapeHtml(f.text)}</div><button class="btn dark tiny" onclick="deleteOwnerReport('${k}')">Dismiss</button></div>`).join('')
+          : '<p class="muted">No reports yet.</p>';
+      });
     }
 
     async function restoreOwnerSession(){
@@ -1201,7 +1325,7 @@
 
     async function unlockOwnerWithPin(){
       const pin=(document.getElementById('ownerPinInput').value||'').trim();
-      if(!/^\d{15}$/.test(pin))return alert('Enter a 15-digit numeric PIN.');
+      if(!/^\d{5}$/.test(pin))return alert('Enter a 5-digit numeric PIN.');
       const hash=await sha256Hex(pin), snap=await fbDb.ref('ownerConfig/pinHash').once('value');
       if(!snap.val()){await fbDb.ref('ownerConfig/pinHash').set(hash);isOwner=true;}
       else if(snap.val()===hash){isOwner=true;}
@@ -1213,22 +1337,28 @@
     function approveRemix(k){fbDb.ref(`pendingRemixes/${k}`).once('value',s=>{if(s.val())fbDb.ref('publishedRemixes').push(s.val());fbDb.ref(`pendingRemixes/${k}`).remove();});}
     function rejectRemix(k){fbDb.ref(`pendingRemixes/${k}`).remove();}
 
-    function banUser(type){
-      const u=(document.getElementById('banTargetUidInput').value||'').trim();
+    function banUser(type, inputId='banTargetUidInput'){
+      const u=(document.getElementById(inputId)?.value||'').trim();
       if(!u) return alert('Paste or click a user UID first.');
-      if(!isOwner) return alert('Unlock Owner Mode with your 15-digit PIN first.');
+      if(!isOwner) return alert('Unlock Owner Mode with your 5-digit PIN first.');
       fbDb.ref(`bans/${u}`).update({[type]:true,updatedAt:Date.now()})
         .then(()=>alert(`Banned ${u} from ${type}.`))
         .catch(err=>alert(`Firebase blocked ban: ${err.message}`));
     }
-    function unbanUser(){
-      const u=(document.getElementById('banTargetUidInput').value||'').trim();
+    function unbanUser(inputId='banTargetUidInput'){
+      const u=(document.getElementById(inputId)?.value||'').trim();
       if(!u) return alert('Paste or click a user UID first.');
-      if(!isOwner) return alert('Unlock Owner Mode with your 15-digit PIN first.');
+      unbanUserDirect(u);
+    }
+    function unbanUserDirect(u){
+      if(!isOwner) return alert('Unlock Owner Mode with your 5-digit PIN first.');
       fbDb.ref(`bans/${u}`).remove()
         .then(()=>alert(`Unbanned ${u}.`))
         .catch(err=>alert(`Firebase blocked unban: ${err.message}`));
     }
+    function deleteGlobalChatMsg(k){ if(isOwner && masterVerified) fbDb.ref(`globalChat/${k}`).remove(); }
+    function clearGlobalChat(){ if(isOwner && masterVerified && confirm('Clear all global chat messages?')) fbDb.ref('globalChat').remove(); }
+    function deleteOwnerReport(k){ if(isOwner && masterVerified) fbDb.ref(`ownerReports/${k}`).remove(); }
 
     function sendGlobalChat(){if(bannedChat)return alert('Banned from chat.');const inp=document.getElementById('globalChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;fbDb.ref('globalChat').push({uid:myUid,name:myName,text:txt.slice(0,160),ts:Date.now()}).catch(err=>alert('Chat error: '+err.message));inp.value='';}
     function sendOwnerChat(){const inp=document.getElementById('ownerChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;const msg={uid:myUid,name:myName,text:txt.slice(0,200),ts:Date.now()};fbDb.ref('ownerReports').push(msg).catch(err=>alert('Report error: '+err.message));inp.value='';}
