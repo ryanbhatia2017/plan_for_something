@@ -416,7 +416,7 @@
       <div class="grid" id="catalogGrid" style="margin-top:14px;"></div>
     </section>
 
-    <!-- GUN GAME (NO RESTART BUTTON, PERMA-LOSS LOCK, WIN TARGET READOUT) -->
+    <!-- GUN GAME (NO RESTART BUTTON, PERMA-LOSS LOCK, WIN TARGET READOUT, UNSTICK CANVAS) -->
     <section id="gungame" class="screen">
       <div class="card">
         <div class="controls-row">
@@ -428,6 +428,7 @@
           </select>
           <button class="btn small" id="gunModeBtn" onclick="toggleGunMode()">Mode: vs. AI</button>
           <button class="btn gold small" onclick="toggleArmoryShop()">🛒 Armory Shop (B)</button>
+          <button class="btn pink small" onclick="unstickGunGame()">Unstick Canvas</button>
           <button class="btn green small" onclick="findRandomOnlineMatch('gungame')">🌐 Random Online</button>
         </div>
         <div class="howto-box">
@@ -781,6 +782,12 @@
       document.getElementById(id).classList.add('active');
       document.getElementById('homeBtn').style.display=id==='home'?'none':'inline-block';
       updatePresenceGame(id);
+      if(id==='gungame'){
+        bullets.length = 0;
+        gunParticles.length = 0;
+        gunP1.cd = 0;
+        gunP2.cd = 0;
+      }
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
     }
     function toggleRemixPanel(){document.getElementById('remixPanel').classList.toggle('show');populateRemixFields();}
@@ -893,7 +900,9 @@
         const px2=gunP2.x,py2=gunP2.y;if(gunMode==='2p'){if(keys['ArrowUp'])gunP2.y-=spd;if(keys['ArrowDown'])gunP2.y+=spd;if(keys['ArrowLeft'])gunP2.x-=spd;if(keys['ArrowRight'])gunP2.x+=spd;resolveGunObstacles(gunP2,px2,py2);gunP2.angle=Math.atan2(gunP1.y-gunP2.y,gunP1.x-gunP2.x);if(keys['Enter'])fireGun(gunP2,gunP1.x,gunP1.y,2);}else{const toP1=Math.atan2(gunP1.y-gunP2.y,gunP1.x-gunP2.x),strafe=toP1+Math.PI/2*Math.sin(performance.now()*0.002);gunP2.x+=Math.cos(strafe)*1.9;gunP2.y+=Math.sin(strafe)*1.9;resolveGunObstacles(gunP2,px2,py2);gunP2.angle=toP1;if(gunP2.cd<=0&&Math.random()<0.08)fireGun(gunP2,gunP1.x,gunP1.y,2);}
         gunP1.cd=Math.max(0,gunP1.cd-1);gunP2.cd=Math.max(0,gunP2.cd-1);gunP1.hitFlash=Math.max(0,gunP1.hitFlash-1);gunP2.hitFlash=Math.max(0,gunP2.hitFlash-1);
         for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.life--;let hit=b.x<0||b.x>GW||b.y<0||b.y>GH||b.life<=0;if(!hit)for(const w of gunWalls)if(b.x>=w.x&&b.x<=w.x+w.w&&b.y>=w.y&&b.y<=w.y+w.h){spawnGunSparks(b.x,b.y,'#94a3b8',5);hit=true;break;}if(!hit)for(const c of gunCrates)if(c.hp>0&&b.x>=c.x&&b.x<=c.x+c.w&&b.y>=c.y&&b.y<=c.y+c.h){c.hp-=b.dmg;spawnGunSparks(b.x,b.y,'#d97706',7);hit=true;break;}if(hit){bullets.splice(i,1);continue;}const target=b.owner===1?gunP2:gunP1,attacker=b.owner===1?gunP1:gunP2;if(Math.hypot(b.x-target.x,b.y-target.y)<=target.r+4){let dmg=b.dmg;if(target.armor>0){const abs=Math.min(target.armor,dmg);target.armor-=abs;dmg-=abs;}target.hp-=dmg;target.hitFlash=6;spawnGunSparks(b.x,b.y,target.color,9);bullets.splice(i,1);if(target.hp<=0){attacker.kills++;attacker.cash+=85;attacker.lv=Math.min(WEAPONS.length-1,attacker.kills);target.hp=100;target.x=target.id===1?110:1010;target.y=230;syncShopCash();if(attacker.kills>=5){if(b.owner===1){gunW1++;document.getElementById('gunW1').textContent=gunW1;}else{gunW2++;document.getElementById('gunW2').textContent=gunW2;}updateGoalNeedPill('gungame');checkMatchWin('gungame');if(!matchLocked.gungame)resetGunRound(false);}}}}
+        if(bullets.length>200)bullets.splice(0,bullets.length-200);
         for(let i=gunParticles.length-1;i>=0;i--){const pt=gunParticles[i];pt.x+=pt.vx;pt.y+=pt.vy;pt.life--;if(pt.life<=0)gunParticles.splice(i,1);}
+        if(gunParticles.length>300)gunParticles.splice(0,gunParticles.length-300);
         document.getElementById('gunStatus').textContent=`P1: ${WEAPONS[gunP1.lv].name} (HP ${Math.max(0,gunP1.hp)}, Armor ${gunP1.armor}, ${gunP1.kills}/5 KOs) • Cash $${gunP1.cash} | Rival: ${WEAPONS[gunP2.lv].name} (${gunP2.kills}/5 KOs)`;
       }
       const m=GUN_MAPS[document.getElementById('gunMapSelect').value]||GUN_MAPS.arena;
@@ -906,6 +915,20 @@
       requestAnimationFrame(updateGunGame);
     }
     requestAnimationFrame(updateGunGame);
+
+    function unstickGunGame(){
+      Object.keys(keys).forEach(k=>{keys[k]=false;});
+      gunPointerDown=false;
+      bullets.length=0;
+      gunParticles.length=0;
+      gunP1.cd=0;
+      gunP2.cd=0;
+      gunP1.hitFlash=0;
+      gunP2.hitFlash=0;
+      if(currentScreen==='gungame'&&!matchLocked.gungame){
+        requestAnimationFrame(updateGunGame);
+      }
+    }
 
     // ---- Cowboy ----
     let cbMode='ai',cbS1=0,cbS2=0,cbAmmo1=0,cbAmmo2=0,cbDef1=2,cbDef2=2,cbPendingP1Move=null;
@@ -974,6 +997,11 @@
     function startTow(){if(matchLocked.tow)return;towPos=0;towActive=true;document.getElementById('towRig').setAttribute('transform','translate(0,0)');updateTowCrewLean(0);document.getElementById('towStatus').textContent='PULL NOW!';}
     function handleTowPointer(e,d){e.preventDefault();pullTow(d);}
     function pullTow(d){if(!towActive||matchLocked.tow)return;const now=performance.now(),mult=(activeMutators.has('tow_stamina')&&now-lastTow<90)?0.55:1;lastTow=now;towPos+=d*7*mult;document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);updateTowCrewLean(towPos);if(towPos<=-100){towActive=false;towW1++;document.getElementById('towW1').textContent=towW1;updateGoalNeedPill('tow');checkMatchWin('tow');}else if(towPos>=100){towActive=false;towW2++;document.getElementById('towW2').textContent=towW2;updateGoalNeedPill('tow');checkMatchWin('tow');}}
+
+    window.addEventListener('blur',()=>{
+      Object.keys(keys).forEach(k=>{keys[k]=false;});
+      gunPointerDown=false;
+    });
 
     const SCROLL_KEYS=new Set(['Space','ArrowUp','ArrowDown']);
     window.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName;const isTyping=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if(!isTyping&&currentScreen!=='home'&&SCROLL_KEYS.has(e.code))e.preventDefault();keys[e.code]=true;if(!isTyping&&currentScreen==='gungame'&&e.code==='KeyB'&&!e.repeat)toggleArmoryShop();if(!isTyping&&currentScreen==='reaction'&&!e.repeat&&(e.code==='Space'||e.code==='KeyA'||e.code==='KeyL'))handleReactionKey(1);if(!isTyping&&currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}});
