@@ -121,11 +121,54 @@
     .cowboy-arena { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 16px; text-align: center; }
     .cowboy-stat { font-size: 0.92rem; color: #cbd5e1; margin-top: 4px; }
     .cowboy-move { font-size: 3.2rem; line-height: 1.1; margin: 6px 0; }
-    .chop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 16px; }
-    .chop-side { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    .hand-btn { width: 100%; max-width: 220px; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); background: #0f172a; color: #fff; font-size: 1.15rem; font-weight: 800; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease; }
-    .hand-btn.selected { border-color: #ffd166; background: rgba(255,209,102,0.14); box-shadow: 0 0 14px rgba(255,209,102,0.45); transform: scale(1.03); }
-    .hand-btn.out { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+
+    /* Visual Chopsticks Hands */
+    .chop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 18px; }
+    .chop-side { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+    .chop-hands-pair { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; width: 100%; }
+    .hand-btn {
+      width: 128px; min-height: 144px; padding: 12px 10px 10px; border-radius: 18px;
+      border: 2px solid rgba(255,255,255,0.22); background: #0f172a; color: #fff;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      position: relative;
+    }
+    .hand-btn.selected {
+      transform: translateY(-12px) scale(1.06);
+      border-color: #ffd166;
+      background: rgba(255,209,102,0.14);
+      box-shadow: 0 12px 24px rgba(255,209,102,0.35);
+    }
+    .hand-btn.hit-pop {
+      animation: handHitPop 0.34s ease;
+      border-color: #2ecc71;
+    }
+    @keyframes handHitPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16) translateY(-6px); }
+      100% { transform: scale(1); }
+    }
+    .hand-btn.out { opacity: 0.38; cursor: not-allowed; border-color: rgba(239,68,68,0.45); }
+    .fingers-visual {
+      display: flex; align-items: flex-end; justify-content: center; gap: 4px;
+      height: 76px; width: 100%; padding: 0 6px;
+    }
+    .finger-bar {
+      width: 14px; border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, #fde68a, #f59e0b);
+      border: 1px solid rgba(255,255,255,0.35);
+      transition: height 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+    .finger-bar.up { height: 64px; opacity: 1; }
+    .finger-bar.thumb { height: 42px; width: 13px; transform: rotate(-14deg); }
+    .finger-bar.folded { height: 14px; opacity: 0.22; background: #475569; }
+    .palm-base {
+      width: 78px; height: 22px; border-radius: 10px;
+      background: linear-gradient(180deg, #d97706, #92400e);
+      margin-top: -2px;
+    }
+    .hand-caption { font-size: 0.85rem; font-weight: 800; margin-top: 6px; letter-spacing: 0.3px; }
+
     .nim-sticks { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 20px; min-height: 110px; align-items: center; }
     .stick { width: 14px; height: 64px; border-radius: 7px; background: linear-gradient(180deg, #ffd166, #d97706); box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
     .reaction-box { height: 190px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; font-weight: 800; text-align: center; padding: 16px; user-select: none; touch-action: manipulation; cursor: pointer; background: #2b2d42; }
@@ -306,7 +349,7 @@
           <button class="btn green small" onclick="restartMatch('cowboy')">Restart Match</button>
         </div>
         <div class="howto-box">
-          <strong>📖 How to Play Cowboy:</strong> Start with <strong>0 Ammo</strong> (or <strong>1 Ammo</strong> with Sudden Death). <strong>Reload</strong> adds ammo; <strong>Shoot</strong> hits unshielded reloads; <strong>Shield</strong> blocks normal shots; <strong>🪞 Deflector</strong> bounces a shot back at the shooter!
+          <strong>📖 How to Play Cowboy:</strong> Start with <strong>0 Ammo</strong> (or <strong>1 Ammo</strong> with Sudden Death). <strong>Reload</strong> adds ammo; <strong>Shoot</strong> hits unshielded reloads; <strong>Shield</strong> blocks normal shots; <strong>🪞 Deflector</strong> bounces a shot back at the shooter! In <strong>2P</strong>, P1 picks first, then P2 picks.
         </div>
         <div class="win-goal-bar">
           <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
@@ -359,7 +402,7 @@
           </select>
           <button class="btn green small" onclick="restartMatch('chopsticks')">Restart Match</button>
         </div>
-        <div class="howto-box"><strong>📖 How to Play Chopsticks:</strong> Tap one of your active hands (auto-selected when 1 hand remains), then tap an opponent hand to add fingers. The AI takes its turn automatically, and <strong>Split</strong> divides your fingers.</div>
+        <div class="howto-box"><strong>📖 How to Play Chopsticks:</strong> Tap one of your hands to <strong>lift</strong> it (auto-selected when 1 hand remains), then tap an opponent hand to add fingers. AI takes its turn automatically. <strong>Split</strong> divides your fingers evenly.</div>
         <div class="win-goal-bar">
           <span style="color:#ffd166;font-weight:800;">🏆 Points to Win:</span>
           <select id="chopWinPreset" class="btn dark small" onchange="onWinPresetChange('chopsticks')"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="custom">Custom</option></select>
@@ -373,10 +416,22 @@
         </div>
         <div class="status-box" id="chopStatus">Select your hand, then tap opponent hand.</div>
         <div class="chop-grid">
-          <div class="chop-side"><strong>Player 1</strong><button class="hand-btn" id="chopP1L" onclick="tapChopHand(1,0)">Left: ☝️ 1</button><button class="hand-btn" id="chopP1R" onclick="tapChopHand(1,1)">Right: ☝️ 1</button></div>
-          <div class="chop-side"><strong>Player 2 / AI</strong><button class="hand-btn" id="chopP2L" onclick="tapChopHand(2,0)">Left: ☝️ 1</button><button class="hand-btn" id="chopP2R" onclick="tapChopHand(2,1)">Right: ☝️ 1</button></div>
+          <div class="chop-side">
+            <strong>Player 1</strong>
+            <div class="chop-hands-pair">
+              <button class="hand-btn" id="chopP1L" onclick="tapChopHand(1,0)"></button>
+              <button class="hand-btn" id="chopP1R" onclick="tapChopHand(1,1)"></button>
+            </div>
+          </div>
+          <div class="chop-side">
+            <strong>Player 2 / AI</strong>
+            <div class="chop-hands-pair">
+              <button class="hand-btn" id="chopP2L" onclick="tapChopHand(2,0)"></button>
+              <button class="hand-btn" id="chopP2R" onclick="tapChopHand(2,1)"></button>
+            </div>
+          </div>
         </div>
-        <div class="controls-row" style="justify-content:center;"><button class="btn gold" onclick="splitChopHands()">✂️ Split Hands</button><button class="btn dark" onclick="resetChopsticks()">Reset</button></div>
+        <div class="controls-row" style="justify-content:center;"><button class="btn gold" id="chopSplitBtn" onclick="splitChopHands()">✂️ Split Hands</button><button class="btn dark" onclick="resetChopsticks()">Reset</button></div>
       </div>
     </section>
 
@@ -406,8 +461,9 @@
     <section id="reaction" class="screen">
       <div class="card">
         <div class="controls-row"><h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time Tester</h2><button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P</button><button class="btn pink small" onclick="startReaction()">Start Round</button><button class="btn green small" onclick="restartMatch('reaction')">Restart Match</button></div>
-        <div class="howto-box"><strong>📖 How to Play:</strong> Wait for green, then tap or press Space.</div>
+        <div class="howto-box"><strong>📖 How to Play:</strong> Wait for green, then tap or press Space. Complete 5 rounds to win the match.</div>
         <div class="win-goal-bar"><span style="color:#ffd166;font-weight:800;">🏆 Goal:</span><span id="reactMidVal">5</span></div>
+        <div class="match-over-banner" id="reactionWinBanner"><span id="reactionWinText">🏆 Match Over!</span><button class="btn green small" onclick="restartMatch('reaction')">Restart Match</button></div>
         <div class="scoreboard">
           <div class="score-card p1"><div class="score-label">Best ms</div><div class="score-value" id="reactV1">--</div></div>
           <div class="score-mid"><div class="score-mid-label">GOAL</div><div class="score-mid-val">5</div></div>
@@ -540,11 +596,11 @@
     // ---- Catalog & Search ----
     const BASE_GAMES = [
       { id: 'cowboy', emoji: '🤠', title: 'Cowboy (Deflector)', desc: 'Reload, Shoot, Shield, or bounce bullets back with limited Deflectors.', tags: ['hand', 'bluff', '2p'], pace: 'quick' },
-      { id: 'chopsticks', emoji: '🥢', title: 'Chopsticks', desc: 'Finger-tapping duel with Auto-AI turn, Auto-Select, Split, and Exact-5 or Rollover rules.', tags: ['hand', 'strategy', '2p'], pace: 'rally' },
+      { id: 'chopsticks', emoji: '🥢', title: 'Chopsticks', desc: 'Visual 5-finger hands with lift-on-select, Auto-AI turn, Split, and Exact-5 or Rollover rules.', tags: ['hand', 'strategy', '2p'], pace: 'rally' },
       { id: 'nim', emoji: '🔢', title: 'Nim', desc: 'Take 1–3 sticks per turn and force your opponent to take the last one.', tags: ['strategy', 'solo'], pace: 'rally' },
       { id: 'reaction', emoji: '⚡', title: 'Reaction-Time', desc: 'Wait for green and tap fast.', tags: ['reflex', 'solo'], pace: 'quick' },
       { id: 'rps', emoji: '✊', title: 'Rock, Paper, Scissors', desc: 'Classic bluffing rounds.', tags: ['hand', 'bluff', '2p'], pace: 'quick' },
-      { id: 'ttt', emoji: '❌', title: 'Tic-Tac-Toe', desc: '3-in-a-row strategy.', tags: ['strategy', 'solo', '2p'], pace: 'quick' },
+      { id: 'ttt', emoji: '❌', title: 'Tic-Tac-Toe', desc: '3-in-a-row strategy with Hard & Impossible AI.', tags: ['strategy', 'solo', '2p'], pace: 'quick' },
       { id: 'pong', emoji: '🏓', title: 'Ping Pong', desc: 'Touch/drag or keyboard rally.', tags: ['reflex', '2p'], pace: 'rally' },
       { id: 'tow', emoji: '🪢', title: 'Tug of War', desc: 'Spam-tap rope pull.', tags: ['reflex', '2p'], pace: 'quick' }
     ];
@@ -597,7 +653,7 @@
     // ---- Win Goals & Locks ----
     const winGoals = { cowboy: 5, chopsticks: 5, nim: 5, reaction: 5, rps: 5, ttt: 5, pong: 7, tow: 5 };
     const matchLocked = { cowboy: false, chopsticks: false, nim: false, reaction: false, rps: false, ttt: false, pong: false, tow: false };
-    const bannerMap = { cowboy:['cowboyWinBanner','cowboyWinText'], chopsticks:['chopWinBanner','chopWinText'], nim:['nimWinBanner','nimWinText'], rps:['rpsWinBanner','rpsWinText'], ttt:['tttWinBanner','tttWinText'], pong:['pongWinBanner','pongWinText'], tow:['towWinBanner','towWinText'] };
+    const bannerMap = { cowboy:['cowboyWinBanner','cowboyWinText'], chopsticks:['chopWinBanner','chopWinText'], nim:['nimWinBanner','nimWinText'], reaction:['reactionWinBanner','reactionWinText'], rps:['rpsWinBanner','rpsWinText'], ttt:['tttWinBanner','tttWinText'], pong:['pongWinBanner','pongWinText'], tow:['towWinBanner','towWinText'] };
     function onWinPresetChange(g) { const s = document.getElementById(`${g}WinPreset`); const w = document.getElementById(`${g}CustomWinWrap`); if (s.value==='custom'){w.classList.add('show');applyCustomWinGoal(g);} else {w.classList.remove('show');setWinGoal(g,s.value);} }
     function applyCustomWinGoal(g) { setWinGoal(g, document.getElementById(`${g}WinInput`).value); }
     function setWinGoal(g, v) { winGoals[g] = Math.max(1, Math.min(50, parseInt(v,10)||5)); const el = document.getElementById(`${g}GoalVal`); if (el) el.textContent = winGoals[g]; checkMatchWin(g); }
@@ -605,9 +661,10 @@
     function hideWinBanner(g) { matchLocked[g] = false; if (bannerMap[g]) document.getElementById(bannerMap[g][0]).classList.remove('show'); }
     function checkMatchWin(g) {
       const goal = winGoals[g];
-      if (g==='cowboy' && (cbS1>=goal || cbS2>=goal)) showWinBanner(g, cbS1>=goal?'Player 1':'AI Cowboy');
-      if (g==='chopsticks' && (chopS1>=goal || chopS2>=goal)) showWinBanner(g, chopS1>=goal?'Player 1':'AI / P2');
+      if (g==='cowboy' && (cbS1>=goal || cbS2>=goal)) showWinBanner(g, cbS1>=goal?'Player 1':(cbMode==='ai'?'AI Cowboy':'Player 2'));
+      if (g==='chopsticks' && (chopS1>=goal || chopS2>=goal)) showWinBanner(g, chopS1>=goal?'Player 1':(chopMode==='ai'?'AI':'Player 2'));
       if (g==='nim' && (nimS1>=goal || nimS2>=goal)) showWinBanner(g, nimS1>=goal?'Player 1':'AI');
+      if (g==='reaction' && reactRounds>=goal) showWinBanner(g, `Best ${reactBest ?? '--'} ms`);
       if (g==='rps' && (rpsS1>=goal || rpsS2>=goal)) showWinBanner(g, rpsS1>=goal?'Player 1':'AI');
       if (g==='ttt' && (tttWX>=goal || tttWO>=goal)) showWinBanner(g, tttWX>=goal?'X':'O');
       if (g==='pong' && (pongS1>=goal || pongS2>=goal)) { pongRunning=false; showWinBanner(g, pongS1>=goal?'P1':'P2'); }
@@ -618,6 +675,7 @@
       if (g==='cowboy'){cbS1=cbS2=0;document.getElementById('cowboyS1').textContent=document.getElementById('cowboyS2').textContent='0';resetCowboyRound();}
       if (g==='chopsticks'){chopS1=chopS2=0;document.getElementById('chopS1').textContent=document.getElementById('chopS2').textContent='0';resetChopsticks();}
       if (g==='nim'){nimS1=nimS2=0;document.getElementById('nimS1').textContent=document.getElementById('nimS2').textContent='0';resetNim();}
+      if (g==='reaction'){clearTimeout(reactTimer);reactState='idle';reactBest=null;reactRounds=0;document.getElementById('reactV1').textContent='--';document.getElementById('reactV2').textContent='0';document.getElementById('reactionBox').className='reaction-box';document.getElementById('reactionBox').textContent='Tap Start Round!';}
       if (g==='rps'){rpsS1=rpsS2=0;document.getElementById('rpsS1').textContent=document.getElementById('rpsS2').textContent='0';}
       if (g==='ttt'){tttWX=tttWO=0;document.getElementById('tttWX').textContent=document.getElementById('tttWO').textContent='0';resetTtt();}
       if (g==='pong'){pongS1=pongS2=0;pongRunning=false;document.getElementById('pongS1').textContent=document.getElementById('pongS2').textContent='0';startPongServe();}
@@ -691,7 +749,7 @@
     firebase.initializeApp(firebaseConfig);
     const fbAuth = firebase.auth(), fbDb = firebase.database();
 
-    let myUid = null, myCode = null, isOwner = false;
+    let myUid = null, myCode = null, isOwner = false, ownerListenersAttached = false;
     let myName = localStorage.getItem('ryan_arcade_name') || ('Player' + Math.floor(100 + Math.random() * 899));
     let onlinePlayersMap = {}, friendsMap = {}, pendingInvite = null, activeMatch = null;
 
@@ -727,7 +785,8 @@
     function updateOwnerUI() {
       document.getElementById('ownerBadge').style.display = isOwner ? 'inline-block' : 'none';
       document.getElementById('ownerQueueSection').style.display = isOwner ? 'block' : 'none';
-      if (!isOwner) return;
+      if (!isOwner || ownerListenersAttached) return;
+      ownerListenersAttached = true;
       fbDb.ref('pendingRemixes').on('value', snap => {
         const entries = Object.entries(snap.val() || {});
         document.getElementById('pendingBadge').textContent = entries.length ? `(${entries.length})` : '';
@@ -782,45 +841,80 @@
       fbDb.ref(`invites/${myUid}`).on('value', s => { const inv = s.val(); if (inv && Date.now()-(inv.createdAt||0)<120000) { pendingInvite=inv; document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`; document.getElementById('inviteBanner').classList.add('show'); } else { pendingInvite=null; document.getElementById('inviteBanner').classList.remove('show'); } });
     }).catch(() => { document.getElementById('onlineStatusText').textContent = 'Offline (local play works)'; });
 
-    // ---- Cowboy ----
-    let cbMode='ai', cbS1=0, cbS2=0, cbAmmo1=0, cbAmmo2=0, cbDef1=2, cbDef2=2;
+    // ---- Cowboy (AI + True 2P) ----
+    let cbMode='ai', cbS1=0, cbS2=0, cbAmmo1=0, cbAmmo2=0, cbDef1=2, cbDef2=2, cbPendingP1Move=null;
     const cbIcons={reload:'🔄',shoot:'🔫',shield:'🛡️',deflect:'🪞',pierce:'⚡'};
-    function toggleCowboyMode(){cbMode=cbMode==='ai'?'2p':'ai';document.getElementById('cowboyModeBtn').textContent=cbMode==='ai'?'Mode: vs. AI':'Mode: 2P';resetCowboyRound();}
+    function toggleCowboyMode(){
+      cbMode=cbMode==='ai'?'2p':'ai';
+      cbPendingP1Move=null;
+      document.getElementById('cowboyModeBtn').textContent=cbMode==='ai'?'Mode: vs. AI':'Mode: 2P';
+      document.getElementById('cowboyL2').textContent=cbMode==='ai'?'AI Cowboy':'Player 2';
+      document.getElementById('cbName2').textContent=cbMode==='ai'?'AI Cowboy':'Player 2';
+      resetCowboyRound();
+    }
     function resetCowboyRound(){
       const lim = parseInt(document.getElementById('cowboyDeflectLimit').value,10)||2;
       const startAmmo = activeMutators.has('cb_sudden') ? 1 : 0;
-      cbAmmo1=cbAmmo2=startAmmo; cbDef1=cbDef2=lim;
+      cbAmmo1=cbAmmo2=startAmmo; cbDef1=cbDef2=lim; cbPendingP1Move=null;
       updateCowboyUI('🤠','🤠','Pick Reload, Shoot, Shield, or Deflector!');
     }
     function updateCowboyUI(h1,h2,msg){
       document.getElementById('cbHand1').textContent=h1; document.getElementById('cbHand2').textContent=h2;
       document.getElementById('cbStats1').textContent=`Ammo: ${cbAmmo1} | 🪞 ${cbDef1}`;
       document.getElementById('cbStats2').textContent=`Ammo: ${cbAmmo2} | 🪞 ${cbDef2}`;
-      document.getElementById('cbShootBtn').disabled = cbAmmo1 <= 0;
-      document.getElementById('cbPierceBtn').disabled = cbAmmo1 < 2;
-      document.getElementById('cbDeflectBtn').disabled = cbDef1 <= 0;
+      const actingP = (cbMode==='2p' && cbPendingP1Move) ? 2 : 1;
+      const ammo = actingP===1 ? cbAmmo1 : cbAmmo2;
+      const def = actingP===1 ? cbDef1 : cbDef2;
+      document.getElementById('cbShootBtn').disabled = ammo <= 0;
+      document.getElementById('cbPierceBtn').disabled = ammo < 2;
+      document.getElementById('cbDeflectBtn').disabled = def <= 0;
       document.getElementById('cowboyStatus').textContent = msg;
     }
-    function playCowboyMove(m1){
-      if (matchLocked.cowboy) return;
-      if (m1==='shoot' && cbAmmo1<=0) return;
-      if (m1==='pierce' && cbAmmo1<2) return;
-      if (m1==='deflect' && cbDef1<=0) return;
-      const opts=['reload','shield']; if(cbAmmo2>0) opts.push('shoot'); if(cbDef2>0&&cbAmmo1>0) opts.push('deflect');
-      const m2 = opts[Math.floor(Math.random()*opts.length)];
+    function resolveCowboyRound(m1, m2){
+      const oppLabel = cbMode==='ai' ? 'AI' : 'P2';
       if (m1==='reload') cbAmmo1++; if(m1==='shoot') cbAmmo1--; if(m1==='pierce') cbAmmo1-=2; if(m1==='deflect') cbDef1--;
-      if (m2==='reload') cbAmmo2++; if(m2==='shoot') cbAmmo2--; if(m2==='deflect') cbDef2--;
-      let msg = `P1 ${cbIcons[m1]} vs AI ${cbIcons[m2]}`;
-      if ((m1==='shoot'||m1==='pierce') && m2==='deflect') { cbS2++; document.getElementById('cowboyS2').textContent=cbS2; msg='🪞 DEFLECTED back at P1!'; }
-      else if (m2==='shoot' && m1==='deflect') { cbS1++; document.getElementById('cowboyS1').textContent=cbS1; msg='🪞 DEFLECTED back at AI!'; }
-      else if (m1==='pierce' || (m1==='shoot'&&m2!=='shield')) { cbS1++; if(activeMutators.has('cb_steal')&&cbAmmo2>0){cbAmmo2--;cbAmmo1++;} document.getElementById('cowboyS1').textContent=cbS1; msg='💥 Hit! Point P1!'; }
-      else if (m2==='shoot' && m1!=='shield') { cbS2++; if(activeMutators.has('cb_steal')&&cbAmmo1>0){cbAmmo1--;cbAmmo2++;} document.getElementById('cowboyS2').textContent=cbS2; msg='💥 Hit! Point AI!'; }
-      updateCowboyUI(cbIcons[m1],cbIcons[m2],msg); checkMatchWin('cowboy');
+      if (m2==='reload') cbAmmo2++; if(m2==='shoot') cbAmmo2--; if(m2==='pierce') cbAmmo2-=2; if(m2==='deflect') cbDef2--;
+      let msg = `P1 ${cbIcons[m1]} vs ${oppLabel} ${cbIcons[m2]}`;
+      if ((m1==='shoot'||m1==='pierce') && m2==='deflect') { cbS2++; document.getElementById('cowboyS2').textContent=cbS2; msg=`🪞 DEFLECTED back at P1!`; beep(260,0.14,'sawtooth'); }
+      else if ((m2==='shoot'||m2==='pierce') && m1==='deflect') { cbS1++; document.getElementById('cowboyS1').textContent=cbS1; msg=`🪞 DEFLECTED back at ${oppLabel}!`; beep(620,0.14,'triangle'); }
+      else if (m1==='pierce' || (m1==='shoot'&&m2!=='shield')) { cbS1++; if(activeMutators.has('cb_steal')&&cbAmmo2>0){cbAmmo2--;cbAmmo1++;} document.getElementById('cowboyS1').textContent=cbS1; msg='💥 Hit! Point P1!'; beep(580,0.12,'square'); }
+      else if (m2==='pierce' || (m2==='shoot'&&m1!=='shield')) { cbS2++; if(activeMutators.has('cb_steal')&&cbAmmo1>0){cbAmmo1--;cbAmmo2++;} document.getElementById('cowboyS2').textContent=cbS2; msg=`💥 Hit! Point ${oppLabel}!`; beep(240,0.12,'square'); }
+      else { beep(420,0.06,'sine'); }
+      updateCowboyUI(cbIcons[m1],cbIcons[m2],msg);
+      checkMatchWin('cowboy');
+    }
+    function playCowboyMove(move){
+      if (matchLocked.cowboy) return;
+      if (cbMode === '2p') {
+        if (!cbPendingP1Move) {
+          if (move==='shoot' && cbAmmo1<=0) return;
+          if (move==='pierce' && cbAmmo1<2) return;
+          if (move==='deflect' && cbDef1<=0) return;
+          cbPendingP1Move = move;
+          updateCowboyUI('🔒','🤠','Player 2: pick your move!');
+          return;
+        }
+        if (move==='shoot' && cbAmmo2<=0) return;
+        if (move==='pierce' && cbAmmo2<2) return;
+        if (move==='deflect' && cbDef2<=0) return;
+        const m1 = cbPendingP1Move;
+        cbPendingP1Move = null;
+        resolveCowboyRound(m1, move);
+        return;
+      }
+      if (move==='shoot' && cbAmmo1<=0) return;
+      if (move==='pierce' && cbAmmo1<2) return;
+      if (move==='deflect' && cbDef1<=0) return;
+      const opts=['reload','shield'];
+      if(cbAmmo2>0) opts.push('shoot');
+      if(activeMutators.has('cb_pierce')&&cbAmmo2>=2) opts.push('pierce');
+      if(cbDef2>0&&cbAmmo1>0) opts.push('deflect');
+      const m2 = opts[Math.floor(Math.random()*opts.length)];
+      resolveCowboyRound(move, m2);
     }
 
-    // ---- Chopsticks (with Auto-AI Turn + Auto-Select) ----
+    // ---- Chopsticks (Visual 5-Finger Hands + Auto-AI Turn + Auto-Select + Rollover) ----
     let chopMode = 'ai', chopHands = { 1: [1, 1], 2: [1, 1] }, chopTurn = 1, chopSel = null, chopS1 = 0, chopS2 = 0, chopAiTimer = null;
-    const chopFingerIcons = ['✊', '☝️', '✌️', '🤟', '🖖'];
 
     function toggleChopMode() {
       clearTimeout(chopAiTimer);
@@ -837,10 +931,31 @@
       renderChop();
     }
 
-    function formatHandLabel(sideName, val) {
-      if (val === 0) return `${sideName}: ✊ OUT`;
-      const icon = chopFingerIcons[Math.min(val, 4)] || '🖐️';
-      return `${sideName}: ${icon} ${val}`;
+    function applyChopMath(currentVal, addVal, cap) {
+      const sum = currentVal + addVal;
+      if (document.getElementById('chopRulePreset').value === 'rollover') {
+        if (sum <= 0) return 0;
+        return ((sum - 1) % cap) + 1;
+      }
+      return sum >= cap ? 0 : sum;
+    }
+
+    function buildFingerHandHtml(sideName, val) {
+      const fingers = [0, 1, 2, 3, 4].map(idx => {
+        const isUp = val > 0 && idx < val;
+        const cls = ['finger-bar', idx === 0 ? 'thumb' : '', isUp ? 'up' : 'folded'].filter(Boolean).join(' ');
+        return `<span class="${cls}"></span>`;
+      }).join('');
+      const label = val === 0 ? `${sideName}: OUT` : `${sideName}: ${val}`;
+      return `<div class="fingers-visual">${fingers}</div><div class="palm-base"></div><div class="hand-caption">${label}</div>`;
+    }
+
+    function flashChopHit(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hit-pop');
+      void el.offsetWidth;
+      el.classList.add('hit-pop');
     }
 
     function renderChop() {
@@ -851,7 +966,7 @@
       }
       const set = (id, label, v, sel) => {
         const e = document.getElementById(id);
-        e.textContent = formatHandLabel(label, v);
+        e.innerHTML = buildFingerHandHtml(label, v);
         e.classList.toggle('out', v === 0);
         e.classList.toggle('selected', !!sel);
       };
@@ -859,10 +974,17 @@
       set('chopP1R', 'Right', chopHands[1][1], chopTurn === 1 && chopSel === 1);
       set('chopP2L', 'Left', chopHands[2][0], chopTurn === 2 && chopSel === 0);
       set('chopP2R', 'Right', chopHands[2][1], chopTurn === 2 && chopSel === 1);
+
+      const sum = chopHands[chopTurn][0] + chopHands[chopTurn][1];
+      const canSplit = sum >= 2 && !(chopHands[chopTurn][0] === Math.floor(sum / 2) && chopHands[chopTurn][1] === Math.ceil(sum / 2));
+      document.getElementById('chopSplitBtn').disabled = matchLocked.chopsticks || (chopMode === 'ai' && chopTurn !== 1) || !canSplit;
+
       document.getElementById('chopStatus').textContent =
-        chopTurn === 1
-          ? `Your turn (Cap ${cap}) — ${chopSel === null ? 'tap one of your hands' : 'now tap an AI hand'}.`
-          : 'AI is taking its turn...';
+        chopMode === 'ai'
+          ? (chopTurn === 1
+              ? `Your turn (Cap ${cap}) — ${chopSel === null ? 'tap one of your hands to lift it' : 'now tap an AI hand'}.`
+              : 'AI is taking its turn...')
+          : `P${chopTurn}'s turn (Cap ${cap}) — ${chopSel === null ? 'tap your hand to lift it' : 'tap opponent hand'}.`;
     }
 
     function runChopAiTurn() {
@@ -873,13 +995,13 @@
         const p1Alive = [0, 1].filter(i => chopHands[1][i] > 0);
         if (!aiAlive.length || !p1Alive.length) return;
 
-        // Occasional smart split if AI has 1 hand out and total fingers >= 4
         const aiSum = chopHands[2][0] + chopHands[2][1];
         if (aiAlive.length === 1 && aiSum >= 4 && Math.random() < 0.5) {
           chopHands[2] = [Math.floor(aiSum / 2), Math.ceil(aiSum / 2)];
           chopTurn = 1;
           chopSel = null;
           renderChop();
+          beep(520, 0.09, 'triangle');
           document.getElementById('chopStatus').textContent = 'AI split its hands! Your turn.';
           return;
         }
@@ -887,10 +1009,8 @@
         const fromH = aiAlive[Math.floor(Math.random() * aiAlive.length)];
         const toH = p1Alive[Math.floor(Math.random() * p1Alive.length)];
         const cap = activeMutators.has('chop_cap3') ? 3 : 5;
-        let v = chopHands[1][toH] + chopHands[2][fromH];
-        if (document.getElementById('chopRulePreset').value === 'rollover') v = v % cap;
-        else if (v >= cap) v = 0;
-        chopHands[1][toH] = v;
+        chopHands[1][toH] = applyChopMath(chopHands[1][toH], chopHands[2][fromH], cap);
+        beep(320, 0.09, 'sine');
 
         if (chopHands[1][0] === 0 && chopHands[1][1] === 0) {
           chopS2++;
@@ -902,6 +1022,7 @@
         chopTurn = 1;
         chopSel = null;
         renderChop();
+        flashChopHit(toH === 0 ? 'chopP1L' : 'chopP1R');
       }, 550);
     }
 
@@ -912,16 +1033,15 @@
 
       if (p === chopTurn && chopHands[p][h] > 0) {
         chopSel = h;
+        beep(540, 0.05, 'triangle');
         renderChop();
         return;
       }
 
       if (p !== chopTurn && chopSel !== null && chopHands[p][h] > 0) {
-        let v = chopHands[p][h] + chopHands[chopTurn][chopSel];
-        if (document.getElementById('chopRulePreset').value === 'rollover') v = v % cap;
-        else if (v >= cap) v = 0;
-        chopHands[p][h] = v;
+        chopHands[p][h] = applyChopMath(chopHands[p][h], chopHands[chopTurn][chopSel], cap);
         chopSel = null;
+        beep(440, 0.08, 'sine');
 
         if (chopHands[p][0] === 0 && chopHands[p][1] === 0) {
           if (chopTurn === 1) { chopS1++; document.getElementById('chopS1').textContent = chopS1; }
@@ -933,6 +1053,7 @@
 
         chopTurn = chopTurn === 1 ? 2 : 1;
         renderChop();
+        flashChopHit(p === 1 ? (h === 0 ? 'chopP1L' : 'chopP1R') : (h === 0 ? 'chopP2L' : 'chopP2R'));
         if (chopMode === 'ai' && chopTurn === 2) runChopAiTurn();
       }
     }
@@ -942,9 +1063,12 @@
       if (chopMode === 'ai' && chopTurn !== 1) return;
       const sum = chopHands[chopTurn][0] + chopHands[chopTurn][1];
       if (sum < 2) return;
-      chopHands[chopTurn] = [Math.floor(sum / 2), Math.ceil(sum / 2)];
+      const a = Math.floor(sum / 2), b = Math.ceil(sum / 2);
+      if (chopHands[chopTurn][0] === a && chopHands[chopTurn][1] === b) return;
+      chopHands[chopTurn] = [a, b];
       chopSel = null;
       chopTurn = chopTurn === 1 ? 2 : 1;
+      beep(600, 0.08, 'triangle');
       renderChop();
       if (chopMode === 'ai' && chopTurn === 2) runChopAiTurn();
     }
@@ -967,19 +1091,66 @@
     }
 
     // ---- Reaction, RPS, TTT, Pong, Tow ----
-    let reactState='idle',reactTimer=null,reactStart=0,reactBest=null,reactRounds=0;
-    function toggleReactMode(){alert('1P Spacebar active');}
-    function startReaction(){clearTimeout(reactTimer);const b=document.getElementById('reactionBox');b.className='reaction-box wait';b.textContent='Wait...';reactState='waiting';reactTimer=setTimeout(()=>{b.className='reaction-box go';b.textContent='NOW!';reactState='go';reactStart=performance.now();},900+Math.random()*3000);}
+    let reactState='idle',reactTimer=null,reactStart=0,reactBest=null,reactRounds=0,reactMode='1p';
+    function toggleReactMode(){reactMode=reactMode==='1p'?'2p':'1p';document.getElementById('reactModeBtn').textContent=reactMode==='1p'?'Mode: 1P':'Mode: 2P (Tap/Space)';}
+    function startReaction(){if(matchLocked.reaction)return;clearTimeout(reactTimer);const b=document.getElementById('reactionBox');b.className='reaction-box wait';b.textContent='Wait...';reactState='waiting';reactTimer=setTimeout(()=>{b.className='reaction-box go';b.textContent='NOW!';reactState='go';reactStart=performance.now();},900+Math.random()*3000);}
     function handleReactionPointer(e){e.preventDefault();handleReactionClick();}
-    function handleReactionClick(){const b=document.getElementById('reactionBox');if(reactState==='waiting'){clearTimeout(reactTimer);reactState='idle';b.className='reaction-box';b.textContent='Too early!';}else if(reactState==='go'){const ms=Math.round(performance.now()-reactStart);reactState='idle';reactRounds++;b.className='reaction-box';b.textContent=`${ms} ms!`;if(reactBest===null||ms<reactBest)reactBest=ms;document.getElementById('reactV1').textContent=reactBest;document.getElementById('reactV2').textContent=reactRounds;}}
+    function handleReactionClick(){if(matchLocked.reaction)return;const b=document.getElementById('reactionBox');if(reactState==='waiting'){clearTimeout(reactTimer);reactState='idle';b.className='reaction-box';b.textContent='Too early!';}else if(reactState==='go'){const ms=Math.round(performance.now()-reactStart);reactState='idle';reactRounds++;b.className='reaction-box';b.textContent=`${ms} ms!`;if(reactBest===null||ms<reactBest)reactBest=ms;document.getElementById('reactV1').textContent=reactBest;document.getElementById('reactV2').textContent=reactRounds;checkMatchWin('reaction');}}
+
     const rpsEmoji={rock:'✊',paper:'✋',scissors:'✌️'}; let rpsS1=0,rpsS2=0;
-    function playRps(c){if(matchLocked.rps)return;const ai=['rock','paper','scissors'][Math.floor(Math.random()*3)];document.getElementById('rpsP1Hand').textContent=rpsEmoji[c];document.getElementById('rpsP2Hand').textContent=rpsEmoji[ai];if(c===ai)return;const w=(c==='rock'&&ai==='scissors')||(c==='paper'&&ai==='rock')||(c==='scissors'&&ai==='paper');if(w){rpsS1++;document.getElementById('rpsS1').textContent=rpsS1;}else{rpsS2++;document.getElementById('rpsS2').textContent=rpsS2;}checkMatchWin('rps');}
+    function playRps(c){if(matchLocked.rps)return;const ai=['rock','paper','scissors'][Math.floor(Math.random()*3)];document.getElementById('rpsP1Hand').textContent=rpsEmoji[c];document.getElementById('rpsP2Hand').textContent=rpsEmoji[ai];if(c===ai){document.getElementById('rpsStatus').textContent='Tie!';return;}const w=(c==='rock'&&ai==='scissors')||(c==='paper'&&ai==='rock')||(c==='scissors'&&ai==='paper');if(w){rpsS1++;document.getElementById('rpsS1').textContent=rpsS1;document.getElementById('rpsStatus').textContent='Player 1 scores!';}else{rpsS2++;document.getElementById('rpsS2').textContent=rpsS2;document.getElementById('rpsStatus').textContent='AI scores!';}checkMatchWin('rps');}
+
     let tttBoard=Array(9).fill(''),tttTurn='X',tttOver=false,tttWX=0,tttWO=0,tttHist=[];
     const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     function checkTttWin(b){for(const[a,c,d]of wins)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.includes('')?null:'tie';}
+    function minimaxTtt(board, isMax, depth){
+      const res = checkTttWin(board);
+      if (res === 'O') return 10 - depth;
+      if (res === 'X') return depth - 10;
+      if (res === 'tie') return 0;
+      let best = isMax ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+          board[i] = isMax ? 'O' : 'X';
+          const score = minimaxTtt(board, !isMax, depth + 1);
+          board[i] = '';
+          best = isMax ? Math.max(best, score) : Math.min(best, score);
+        }
+      }
+      return best;
+    }
+    function chooseTttAiMove(mode){
+      const emp = tttBoard.map((v,idx)=>v===''?idx:-1).filter(idx=>idx!==-1);
+      if (!emp.length) return -1;
+      if (mode === 'hard' && Math.random() < 0.35) return emp[Math.floor(Math.random()*emp.length)];
+      let bestScore = -Infinity, bestMove = emp[0];
+      for (const idx of emp) {
+        tttBoard[idx] = 'O';
+        const score = minimaxTtt(tttBoard, false, 0);
+        tttBoard[idx] = '';
+        if (score > bestScore) { bestScore = score; bestMove = idx; }
+      }
+      return bestMove;
+    }
     function renderTtt(){const el=document.getElementById('tttBoard');el.innerHTML='';tttBoard.forEach((v,i)=>{const b=document.createElement('button');b.className='ttt-cell '+(v?v.toLowerCase():'');b.textContent=v;b.onclick=()=>moveTtt(i);el.appendChild(b);});}
     function resetTtt(){tttBoard=Array(9).fill('');tttTurn='X';tttOver=false;tttHist=[];renderTtt();}
-    function moveTtt(i){if(matchLocked.ttt||tttOver||tttBoard[i])return;tttBoard[i]=tttTurn;tttHist.push(i);if(activeMutators.has('ttt_vanish')&&tttHist.length>6){const old=tttHist.shift();tttBoard[old]='';}const r=checkTttWin(tttBoard);if(r){tttOver=true;if(r==='X'){tttWX++;document.getElementById('tttWX').textContent=tttWX;}else if(r==='O'){tttWO++;document.getElementById('tttWO').textContent=tttWO;}renderTtt();checkMatchWin('ttt');return;}if(document.getElementById('tttMode').value==='2p'){tttTurn=tttTurn==='X'?'O':'X';renderTtt();return;}const emp=tttBoard.map((v,idx)=>v===''?idx:-1).filter(idx=>idx!==-1);if(emp.length){const ai=emp[Math.floor(Math.random()*emp.length)];tttBoard[ai]='O';tttHist.push(ai);const r2=checkTttWin(tttBoard);if(r2){tttOver=true;if(r2==='O'){tttWO++;document.getElementById('tttWO').textContent=tttWO;}checkMatchWin('ttt');}}renderTtt();}
+    function moveTtt(i){
+      if(matchLocked.ttt||tttOver||tttBoard[i])return;
+      tttBoard[i]=tttTurn;tttHist.push(i);
+      if(activeMutators.has('ttt_vanish')&&tttHist.length>6){const old=tttHist.shift();tttBoard[old]='';}
+      const r=checkTttWin(tttBoard);
+      if(r){tttOver=true;if(r==='X'){tttWX++;document.getElementById('tttWX').textContent=tttWX;}else if(r==='O'){tttWO++;document.getElementById('tttWO').textContent=tttWO;}renderTtt();checkMatchWin('ttt');return;}
+      const mode=document.getElementById('tttMode').value;
+      if(mode==='2p'){tttTurn=tttTurn==='X'?'O':'X';renderTtt();return;}
+      const ai=chooseTttAiMove(mode);
+      if(ai!==-1){
+        tttBoard[ai]='O';tttHist.push(ai);
+        if(activeMutators.has('ttt_vanish')&&tttHist.length>6){const old=tttHist.shift();tttBoard[old]='';}
+        const r2=checkTttWin(tttBoard);
+        if(r2){tttOver=true;if(r2==='O'){tttWO++;document.getElementById('tttWO').textContent=tttWO;}checkMatchWin('ttt');}
+      }
+      renderTtt();
+    }
 
     const pongCanvas=document.getElementById('pongCanvas'),pctx=pongCanvas.getContext('2d'),W=pongCanvas.width,H=pongCanvas.height,padW=14,padH=82;
     let p1={x:55,y:H/2-padH/2},p2={x:W-55-padW,y:H/2-padH/2},ball={x:W/2,y:H/2,vx:0,vy:0,r:9},pongS1=0,pongS2=0,pongRunning=false; const keys={};
