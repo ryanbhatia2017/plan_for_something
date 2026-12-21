@@ -227,9 +227,33 @@
     .tow-tap.p2b { background: var(--accent2); }
     .chat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
     .chat-log { height: 190px; overflow-y: auto; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
-    .chat-msg { padding: 6px 9px; border-radius: 8px; background: rgba(128,128,128,0.12); }
+    .chat-msg { padding: 6px 9px; border-radius: 8px; background: rgba(128,128,128,0.12); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px; border-radius: 12px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); }
+
+    /* Minesweeper */
+    .mine-grid { display: grid; gap: 4px; justify-content: center; background: rgba(0,0,0,0.18); padding: 12px; border-radius: 14px; overflow-x: auto; }
+    .mine-cell { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--accent2); color: #fff; font-weight: 900; font-size: 0.98rem; cursor: pointer; display: flex; align-items: center; justify-content: center; user-select: none; touch-action: manipulation; }
+    .mine-cell.revealed { background: var(--input-bg); color: var(--text); cursor: default; }
+    .mine-cell.flagged { background: #d97706; }
+    .mine-cell.boom { background: var(--accent); color: #fff; }
+    .mine-n1 { color: #38bdf8; } .mine-n2 { color: #4ade80; } .mine-n3 { color: #f87171; } .mine-n4 { color: #c084fc; } .mine-n5 { color: #fbbf24; }
+
+    /* Higher or Lower */
+    .hol-arena { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; background: rgba(0,0,0,0.18); border-radius: 16px; padding: 24px; }
+    .hol-card { width: 156px; height: 220px; border-radius: 18px; border: 2px solid var(--border); background: var(--input-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 12px 24px rgba(0,0,0,0.25); }
+    .hol-rank { font-size: 3.4rem; font-weight: 900; line-height: 1; }
+    .hol-suit { font-size: 2.2rem; }
+    .hol-suit.red { color: var(--accent); }
+
+    /* The Streak (Daily Streak) */
+    .streak-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .streak-stat { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
+    .streak-num { font-size: 2.6rem; font-weight: 900; color: #ffd166; line-height: 1.1; }
+    .streak-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .streak-day { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 6px; text-align: center; font-weight: 800; font-size: 0.85rem; }
+    .streak-day.done { background: rgba(46, 204, 113, 0.22); border-color: #2ecc71; color: #6ee7b7; }
+    body.light-mode .streak-day.done { color: #15803d; }
   </style>
 </head>
 <body>
@@ -237,6 +261,7 @@
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn dark small" id="homeBtn" onclick="showScreen('home')" style="display:none;">🏠 Home</button>
+      <button class="btn gold small" onclick="showScreen('streak')">🔥 Streak <span id="headerStreakBadge">0d</span></button>
       <button class="btn small" id="themeBtn" onclick="toggleTheme()">☀️ Light Mode</button>
       <button class="btn gold small" onclick="toggleRemixPanel()">🎨 Remix &amp; Approvals <span id="pendingBadge"></span></button>
       <button class="btn small" id="onlineBtn" onclick="toggleOnlinePanel()">🌐 Online &amp; Friends</button>
@@ -282,7 +307,7 @@
           <div id="ownerModControls" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
             <strong style="color:#e94560;">👑 Owner Ban Controls:</strong>
             <div class="controls-row" style="margin-top:6px;">
-              <input id="banTargetUidInput" class="goal-input" style="width:190px;" placeholder="Target UID" />
+              <input id="banTargetUidInput" class="goal-input" style="width:220px;" placeholder="Target UID (click UID in chat)" />
               <button class="btn gold tiny" onclick="banUser('chat')">Ban Chat</button>
               <button class="btn pink tiny" onclick="banUser('game')">Ban Game</button>
               <button class="btn green tiny" onclick="unbanUser()">Unban</button>
@@ -329,6 +354,8 @@
 
       <div class="controls-row" style="margin-top:10px;">
         <select id="remixBaseGame" class="btn dark small" onchange="populateRemixFields()">
+          <option value="minesweeper">💣 Minesweeper</option>
+          <option value="higherlower">🃏 Higher or Lower</option>
           <option value="laserdodge">🚨 Laser Dodge (Standing POV)</option>
           <option value="cowboy">🤠 Cowboy</option>
           <option value="chopsticks">🥢 Chopsticks</option>
@@ -396,10 +423,12 @@
         </div>
         <div class="controls-row">
           <button class="btn dark tiny" onclick="filterByTag('all')">All Games</button>
+          <button class="btn dark tiny" onclick="filterByTag('puzzle')">💣 Puzzle</button>
           <button class="btn dark tiny" onclick="filterByTag('action')">🚨 Action</button>
           <button class="btn dark tiny" onclick="filterByTag('hand')">🖐️ Hand &amp; Bluff</button>
           <button class="btn dark tiny" onclick="filterByTag('strategy')">🧠 Strategy</button>
           <button class="btn dark tiny" onclick="filterByTag('reflex')">⚡ Fast Reflex</button>
+          <button class="btn dark tiny" onclick="filterByTag('streak')">🔥 Streak</button>
           <button class="btn dark tiny" onclick="filterByTag('2p')">🌐 Online 2P</button>
           <button class="btn dark tiny" onclick="filterByTag('community')">🌟 Approved Remixes</button>
         </div>
@@ -417,7 +446,92 @@
       <div class="grid" id="catalogGrid" style="margin-top:14px;"></div>
     </section>
 
-    <!-- FIRST-PERSON LASER DODGE (STANDING POV BEAM MAZE) -->
+    <!-- THE STREAK (DAILY STREAK) -->
+    <section id="streak" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🔥 The Streak (Daily Streak)</h2>
+          <button class="btn gold" id="claimStreakBtn" onclick="claimDailyStreak()">Check In Today</button>
+        </div>
+        <div class="howto-box">
+          <strong>📖 How It Works:</strong> Check in once per day—or automatically earn today's streak credit by winning a match or finishing a Minesweeper board / Higher or Lower run. Come back on consecutive days to build your streak.
+        </div>
+        <div class="streak-hero">
+          <div class="streak-stat"><div class="muted">Current Streak</div><div class="streak-num" id="streakCurrent">0</div><div class="muted">days</div></div>
+          <div class="streak-stat"><div class="muted">Best Streak</div><div class="streak-num" id="streakBest">0</div><div class="muted">days</div></div>
+          <div class="streak-stat"><div class="muted">Total Check-Ins</div><div class="streak-num" id="streakTotal">0</div><div class="muted" id="streakStatusLabel">Not checked in today</div></div>
+        </div>
+        <div class="streak-days" id="streakWeekGrid"></div>
+      </div>
+    </section>
+
+    <!-- MINESWEEPER -->
+    <section id="minesweeper" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">💣 Minesweeper</h2>
+          <select id="mineDiff" class="btn dark small" onchange="resetMinesweeper()">
+            <option value="easy" selected>Easy (8×8, 10 mines)</option>
+            <option value="med">Medium (10×10, 16 mines)</option>
+          </select>
+          <button class="btn small" id="mineFlagBtn" onclick="toggleMineFlagMode()">Mode: Reveal</button>
+          <button class="btn pink small" onclick="resetMinesweeper()">New Board</button>
+        </div>
+        <div class="howto-box">
+          <strong>📖 How to Play:</strong> Tap tiles to reveal safe squares. Numbers show how many mines touch that tile. Switch to <strong>Flag</strong> (or right-click) to mark mines.
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#d97706;font-weight:800;">🏆 Wins Needed:</span>
+          <select id="minesweeperWinPreset" class="btn dark small" onchange="onWinPresetChange('minesweeper')"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="custom">Custom</option></select>
+          <span class="custom-goal-wrap" id="minesweeperCustomWinWrap"><input type="number" id="minesweeperWinInput" class="goal-input" value="3" min="1" max="50" /><button class="btn small" onclick="applyCustomWinGoal('minesweeper')">Set &amp; Auto-Start</button></span>
+          <span class="goal-progress-pill" id="minesweeperGoalNeed">Need 3 more to win</span>
+        </div>
+        <div class="match-over-banner" id="minesweeperWinBanner"><span id="minesweeperWinText">🔒 Match Over</span></div>
+        <div class="scoreboard">
+          <div class="score-card p1"><div class="score-label">Wins</div><div class="score-value" id="mineW1">0</div></div>
+          <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="minesweeperGoalVal">3</div></div>
+          <div class="score-card p2"><div class="score-label">Flags Left</div><div class="score-value" id="mineFlagsLeft">10</div></div>
+        </div>
+        <div class="status-box" id="mineStatus">Clear all safe tiles!</div>
+        <div class="mine-grid" id="mineGrid"></div>
+      </div>
+    </section>
+
+    <!-- HIGHER OR LOWER -->
+    <section id="higherlower" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🃏 Higher or Lower</h2>
+          <button class="btn pink small" onclick="resetHigherLower()">New Run</button>
+        </div>
+        <div class="howto-box">
+          <strong>📖 How to Play:</strong> Guess whether the next card (1–13, Ace=1, King=13) is <strong>Higher</strong> or <strong>Lower</strong>. Build a 5-card run to win rounds!
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#d97706;font-weight:800;">🏆 Wins Needed:</span>
+          <select id="higherlowerWinPreset" class="btn dark small" onchange="onWinPresetChange('higherlower')"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="custom">Custom</option></select>
+          <span class="custom-goal-wrap" id="higherlowerCustomWinWrap"><input type="number" id="higherlowerWinInput" class="goal-input" value="3" min="1" max="50" /><button class="btn small" onclick="applyCustomWinGoal('higherlower')">Set &amp; Auto-Start</button></span>
+          <span class="goal-progress-pill" id="higherlowerGoalNeed">Need 3 more to win</span>
+        </div>
+        <div class="match-over-banner" id="higherlowerWinBanner"><span id="higherlowerWinText">🔒 Match Over</span></div>
+        <div class="scoreboard">
+          <div class="score-card p1"><div class="score-label">Wins</div><div class="score-value" id="holW1">0</div></div>
+          <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="higherlowerGoalVal">3</div></div>
+          <div class="score-card p2"><div class="score-label">Run Streak</div><div class="score-value" id="holRun">0</div></div>
+        </div>
+        <div class="status-box" id="holStatus">Will the next card be Higher or Lower?</div>
+        <div class="hol-arena">
+          <div class="hol-card" id="holCurrentCard"><div class="hol-rank">7</div><div class="hol-suit">♠</div></div>
+          <div class="rps-choices" style="flex-direction:column;">
+            <button class="btn green" id="holHigherBtn" onclick="guessHigherLower('higher')">⬆️ Higher</button>
+            <button class="btn pink" id="holLowerBtn" onclick="guessHigherLower('lower')">⬇️ Lower</button>
+          </div>
+          <div class="hol-card" id="holNextCard"><div class="hol-rank">?</div><div class="muted">Next</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIRST-PERSON LASER DODGE -->
     <section id="laserdodge" class="screen">
       <div class="card">
         <div class="controls-row">
@@ -655,7 +769,68 @@
     }
     function toggleMute(){ muted = !muted; document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound On'; }
 
+    // ---- The Streak (Daily Streak) ----
+    const STREAK_KEY = 'ryan_arcade_daily_streak_v1';
+    function localDayKey(offsetDays = 0){
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function loadStreakState(){
+      try {
+        return Object.assign({ current: 0, best: 0, total: 0, lastDay: null, days: [] }, JSON.parse(localStorage.getItem(STREAK_KEY) || '{}'));
+      } catch {
+        return { current: 0, best: 0, total: 0, lastDay: null, days: [] };
+      }
+    }
+    let streakState = loadStreakState();
+    function saveStreakState(){ localStorage.setItem(STREAK_KEY, JSON.stringify(streakState)); renderStreakUI(); }
+    function recordDailyStreakCredit(){
+      const today = localDayKey(0), yesterday = localDayKey(-1);
+      if(streakState.lastDay === today){ renderStreakUI(); return false; }
+      streakState.current = (streakState.lastDay === yesterday) ? (streakState.current + 1) : 1;
+      streakState.best = Math.max(streakState.best, streakState.current);
+      streakState.total = (streakState.total || 0) + 1;
+      streakState.lastDay = today;
+      streakState.days = Array.from(new Set([...(streakState.days || []), today])).slice(-90);
+      saveStreakState();
+      beep(784, 0.14, 'triangle');
+      return true;
+    }
+    function claimDailyStreak(){
+      const credited = recordDailyStreakCredit();
+      document.getElementById('streakStatusLabel').textContent = credited ? 'Checked in today!' : 'Already checked in today';
+    }
+    function renderStreakUI(){
+      const today = localDayKey(0), yesterday = localDayKey(-1);
+      if(streakState.lastDay && streakState.lastDay !== today && streakState.lastDay !== yesterday){
+        streakState.current = 0;
+      }
+      document.getElementById('headerStreakBadge').textContent = `${streakState.current}d`;
+      document.getElementById('streakCurrent').textContent = streakState.current;
+      document.getElementById('streakBest').textContent = streakState.best;
+      document.getElementById('streakTotal').textContent = streakState.total || 0;
+      const doneToday = streakState.lastDay === today;
+      const btn = document.getElementById('claimStreakBtn');
+      if(btn){ btn.disabled = doneToday; btn.textContent = doneToday ? '✅ Checked In Today' : 'Check In Today'; }
+      document.getElementById('streakStatusLabel').textContent = doneToday ? 'Checked in today' : 'Not checked in today';
+      const grid = document.getElementById('streakWeekGrid');
+      if(grid){
+        const labels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        const cells = [];
+        for(let i = -6; i <= 0; i++){
+          const d = new Date(Date.now() + i * 86400000);
+          const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          const isDone = (streakState.days || []).includes(key);
+          cells.push(`<div class="streak-day ${isDone?'done':''}">${labels[d.getDay()]}<br>${d.getMonth()+1}/${d.getDate()}</div>`);
+        }
+        grid.innerHTML = cells.join('');
+      }
+    }
+    renderStreakUI();
+
     const MUTATOR_CATALOG = [
+      { id: 'mine_turbo', game: 'minesweeper', label: 'Extra Mine Surge', desc: 'Adds +3 bonus mines to the board.', kw: 'minesweeper extra' },
+      { id: 'hol_strict', game: 'higherlower', label: 'Equal Cards Lose', desc: 'Matching rank ends your run.', kw: 'higher lower equal' },
       { id: 'laser_hyper', game: 'laserdodge', label: 'Hyper Tunnel Surge', desc: 'Lasers rush 45% faster down the corridor.', kw: 'laser hyper fast' },
       { id: 'laser_double', game: 'laserdodge', label: 'Twin Wave Rush', desc: 'Two laser waves approach back-to-back.', kw: 'laser double twin' },
       { id: 'cb_pierce', game: 'cowboy', label: 'Piercing Shot (2 Ammo)', desc: 'Breaks normal Shields.', kw: 'pierce shield' },
@@ -681,7 +856,7 @@
     function applyRemixPreset(preset){
       selectedMutators.clear();
       if(preset==='turbo'){ selectedMutators.add('laser_hyper'); selectedMutators.add('pong_orb'); selectedMutators.add('chop_cap3'); document.getElementById('remixTitleInput').value='Turbo Arcade'; }
-      if(preset==='chaos'){ ['laser_hyper','laser_double','cb_pierce','cb_steal','pong_curve','pong_shrink','pong_orb','ttt_vanish','tow_stamina'].forEach(x=>selectedMutators.add(x)); document.getElementById('remixTitleInput').value='Chaos Remix'; }
+      if(preset==='chaos'){ ['mine_turbo','hol_strict','laser_hyper','laser_double','cb_pierce','cb_steal','pong_curve','pong_shrink','pong_orb','ttt_vanish','tow_stamina'].forEach(x=>selectedMutators.add(x)); document.getElementById('remixTitleInput').value='Chaos Remix'; }
       if(preset==='mind'){ selectedMutators.add('cb_sudden'); selectedMutators.add('nim_reverse'); selectedMutators.add('ttt_vanish'); document.getElementById('remixTitleInput').value='Mind Games'; }
       renderMutatorPicker();
     }
@@ -723,10 +898,13 @@
         winGoal:remixLockedGoal,
         deflectLimit:parseInt(document.getElementById('remixDeflectLimit').value,10)||2,
         mutators:[...selectedMutators], authorName:myName, createdAt:Date.now()
-      }).then(()=>alert('Sent to Owner Queue!'));
+      }).then(()=>alert('Sent to Owner Queue!')).catch(err=>alert('Submit failed: '+err.message));
     }
 
     const BASE_GAMES = [
+      { id:'minesweeper', emoji:'💣', title:'Minesweeper', desc:'Clear safe tiles, flag mines, and build wins.', tags:['puzzle','strategy'] },
+      { id:'higherlower', emoji:'🃏', title:'Higher or Lower', desc:'Predict if the next card is higher or lower.', tags:['hand','reflex'] },
+      { id:'streak', emoji:'🔥', title:'The Streak', desc:'Daily check-in streak tracker with best record.', tags:['streak'] },
       { id:'laserdodge', emoji:'🚨', title:'Laser Dodge (Standing POV)', desc:'First-person laser-maze beams! Duck, jump/step over, and sidestep glowing lines.', tags:['action','reflex','2p'] },
       { id:'cowboy', emoji:'🤠', title:'Cowboy', desc:'Reload, Shoot, Shield, Deflector + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'chopsticks', emoji:'🥢', title:'Chopsticks', desc:'Chill/Smart/Pro AI, 2-hand revive split + Online 2P.', tags:['hand','strategy','2p'] },
@@ -751,18 +929,19 @@
       activeMutators.clear(); remixActive=false; cbDefLimit=parseInt(document.getElementById('cowboyDeflectLimit')?.value,10)||2;
       if(enc){try{const r=JSON.parse(decodeURIComponent(enc));activeMutators=new Set(r.mutators||[]);remixActive=true;cbDefLimit=r.deflectLimit||2;setWinGoal(id,r.winGoal||winGoals[id]);}catch{}}
       document.getElementById('cbPierceBtn').style.display=activeMutators.has('cb_pierce')?'inline-block':'none';
+      if(id==='streak'){ showScreen('streak'); renderStreakUI(); return; }
       autoStartGame(id);
     }
 
-    const winGoals={laserdodge:3,cowboy:5,chopsticks:5,nim:5,reaction:5,rps:5,ttt:5,pong:7,tow:5};
-    const matchLocked={laserdodge:false,cowboy:false,chopsticks:false,nim:false,reaction:false,rps:false,ttt:false,pong:false,tow:false};
+    const winGoals={minesweeper:3,higherlower:3,laserdodge:3,cowboy:5,chopsticks:5,nim:5,reaction:5,rps:5,ttt:5,pong:7,tow:5};
+    const matchLocked={minesweeper:false,higherlower:false,laserdodge:false,cowboy:false,chopsticks:false,nim:false,reaction:false,rps:false,ttt:false,pong:false,tow:false};
     let currentScreen='home';
 
     function updateGoalNeedPill(g){
       const pill = document.getElementById(`${g}GoalNeed`);
       if(!pill) return;
       const goal = winGoals[g];
-      const cur = g==='laserdodge'?laserW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
+      const cur = g==='minesweeper'?mineW1:g==='higherlower'?holW1:g==='laserdodge'?laserW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
       const rem = Math.max(0, goal - cur);
       pill.textContent = matchLocked[g] ? '🔒 Match Locked' : (rem === 0 ? '🏆 Goal Reached' : `Need ${rem} more to win (${cur}/${goal})`);
     }
@@ -787,6 +966,7 @@
       document.getElementById(id).classList.add('active');
       document.getElementById('homeBtn').style.display=id==='home'?'none':'inline-block';
       updatePresenceGame(id);
+      if(id==='streak') renderStreakUI();
       if(id==='laserdodge') resetLaserRound(false);
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
     }
@@ -802,10 +982,13 @@
         t.textContent = isLoss ? `💀 ${w} beat you! Match locked (no restart).` : `🏆 ${w} won the match (First to ${winGoals[g]})! Match locked.`;
         b.classList.add('show');
       }
+      if(!isLoss) recordDailyStreakCredit();
       updateGoalNeedPill(g);
     }
     function checkMatchWin(g){
       const goal=winGoals[g];
+      if(g==='minesweeper'&&mineW1>=goal)showWinBanner(g,'Player 1',false);
+      if(g==='higherlower'&&holW1>=goal)showWinBanner(g,'Player 1',false);
       if(g==='laserdodge'&&(laserW1>=goal||laserW2>=goal))showWinBanner(g,laserW1>=goal?'Player 1':(laserMode==='ai'?'AI Runner':'Player 2'),laserW2>=goal);
       if(g==='cowboy'&&(cbS1>=goal||cbS2>=goal))showWinBanner(g,cbS1>=goal?'Player 1':(cbMode==='ai'?'AI Cowboy':'Player 2'),cbS2>=goal);
       if(g==='chopsticks'&&(chopS1>=goal||chopS2>=goal))showWinBanner(g,chopS1>=goal?'Player 1':(chopMode==='ai'?'AI':'Player 2'),chopS2>=goal);
@@ -818,6 +1001,8 @@
     }
     function restartMatch(g){
       matchLocked[g]=false; const b=document.getElementById(`${g}WinBanner`); if(b)b.classList.remove('show');
+      if(g==='minesweeper'){mineW1=0;document.getElementById('mineW1').textContent='0';resetMinesweeper();}
+      if(g==='higherlower'){holW1=0;document.getElementById('holW1').textContent='0';resetHigherLower();}
       if(g==='laserdodge'){laserW1=laserW2=0;document.getElementById('laserW1').textContent=document.getElementById('laserW2').textContent='0';resetLaserRound(true);}
       if(g==='cowboy'){cbS1=cbS2=0;document.getElementById('cowboyS1').textContent=document.getElementById('cowboyS2').textContent='0';resetCowboyRound();}
       if(g==='chopsticks'){chopS1=chopS2=0;document.getElementById('chopS1').textContent=document.getElementById('chopS2').textContent='0';resetChopsticks();}
@@ -830,29 +1015,244 @@
       updateGoalNeedPill(g);
     }
 
-    // ---- Firebase + Owner PIN + Bans + Chats + Random Matchmaking ----
+    // ---- Minesweeper ----
+    let mineRows=8, mineCols=8, mineTotal=10, mineBoard=[], mineFlagMode=false, mineOver=false, mineW1=0;
+    function toggleMineFlagMode(){
+      mineFlagMode = !mineFlagMode;
+      document.getElementById('mineFlagBtn').textContent = mineFlagMode ? 'Mode: Flag' : 'Mode: Reveal';
+    }
+    function resetMinesweeper(){
+      const diff = document.getElementById('mineDiff')?.value || 'easy';
+      mineRows = mineCols = diff === 'med' ? 10 : 8;
+      mineTotal = (diff === 'med' ? 16 : 10) + (activeMutators.has('mine_turbo') ? 3 : 0);
+      mineOver = false;
+      mineBoard = Array.from({length:mineRows}, ()=>Array.from({length:mineCols}, ()=>({mine:false,revealed:false,flagged:false,adj:0})));
+      let placed = 0;
+      while(placed < mineTotal){
+        const r = Math.floor(Math.random()*mineRows), c = Math.floor(Math.random()*mineCols);
+        if(!mineBoard[r][c].mine){ mineBoard[r][c].mine = true; placed++; }
+      }
+      for(let r=0;r<mineRows;r++) for(let c=0;c<mineCols;c++){
+        if(mineBoard[r][c].mine) continue;
+        let cnt = 0;
+        for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+          const nr=r+dr, nc=c+dc;
+          if(nr>=0&&nr<mineRows&&nc>=0&&nc<mineCols&&mineBoard[nr][nc].mine) cnt++;
+        }
+        mineBoard[r][c].adj = cnt;
+      }
+      document.getElementById('mineStatus').textContent = 'Clear all safe tiles!';
+      renderMinesweeper();
+    }
+    function revealMineFlood(r,c){
+      const cell = mineBoard[r][c];
+      if(cell.revealed || cell.flagged) return;
+      cell.revealed = true;
+      if(cell.adj === 0){
+        for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+          const nr=r+dr, nc=c+dc;
+          if(nr>=0&&nr<mineRows&&nc>=0&&nc<mineCols) revealMineFlood(nr,nc);
+        }
+      }
+    }
+    function handleMineClick(r,c,forceFlag=false){
+      if(matchLocked.minesweeper || mineOver) return;
+      const cell = mineBoard[r][c];
+      if(forceFlag || mineFlagMode){
+        if(cell.revealed) return;
+        cell.flagged = !cell.flagged;
+        beep(520, 0.04, 'sine');
+        renderMinesweeper();
+        return;
+      }
+      if(cell.flagged || cell.revealed) return;
+      if(cell.mine){
+        cell.revealed = true;
+        mineOver = true;
+        beep(180, 0.2, 'sawtooth');
+        document.getElementById('mineStatus').textContent = '💥 Boom! Hit New Board to try again.';
+        renderMinesweeper(true);
+        return;
+      }
+      revealMineFlood(r,c);
+      beep(620, 0.05, 'triangle');
+      const safeLeft = mineBoard.flat().filter(x=>!x.mine && !x.revealed).length;
+      if(safeLeft === 0){
+        mineOver = true;
+        mineW1++;
+        document.getElementById('mineW1').textContent = mineW1;
+        document.getElementById('mineStatus').textContent = '🎉 Board cleared! +1 Win';
+        recordDailyStreakCredit();
+        updateGoalNeedPill('minesweeper');
+        checkMatchWin('minesweeper');
+      }
+      renderMinesweeper();
+    }
+    function renderMinesweeper(showAllMines=false){
+      const grid = document.getElementById('mineGrid');
+      grid.style.gridTemplateColumns = `repeat(${mineCols}, 36px)`;
+      const flagsUsed = mineBoard.flat().filter(x=>x.flagged).length;
+      document.getElementById('mineFlagsLeft').textContent = Math.max(0, mineTotal - flagsUsed);
+      let html = '';
+      for(let r=0;r<mineRows;r++) for(let c=0;c<mineCols;c++){
+        const cell = mineBoard[r][c];
+        let cls = 'mine-cell', txt = '';
+        if(cell.revealed || (showAllMines && cell.mine)){
+          cls += cell.mine ? ' boom' : ' revealed';
+          txt = cell.mine ? '💣' : (cell.adj > 0 ? `<span class="mine-n${Math.min(5,cell.adj)}">${cell.adj}</span>` : '');
+        } else if(cell.flagged){
+          cls += ' flagged'; txt = '🚩';
+        }
+        html += `<button class="${cls}" onclick="handleMineClick(${r},${c},false)" oncontextmenu="event.preventDefault();handleMineClick(${r},${c},true)">${txt}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    // ---- Higher or Lower ----
+    const HOL_SUITS = [{s:'♠',red:false},{s:'♥',red:true},{s:'♦',red:true},{s:'♣',red:false}];
+    const HOL_RANKS = {1:'A',11:'J',12:'Q',13:'K'};
+    let holCurrent = null, holRun = 0, holW1 = 0;
+    function drawHolCard(){ return { rank: 1 + Math.floor(Math.random()*13), suit: HOL_SUITS[Math.floor(Math.random()*4)] }; }
+    function rankLabel(r){ return HOL_RANKS[r] || String(r); }
+    function renderHolCard(elId, card, hidden=false){
+      const el = document.getElementById(elId);
+      if(!el) return;
+      if(hidden || !card){ el.innerHTML = `<div class="hol-rank">?</div><div class="muted">Next</div>`; return; }
+      el.innerHTML = `<div class="hol-rank">${rankLabel(card.rank)}</div><div class="hol-suit ${card.suit.red?'red':''}">${card.suit.s}</div>`;
+    }
+    function resetHigherLower(){
+      holCurrent = drawHolCard();
+      holRun = 0;
+      document.getElementById('holRun').textContent = '0';
+      document.getElementById('holStatus').textContent = 'Will the next card be Higher or Lower?';
+      document.getElementById('holHigherBtn').disabled = document.getElementById('holLowerBtn').disabled = matchLocked.higherlower;
+      renderHolCard('holCurrentCard', holCurrent, false);
+      renderHolCard('holNextCard', null, true);
+    }
+    function guessHigherLower(dir){
+      if(matchLocked.higherlower || !holCurrent) return;
+      const next = drawHolCard();
+      renderHolCard('holNextCard', next, false);
+      const isEqual = next.rank === holCurrent.rank;
+      const correct = !isEqual && (dir === 'higher' ? next.rank > holCurrent.rank : next.rank < holCurrent.rank);
+      if(correct){
+        holRun++;
+        document.getElementById('holRun').textContent = holRun;
+        beep(680, 0.08, 'triangle');
+        if(holRun >= 5){
+          holW1++;
+          document.getElementById('holW1').textContent = holW1;
+          document.getElementById('holStatus').textContent = `🏆 5-card run! +1 Win (drew ${rankLabel(next.rank)}${next.suit.s})`;
+          recordDailyStreakCredit();
+          updateGoalNeedPill('higherlower');
+          checkMatchWin('higherlower');
+          holRun = 0;
+          document.getElementById('holRun').textContent = '0';
+        } else {
+          document.getElementById('holStatus').textContent = `✅ Nice! ${rankLabel(next.rank)}${next.suit.s} — Run: ${holRun}/5`;
+        }
+        holCurrent = next;
+        renderHolCard('holCurrentCard', holCurrent, false);
+      } else {
+        beep(220, 0.16, 'sawtooth');
+        document.getElementById('holStatus').textContent = isEqual
+          ? `😐 Tied on ${rankLabel(next.rank)}${next.suit.s}! Run reset.`
+          : `❌ Missed! Drew ${rankLabel(next.rank)}${next.suit.s} (was ${rankLabel(holCurrent.rank)}${holCurrent.suit.s}).`;
+        holRun = 0;
+        document.getElementById('holRun').textContent = '0';
+        holCurrent = next;
+        renderHolCard('holCurrentCard', holCurrent, false);
+      }
+    }
+
+    // ---- Firebase + Persistent Owner PIN + Bans + Chats + Random Matchmaking ----
     const firebaseConfig={apiKey:"AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",authDomain:"ryans-game-arcade.firebaseapp.com",databaseURL:"https://ryans-game-arcade-default-rtdb.firebaseio.com",projectId:"ryans-game-arcade",storageBucket:"ryans-game-arcade.firebasestorage.app",messagingSenderId:"205624291825",appId:"1:205624291825:web:5bbd72ef944354e8b95450"};
     firebase.initializeApp(firebaseConfig);
     const fbAuth=firebase.auth(), fbDb=firebase.database();
-    let myUid=null,myCode=null,isOwner=false,ownerAttached=false,bannedChat=false,bannedGame=false;
+    let myUid=null,myCode=null,isOwner=false,ownerAttached=false,chatsAttached=false,bannedChat=false,bannedGame=false;
     let myName=localStorage.getItem('ryan_arcade_name')||('Player'+Math.floor(100+Math.random()*899));
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
 
     async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
     function generate15DigitPin(){let p='';for(let i=0;i<15;i++)p+=Math.floor(Math.random()*10);document.getElementById('ownerPinInput').value=p;alert(`15-digit PIN: ${p}`);}
-    async function unlockOwnerWithPin(){
-      const pin=(document.getElementById('ownerPinInput').value||'').trim(); if(!/^\d{15}$/.test(pin))return alert('Enter a 15-digit numeric PIN.');
-      const hash=await sha256Hex(pin), snap=await fbDb.ref('ownerConfig/pinHash').once('value');
-      if(!snap.val()){await fbDb.ref('ownerConfig/pinHash').set(hash);isOwner=true;} else if(snap.val()===hash){isOwner=true;} else return alert('Wrong PIN.');
-      document.getElementById('ownerBadge').style.display='inline-block';document.getElementById('ownerQueueSection').style.display='block';document.getElementById('ownerModControls').style.display='block';
-      if(!ownerAttached){ownerAttached=true;fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});fbDb.ref('ownerReports').on('value',s=>{const e=Object.values(s.val()||{});document.getElementById('featureRequestsList').innerHTML=e.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.fromName)}</strong>: ${escapeHtml(f.text)}</div></div>`).join('')||'<p class="muted">None.</p>';});}
+
+    function enableOwnerUI(){
+      document.getElementById('ownerBadge').style.display='inline-block';
+      document.getElementById('ownerQueueSection').style.display='block';
+      document.getElementById('ownerModControls').style.display='block';
+      if(!ownerAttached){
+        ownerAttached=true;
+        fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});
+        fbDb.ref('ownerReports').on('value',s=>{const e=Object.values(s.val()||{});document.getElementById('featureRequestsList').innerHTML=e.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.fromName)}</strong>: ${escapeHtml(f.text)}</div></div>`).join('')||'<p class="muted">None.</p>';});
+      }
     }
+
+    async function restoreOwnerSession(){
+      const savedHash = localStorage.getItem('ryan_owner_pin_hash');
+      if(!savedHash) return;
+      try {
+        const snap = await fbDb.ref('ownerConfig/pinHash').once('value');
+        if(snap.val() && snap.val() === savedHash){
+          isOwner = true;
+          enableOwnerUI();
+        }
+      } catch {}
+    }
+
+    async function unlockOwnerWithPin(){
+      const pin=(document.getElementById('ownerPinInput').value||'').trim();
+      if(!/^\d{15}$/.test(pin))return alert('Enter a 15-digit numeric PIN.');
+      const hash=await sha256Hex(pin), snap=await fbDb.ref('ownerConfig/pinHash').once('value');
+      if(!snap.val()){await fbDb.ref('ownerConfig/pinHash').set(hash);isOwner=true;}
+      else if(snap.val()===hash){isOwner=true;}
+      else return alert('Wrong PIN.');
+      localStorage.setItem('ryan_owner_pin_hash', hash);
+      enableOwnerUI();
+    }
+
     function approveRemix(k){fbDb.ref(`pendingRemixes/${k}`).once('value',s=>{if(s.val())fbDb.ref('publishedRemixes').push(s.val());fbDb.ref(`pendingRemixes/${k}`).remove();});}
     function rejectRemix(k){fbDb.ref(`pendingRemixes/${k}`).remove();}
-    function banUser(type){const u=(document.getElementById('banTargetUidInput').value||'').trim();if(!u||!isOwner)return;fbDb.ref(`bans/${u}`).update({[type]:true,updatedAt:Date.now()});alert(`Banned ${u} from ${type}.`);}
-    function unbanUser(){const u=(document.getElementById('banTargetUidInput').value||'').trim();if(!u||!isOwner)return;fbDb.ref(`bans/${u}`).remove();alert(`Unbanned ${u}.`);}
-    function sendGlobalChat(){if(bannedChat)return alert('Banned from chat.');const inp=document.getElementById('globalChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;fbDb.ref('globalChat').push({uid:myUid,name:myName,text:txt.slice(0,160),ts:Date.now()});inp.value='';}
-    function sendOwnerChat(){const inp=document.getElementById('ownerChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;const msg={uid:myUid,name:myName,text:txt.slice(0,200),ts:Date.now()};fbDb.ref('ownerReports').push(msg);const log=document.getElementById('ownerChatLog');log.innerHTML+=`<div class="chat-msg"><strong>You → Owner:</strong> ${escapeHtml(msg.text)}</div>`;log.scrollTop=log.scrollHeight;inp.value='';}
+
+    function banUser(type){
+      const u=(document.getElementById('banTargetUidInput').value||'').trim();
+      if(!u) return alert('Paste or click a user UID first.');
+      if(!isOwner) return alert('Unlock Owner Mode with your 15-digit PIN first.');
+      fbDb.ref(`bans/${u}`).update({[type]:true,updatedAt:Date.now()})
+        .then(()=>alert(`Banned ${u} from ${type}.`))
+        .catch(err=>alert(`Firebase blocked ban: ${err.message}`));
+    }
+    function unbanUser(){
+      const u=(document.getElementById('banTargetUidInput').value||'').trim();
+      if(!u) return alert('Paste or click a user UID first.');
+      if(!isOwner) return alert('Unlock Owner Mode with your 15-digit PIN first.');
+      fbDb.ref(`bans/${u}`).remove()
+        .then(()=>alert(`Unbanned ${u}.`))
+        .catch(err=>alert(`Firebase blocked unban: ${err.message}`));
+    }
+
+    function sendGlobalChat(){if(bannedChat)return alert('Banned from chat.');const inp=document.getElementById('globalChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;fbDb.ref('globalChat').push({uid:myUid,name:myName,text:txt.slice(0,160),ts:Date.now()}).catch(err=>alert('Chat error: '+err.message));inp.value='';}
+    function sendOwnerChat(){const inp=document.getElementById('ownerChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;const msg={uid:myUid,name:myName,text:txt.slice(0,200),ts:Date.now()};fbDb.ref('ownerReports').push(msg).catch(err=>alert('Report error: '+err.message));inp.value='';}
+
+    function attachChatListeners(){
+      if(chatsAttached) return;
+      chatsAttached = true;
+      fbDb.ref('globalChat').limitToLast(35).on('value',s=>{
+        const msgs=Object.values(s.val()||{});
+        const el=document.getElementById('globalChatLog');
+        el.innerHTML=msgs.map(m=>{
+          const uidBtn = (isOwner && m.uid) ? `<button class="btn tiny dark" onclick="document.getElementById('banTargetUidInput').value='${escapeHtml(m.uid)}'">UID</button>` : '';
+          return `<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${uidBtn}</div>`;
+        }).join('');
+        el.scrollTop=el.scrollHeight;
+      });
+      fbDb.ref('ownerReports').limitToLast(35).on('value',s=>{
+        const msgs=Object.values(s.val()||{}).filter(m=>isOwner || m.uid===myUid);
+        const log=document.getElementById('ownerChatLog');
+        log.innerHTML=msgs.map(m=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span></div>`).join('');
+        log.scrollTop=log.scrollHeight;
+      });
+    }
+
     function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'laserdodge':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
     function leaveOnlineMatch(){activeMatch=null;document.getElementById('leaveMatchBtn').style.display='none';if(chopRoomRef){chopRoomRef.off();chopRoomRef=null;}renderChop('Left online match.');}
     function copyFriendCode(){if(myCode){navigator.clipboard?.writeText(myCode);alert(`Copied: ${myCode}`);}}
@@ -869,10 +1269,22 @@
     function renderOnlineUI(){const players=Object.values(onlinePlayersMap);document.getElementById('onlineCountText').textContent=`(${players.length} online)`;document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';const friends=Object.values(friendsMap);document.getElementById('friendsList').innerHTML=friends.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong></div>${onlinePlayersMap[f.uid]?inviteButtonsHtml(f.uid):''}</div>`).join('')||'<p class="muted">None.</p>';}
 
     fbDb.ref('publishedRemixes').on('value',s=>{publishedRemixes=Object.values(s.val()||{});renderGameCatalog();});
-    fbDb.ref('globalChat').limitToLast(35).on('value',s=>{const msgs=Object.values(s.val()||{});const el=document.getElementById('globalChatLog');el.innerHTML=msgs.map(m=>`<div class="chat-msg"><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight;});
-    fbAuth.signInAnonymously().then(cred=>{myUid=cred.user.uid;document.getElementById('nameInput').value=myName;document.getElementById('onlineDot').classList.remove('off');document.getElementById('onlineStatusText').textContent='Connected';fbDb.ref(`bans/${myUid}`).on('value',s=>{const b=s.val()||{};bannedChat=!!b.chat;bannedGame=!!b.game;document.getElementById('globalChatSendBtn').disabled=bannedChat;if(bannedGame&&currentScreen!=='home')showScreen('home');});fbDb.ref(`users/${myUid}/code`).once('value',s=>{myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode});fbDb.ref(`codes/${myCode}`).set(myUid);document.getElementById('myFriendCode').textContent=myCode;updatePresenceGame(currentScreen);});fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});}).catch(()=>{document.getElementById('onlineStatusText').textContent='Offline (local play works)';});
+    fbAuth.signInAnonymously().then(async cred=>{
+      myUid=cred.user.uid;
+      document.getElementById('nameInput').value=myName;
+      document.getElementById('onlineDot').classList.remove('off');
+      document.getElementById('onlineStatusText').textContent='Connected';
+      await restoreOwnerSession();
+      attachChatListeners();
+      fbDb.ref(`bans/${myUid}`).on('value',s=>{const b=s.val()||{};bannedChat=!!b.chat;bannedGame=!!b.game;document.getElementById('globalChatSendBtn').disabled=bannedChat;if(bannedGame&&currentScreen!=='home')showScreen('home');});
+      fbDb.ref(`users/${myUid}/code`).once('value',s=>{myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode});fbDb.ref(`codes/${myCode}`).set(myUid);document.getElementById('myFriendCode').textContent=myCode;updatePresenceGame(currentScreen);});
+      fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});
+      fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});
+      fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});
+      fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});
+    }).catch(()=>{document.getElementById('onlineStatusText').textContent='Offline (local play works)';});
 
-    // ---- First-Person Standing POV Laser Dodge (Beam Maze) ----
+    // ---- First-Person Standing POV Laser Dodge ----
     const laserCanvas = document.getElementById('laserCanvas');
     const lctx = laserCanvas.getContext('2d');
     const LW = laserCanvas.width, LH = laserCanvas.height;
@@ -880,9 +1292,7 @@
     let laserMode = 'ai', laserW1 = 0, laserW2 = 0, laserCash = 0, laserDoubleCash = false;
     let laserWaves = [];
 
-    function makeRunner(){
-      return { lane: 1, stance: 'stand', stanceTimer: 0, shield: false, slowmo: 0, wavesDodged: 0, hitFlash: 0 };
-    }
+    function makeRunner(){ return { lane: 1, stance: 'stand', stanceTimer: 0, shield: false, slowmo: 0, wavesDodged: 0, hitFlash: 0 }; }
     let runner1 = makeRunner(), runner2 = makeRunner();
 
     function spawnLaserWave(startZ = 1.0){
@@ -899,24 +1309,15 @@
     function resetLaserRound(resetMoney = false){
       if(resetMoney){ laserCash = 0; laserDoubleCash = false; }
       const keepShield = runner1.shield;
-      runner1 = makeRunner();
-      runner1.shield = keepShield;
+      runner1 = makeRunner(); runner1.shield = keepShield;
       runner2 = makeRunner();
       laserWaves = [spawnLaserWave(1.0)];
       if(activeMutators.has('laser_double')) laserWaves.push(spawnLaserWave(1.48));
       syncLaserCash();
     }
-
-    function toggleLaserMode(){
-      laserMode = laserMode === 'ai' ? '2p' : 'ai';
-      document.getElementById('laserModeBtn').textContent = laserMode === 'ai' ? 'Mode: vs. AI' : 'Mode: 2P (WASD vs Arrows)';
-      document.getElementById('laserL2').textContent = laserMode === 'ai' ? 'AI Wins' : 'P2 Wins';
-      resetLaserRound(false);
-    }
-
+    function toggleLaserMode(){ laserMode = laserMode === 'ai' ? '2p' : 'ai'; document.getElementById('laserModeBtn').textContent = laserMode === 'ai' ? 'Mode: vs. AI' : 'Mode: 2P (WASD vs Arrows)'; document.getElementById('laserL2').textContent = laserMode === 'ai' ? 'AI Wins' : 'P2 Wins'; resetLaserRound(false); }
     function toggleLaserShop(){ document.getElementById('laserShop').classList.toggle('show'); }
     function syncLaserCash(){ document.getElementById('laserCashText').textContent = laserCash; }
-
     function buyLaserPerk(perk, cost){
       if(laserCash < cost) return alert('Not enough cash! Dodge more laser waves first.');
       if(perk === 'shield' && runner1.shield) return alert('Phase Shield is already active.');
@@ -925,10 +1326,8 @@
       if(perk === 'shield') runner1.shield = true;
       if(perk === 'slowmo') runner1.slowmo = 360;
       if(perk === 'doublecash') laserDoubleCash = true;
-      syncLaserCash();
-      beep(660, 0.09, 'triangle');
+      syncLaserCash(); beep(660, 0.09, 'triangle');
     }
-
     function laserAction(playerNum, action){
       if(currentScreen !== 'laserdodge' || matchLocked.laserdodge) return;
       const r = playerNum === 1 ? runner1 : runner2;
@@ -937,216 +1336,98 @@
       if(action === 'jump'){ r.stance = 'jump'; r.stanceTimer = 42; beep(520, 0.06, 'sine'); }
       if(action === 'duck'){ r.stance = 'duck'; r.stanceTimer = 42; beep(320, 0.06, 'sine'); }
     }
-
     function checkWaveCollision(runner, wave){
       if(wave.type === 'high_lines') return runner.stance !== 'duck';
       if(wave.type === 'low_lines')  return runner.stance !== 'jump';
       if(wave.type === 'cross_x')    return runner.stance === 'stand';
       return runner.lane !== wave.safeLane;
     }
-
     function awardLaserRound(winner){
-      if(winner === 1){
-        laserW1++;
-        document.getElementById('laserW1').textContent = laserW1;
-        beep(740, 0.14, 'triangle');
-      } else {
-        laserW2++;
-        document.getElementById('laserW2').textContent = laserW2;
-        beep(200, 0.18, 'sawtooth');
-      }
-      updateGoalNeedPill('laserdodge');
-      checkMatchWin('laserdodge');
+      if(winner === 1){ laserW1++; document.getElementById('laserW1').textContent = laserW1; beep(740, 0.14, 'triangle'); }
+      else { laserW2++; document.getElementById('laserW2').textContent = laserW2; beep(200, 0.18, 'sawtooth'); }
+      updateGoalNeedPill('laserdodge'); checkMatchWin('laserdodge');
       if(!matchLocked.laserdodge) resetLaserRound(false);
     }
-
     function drawTunnelViewport(vx, vw, runner, label){
       const cx = vx + vw / 2;
       const walkBob = Math.sin(performance.now() * 0.008) * (runner.stance === 'stand' ? 4 : 1.5);
       const eyeOffset = runner.stance === 'duck' ? 68 : (runner.stance === 'jump' ? -34 : 0);
       const cy = LH * 0.5 + walkBob + eyeOffset;
-
-      lctx.save();
-      lctx.beginPath();
-      lctx.rect(vx, 0, vw, LH);
-      lctx.clip();
-
-      lctx.fillStyle = '#060913';
-      lctx.fillRect(vx, 0, vw, LH);
-
-      // Standing-room perspective guide lines (no solid walls)
-      const outerW = vw * 0.96, outerH = LH * 0.94;
-      const innerW = vw * 0.14, innerH = LH * 0.14;
-      lctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-      lctx.lineWidth = 1.5;
-      for(const sx of [-1, 1]){
-        for(const sy of [-1, 1]){
-          lctx.beginPath();
-          lctx.moveTo(cx + sx * innerW/2, cy + sy * innerH/2);
-          lctx.lineTo(cx + sx * outerW/2, cy + sy * outerH/2);
-          lctx.stroke();
-        }
+      lctx.save(); lctx.beginPath(); lctx.rect(vx, 0, vw, LH); lctx.clip();
+      lctx.fillStyle = '#060913'; lctx.fillRect(vx, 0, vw, LH);
+      const outerW = vw * 0.96, outerH = LH * 0.94, innerW = vw * 0.14, innerH = LH * 0.14;
+      lctx.strokeStyle = 'rgba(148, 163, 184, 0.18)'; lctx.lineWidth = 1.5;
+      for(const sx of [-1, 1]) for(const sy of [-1, 1]){
+        lctx.beginPath(); lctx.moveTo(cx + sx * innerW/2, cy + sy * innerH/2); lctx.lineTo(cx + sx * outerW/2, cy + sy * outerH/2); lctx.stroke();
       }
-
-      // Draw individual laser lines approaching eye level
       const sorted = [...laserWaves].sort((a, b) => b.z - a.z);
       for(const w of sorted){
         if(w.z > 1.05) continue;
         const depth = Math.pow(1 - Math.max(0, w.z), 1.6);
-        const rw = vw * (0.16 + depth * 0.80);
-        const rh = LH * (0.16 + depth * 0.80);
-        const left = cx - rw / 2;
-        const right = cx + rw / 2;
-        const top = cy - rh / 2;
-        const alpha = Math.min(1, 0.25 + depth * 0.75);
-
-        lctx.save();
-        lctx.lineCap = 'round';
-        lctx.shadowBlur = 14;
-
+        const rw = vw * (0.16 + depth * 0.80), rh = LH * (0.16 + depth * 0.80);
+        const left = cx - rw / 2, right = cx + rw / 2, top = cy - rh / 2;
+        lctx.save(); lctx.lineCap = 'round'; lctx.shadowBlur = 14; lctx.globalAlpha = Math.min(1, 0.25 + depth * 0.75);
         if(w.type === 'high_lines' || w.type === 'low_lines'){
           const color = w.type === 'high_lines' ? '#ff2a55' : '#22d3ee';
-          lctx.strokeStyle = color;
-          lctx.shadowColor = color;
-          lctx.globalAlpha = alpha;
-          lctx.lineWidth = Math.max(2, depth * 6);
+          lctx.strokeStyle = color; lctx.shadowColor = color; lctx.lineWidth = Math.max(2, depth * 6);
           for(const frac of w.beams){
             const y = top + rh * frac;
-            lctx.beginPath();
-            lctx.moveTo(left, y);
-            lctx.lineTo(right, y);
-            lctx.stroke();
-            lctx.fillStyle = '#fff';
-            lctx.beginPath();
-            lctx.arc(left, y, Math.max(2, depth * 5), 0, Math.PI * 2);
-            lctx.arc(right, y, Math.max(2, depth * 5), 0, Math.PI * 2);
-            lctx.fill();
+            lctx.beginPath(); lctx.moveTo(left, y); lctx.lineTo(right, y); lctx.stroke();
           }
         } else if(w.type === 'cross_x'){
-          lctx.strokeStyle = '#f97316';
-          lctx.shadowColor = '#f97316';
-          lctx.globalAlpha = alpha;
-          lctx.lineWidth = Math.max(2, depth * 5);
-          lctx.beginPath();
-          lctx.moveTo(left, top + rh * 0.25); lctx.lineTo(right, top + rh * 0.85);
-          lctx.moveTo(right, top + rh * 0.25); lctx.lineTo(left, top + rh * 0.85);
-          lctx.stroke();
+          lctx.strokeStyle = '#f97316'; lctx.shadowColor = '#f97316'; lctx.lineWidth = Math.max(2, depth * 5);
+          lctx.beginPath(); lctx.moveTo(left, top + rh * 0.25); lctx.lineTo(right, top + rh * 0.85); lctx.moveTo(right, top + rh * 0.25); lctx.lineTo(left, top + rh * 0.85); lctx.stroke();
         } else {
           const laneW = rw / 3;
-          lctx.strokeStyle = '#facc15';
-          lctx.shadowColor = '#facc15';
-          lctx.globalAlpha = alpha;
-          lctx.lineWidth = Math.max(2, depth * 5);
+          lctx.strokeStyle = '#facc15'; lctx.shadowColor = '#facc15'; lctx.lineWidth = Math.max(2, depth * 5);
           for(let lane = 0; lane < 3; lane++){
             if(lane === w.safeLane) continue;
             const lx = left + lane * laneW + laneW / 2;
-            lctx.beginPath();
-            lctx.moveTo(lx, top);
-            lctx.lineTo(lx, top + rh);
-            lctx.stroke();
+            lctx.beginPath(); lctx.moveTo(lx, top); lctx.lineTo(lx, top + rh); lctx.stroke();
           }
         }
         lctx.restore();
       }
-
-      // Standing POV frame & HUD pill
-      const laneOffset = (runner.lane - 1) * (vw * 0.16);
-      lctx.strokeStyle = runner.hitFlash > 0 ? '#ff2a55' : (runner.shield ? '#2ecc71' : 'rgba(255,255,255,0.22)');
-      lctx.lineWidth = 3;
-      lctx.strokeRect(vx + 6 + laneOffset * 0.15, 6, vw - 12, LH - 12);
-
-      lctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      lctx.fillRect(vx + 14, 14, 230, 44);
-      lctx.fillStyle = '#f8fafc';
-      lctx.font = 'bold 13px system-ui';
-      lctx.fillText(`${label} • Waves ${runner.wavesDodged}/${WAVES_PER_ROUND}`, vx + 24, 33);
-      lctx.fillStyle = '#cbd5e1';
-      lctx.font = '12px system-ui';
-      lctx.fillText(`POV: ${runner.stance.toUpperCase()}${runner.shield ? ' • SHIELD' : ''}`, vx + 24, 50);
-
+      lctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; lctx.fillRect(vx + 14, 14, 230, 44);
+      lctx.fillStyle = '#f8fafc'; lctx.font = 'bold 13px system-ui'; lctx.fillText(`${label} • Waves ${runner.wavesDodged}/${WAVES_PER_ROUND}`, vx + 24, 33);
+      lctx.fillStyle = '#cbd5e1'; lctx.font = '12px system-ui'; lctx.fillText(`POV: ${runner.stance.toUpperCase()}${runner.shield ? ' • SHIELD' : ''}`, vx + 24, 50);
       lctx.restore();
     }
-
     function updateLaserDodge(){
       if(currentScreen === 'laserdodge' && !matchLocked.laserdodge){
         const preset = document.getElementById('laserSpeedSelect')?.value || 'slow';
         let baseSpeed = preset === 'slow' ? 0.0052 : (preset === 'normal' ? 0.0082 : 0.0115);
         if(activeMutators.has('laser_hyper')) baseSpeed *= 1.45;
         if(runner1.slowmo > 0){ baseSpeed *= 0.55; runner1.slowmo--; }
-
-        [runner1, runner2].forEach(r => {
-          if(r.stanceTimer > 0){
-            r.stanceTimer--;
-            if(r.stanceTimer === 0) r.stance = 'stand';
-          }
-          if(r.hitFlash > 0) r.hitFlash--;
-        });
-
+        [runner1, runner2].forEach(r => { if(r.stanceTimer > 0){ r.stanceTimer--; if(r.stanceTimer === 0) r.stance = 'stand'; } if(r.hitFlash > 0) r.hitFlash--; });
         if(laserMode === 'ai'){
           const nearest = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, null);
           if(nearest && nearest.z < 0.34 && nearest.z > 0.14){
             if(nearest.type === 'high_lines' && runner2.stance !== 'duck') laserAction(2, 'duck');
             if(nearest.type === 'low_lines' && runner2.stance !== 'jump') laserAction(2, 'jump');
             if(nearest.type === 'cross_x' && runner2.stance === 'stand') laserAction(2, 'duck');
-            if(nearest.type === 'lane_beams' && runner2.lane !== nearest.safeLane){
-              runner2.lane += runner2.lane < nearest.safeLane ? 1 : -1;
-            }
+            if(nearest.type === 'lane_beams' && runner2.lane !== nearest.safeLane) runner2.lane += runner2.lane < nearest.safeLane ? 1 : -1;
           }
         }
-
         for(const w of laserWaves){
           w.z -= baseSpeed;
           if(w.z <= 0.06){
-            const hit1 = checkWaveCollision(runner1, w);
-            const hit2 = checkWaveCollision(runner2, w);
-
-            if(hit1){
-              if(runner1.shield){
-                runner1.shield = false;
-                runner1.hitFlash = 14;
-                beep(420, 0.09, 'square');
-              } else {
-                awardLaserRound(2);
-                break;
-              }
-            }
-            if(hit2){
-              awardLaserRound(1);
-              break;
-            }
-
-            runner1.wavesDodged++;
-            runner2.wavesDodged++;
-            laserCash += laserDoubleCash ? 50 : 25;
-            syncLaserCash();
-            beep(580, 0.05, 'sine');
-
-            if(runner1.wavesDodged >= WAVES_PER_ROUND){
-              awardLaserRound(1);
-              break;
-            }
+            const hit1 = checkWaveCollision(runner1, w), hit2 = checkWaveCollision(runner2, w);
+            if(hit1){ if(runner1.shield){ runner1.shield = false; runner1.hitFlash = 14; beep(420, 0.09, 'square'); } else { awardLaserRound(2); break; } }
+            if(hit2){ awardLaserRound(1); break; }
+            runner1.wavesDodged++; runner2.wavesDodged++;
+            laserCash += laserDoubleCash ? 50 : 25; syncLaserCash(); beep(580, 0.05, 'sine');
+            if(runner1.wavesDodged >= WAVES_PER_ROUND){ awardLaserRound(1); break; }
             const next = spawnLaserWave(1.0);
-            w.z = next.z;
-            w.type = next.type;
-            w.safeLane = next.safeLane;
-            w.beams = next.beams;
+            w.z = next.z; w.type = next.type; w.safeLane = next.safeLane; w.beams = next.beams;
           }
         }
-
         const laneNames = ['Left', 'Center', 'Right'];
         const nextWave = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, laserWaves[0]);
-        const cue = nextWave?.type === 'high_lines'
-          ? 'RED BEAMS → DUCK!'
-          : (nextWave?.type === 'low_lines'
-            ? 'CYAN LINES → JUMP / STEP!'
-            : (nextWave?.type === 'cross_x'
-              ? 'ORANGE X-BEAMS → DUCK OR JUMP!'
-              : `YELLOW CURTAIN → GO ${laneNames[nextWave?.safeLane ?? 1].toUpperCase()}!`));
+        const cue = nextWave?.type === 'high_lines' ? 'RED BEAMS → DUCK!' : (nextWave?.type === 'low_lines' ? 'CYAN LINES → JUMP / STEP!' : (nextWave?.type === 'cross_x' ? 'ORANGE X-BEAMS → DUCK OR JUMP!' : `YELLOW CURTAIN → GO ${laneNames[nextWave?.safeLane ?? 1].toUpperCase()}!`));
         document.getElementById('laserStatus').textContent = `${cue} | P1: ${laneNames[runner1.lane]} (${runner1.stance}) • Waves ${runner1.wavesDodged}/${WAVES_PER_ROUND} • Cash $${laserCash}`;
       }
-
-      lctx.fillStyle = '#050814';
-      lctx.fillRect(0, 0, LW, LH);
+      lctx.fillStyle = '#050814'; lctx.fillRect(0, 0, LW, LH);
       drawTunnelViewport(0, LW / 2 - 3, runner1, 'P1 POV');
       drawTunnelViewport(LW / 2 + 3, LW / 2 - 3, runner2, laserMode === 'ai' ? 'AI POV' : 'P2 POV');
       requestAnimationFrame(updateLaserDodge);
@@ -1247,7 +1528,7 @@
     });
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
-    renderGameCatalog();resetLaserRound(true);renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
+    renderGameCatalog();resetMinesweeper();resetHigherLower();resetLaserRound(true);renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
     Object.keys(winGoals).forEach(updateGoalNeedPill);
   </script>
 </body>
