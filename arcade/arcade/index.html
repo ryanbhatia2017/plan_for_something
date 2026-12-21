@@ -329,7 +329,7 @@
 
       <div class="controls-row" style="margin-top:10px;">
         <select id="remixBaseGame" class="btn dark small" onchange="populateRemixFields()">
-          <option value="laserdodge">🚨 Laser Dodge (1st-Person)</option>
+          <option value="laserdodge">🚨 Laser Dodge (Standing POV)</option>
           <option value="cowboy">🤠 Cowboy</option>
           <option value="chopsticks">🥢 Chopsticks</option>
           <option value="nim">🔢 Nim</option>
@@ -417,11 +417,11 @@
       <div class="grid" id="catalogGrid" style="margin-top:14px;"></div>
     </section>
 
-    <!-- FIRST-PERSON LASER DODGE (REPLACES GUN GAME) -->
+    <!-- FIRST-PERSON LASER DODGE (STANDING POV BEAM MAZE) -->
     <section id="laserdodge" class="screen">
       <div class="card">
         <div class="controls-row">
-          <h2 style="margin:0;margin-right:auto;">🚨 Laser Dodge (First-Person Tunnel)</h2>
+          <h2 style="margin:0;margin-right:auto;">🚨 Laser Dodge (Standing POV Beam Maze)</h2>
           <select id="laserSpeedSelect" class="btn dark small" onchange="resetLaserRound(false)">
             <option value="slow" selected>Speed: Cruise (Slow)</option>
             <option value="normal">Speed: Arcade</option>
@@ -432,7 +432,7 @@
           <button class="btn green small" onclick="findRandomOnlineMatch('laserdodge')">🌐 Random Online</button>
         </div>
         <div class="howto-box">
-          <strong>📖 How to Play (1st-Person View):</strong> Watch laser walls rush toward your visor down the 3D tunnel! Press <strong>A / D</strong> (or <strong>◀ / ▶</strong>) to strafe lanes, <strong>W / Space</strong> to <strong>Jump</strong> over floor sweepers, and <strong>S / ▼</strong> to <strong>Duck</strong> under overhead beams. Survive 8 waves to score a round win!
+          <strong>📖 How to Play (Standing POV):</strong> Look through your eyes in a dark laser-maze room—no solid walls, just glowing beam lines! <strong>Duck (S / ▼)</strong> under high red beams, <strong>Jump / Step (W / Space)</strong> over low cyan lines, <strong>Duck or Jump</strong> through orange X-beams, and <strong>Sidestep (A / D or ◀ / ▶)</strong> past yellow laser curtains. Survive 8 waves to win a round!
         </div>
         <div class="shop-drawer" id="laserShop">
           <div class="controls-row" style="justify-content:space-between;">
@@ -462,7 +462,7 @@
           <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="laserdodgeGoalVal">3</div></div>
           <div class="score-card p2"><div class="score-label" id="laserL2">AI Wins</div><div class="score-value" id="laserW2">0</div></div>
         </div>
-        <div class="status-box" id="laserStatus">Lane: Center • Stance: Upright • Waves: 0/8 • Cash: $0</div>
+        <div class="status-box" id="laserStatus">Lane: Center • POV: STAND • Waves: 0/8 • Cash: $0</div>
         <div class="laser-wrap"><canvas id="laserCanvas" class="laser-canvas" width="1120" height="440"></canvas></div>
         <div class="laser-touch-bar">
           <button class="btn dark" onpointerdown="laserAction(1,'left')">⬅️ Left (A)</button>
@@ -727,7 +727,7 @@
     }
 
     const BASE_GAMES = [
-      { id:'laserdodge', emoji:'🚨', title:'Laser Dodge (1st-Person)', desc:'First-person 3D tunnel! Strafe, jump, and duck incoming laser walls.', tags:['action','reflex','2p'] },
+      { id:'laserdodge', emoji:'🚨', title:'Laser Dodge (Standing POV)', desc:'First-person laser-maze beams! Duck, jump/step over, and sidestep glowing lines.', tags:['action','reflex','2p'] },
       { id:'cowboy', emoji:'🤠', title:'Cowboy', desc:'Reload, Shoot, Shield, Deflector + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'chopsticks', emoji:'🥢', title:'Chopsticks', desc:'Chill/Smart/Pro AI, 2-hand revive split + Online 2P.', tags:['hand','strategy','2p'] },
       { id:'nim', emoji:'🔢', title:'Nim', desc:'Take 1–3 sticks + Online 2P.', tags:['strategy','2p'] },
@@ -872,13 +872,13 @@
     fbDb.ref('globalChat').limitToLast(35).on('value',s=>{const msgs=Object.values(s.val()||{});const el=document.getElementById('globalChatLog');el.innerHTML=msgs.map(m=>`<div class="chat-msg"><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight;});
     fbAuth.signInAnonymously().then(cred=>{myUid=cred.user.uid;document.getElementById('nameInput').value=myName;document.getElementById('onlineDot').classList.remove('off');document.getElementById('onlineStatusText').textContent='Connected';fbDb.ref(`bans/${myUid}`).on('value',s=>{const b=s.val()||{};bannedChat=!!b.chat;bannedGame=!!b.game;document.getElementById('globalChatSendBtn').disabled=bannedChat;if(bannedGame&&currentScreen!=='home')showScreen('home');});fbDb.ref(`users/${myUid}/code`).once('value',s=>{myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode});fbDb.ref(`codes/${myCode}`).set(myUid);document.getElementById('myFriendCode').textContent=myCode;updatePresenceGame(currentScreen);});fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});}).catch(()=>{document.getElementById('onlineStatusText').textContent='Offline (local play works)';});
 
-    // ---- First-Person Laser Dodge (Clean Fixed-Size State, Zero Bullet Arrays) ----
+    // ---- First-Person Standing POV Laser Dodge (Beam Maze) ----
     const laserCanvas = document.getElementById('laserCanvas');
     const lctx = laserCanvas.getContext('2d');
     const LW = laserCanvas.width, LH = laserCanvas.height;
     const WAVES_PER_ROUND = 8;
     let laserMode = 'ai', laserW1 = 0, laserW2 = 0, laserCash = 0, laserDoubleCash = false;
-    let laserWaves = [], laserFlash = 0;
+    let laserWaves = [];
 
     function makeRunner(){
       return { lane: 1, stance: 'stand', stanceTimer: 0, shield: false, slowmo: 0, wavesDodged: 0, hitFlash: 0 };
@@ -886,10 +886,14 @@
     let runner1 = makeRunner(), runner2 = makeRunner();
 
     function spawnLaserWave(startZ = 1.0){
-      const types = ['high', 'low', 'lanes'];
-      const type = types[Math.floor(Math.random() * types.length)];
-      const safeLane = Math.floor(Math.random() * 3); // 0=Left, 1=Center, 2=Right
-      return { z: startZ, type, safeLane, scored1: false, scored2: false };
+      const patterns = [
+        { type: 'high_lines', safeLane: 1, beams: [0.22, 0.34, 0.46] },
+        { type: 'low_lines',  safeLane: 1, beams: [0.76, 0.86, 0.94] },
+        { type: 'cross_x',    safeLane: 1, beams: [0.30, 0.78] },
+        { type: 'lane_beams', safeLane: Math.floor(Math.random() * 3), beams: [0.5] }
+      ];
+      const pick = patterns[Math.floor(Math.random() * patterns.length)];
+      return { z: startZ, type: pick.type, safeLane: pick.safeLane, beams: pick.beams };
     }
 
     function resetLaserRound(resetMoney = false){
@@ -900,7 +904,6 @@
       runner2 = makeRunner();
       laserWaves = [spawnLaserWave(1.0)];
       if(activeMutators.has('laser_double')) laserWaves.push(spawnLaserWave(1.48));
-      laserFlash = 0;
       syncLaserCash();
     }
 
@@ -936,8 +939,9 @@
     }
 
     function checkWaveCollision(runner, wave){
-      if(wave.type === 'high') return runner.stance !== 'duck';
-      if(wave.type === 'low') return runner.stance !== 'jump';
+      if(wave.type === 'high_lines') return runner.stance !== 'duck';
+      if(wave.type === 'low_lines')  return runner.stance !== 'jump';
+      if(wave.type === 'cross_x')    return runner.stance === 'stand';
       return runner.lane !== wave.safeLane;
     }
 
@@ -958,108 +962,107 @@
 
     function drawTunnelViewport(vx, vw, runner, label){
       const cx = vx + vw / 2;
-      const cy = LH * 0.48;
+      const walkBob = Math.sin(performance.now() * 0.008) * (runner.stance === 'stand' ? 4 : 1.5);
+      const eyeOffset = runner.stance === 'duck' ? 68 : (runner.stance === 'jump' ? -34 : 0);
+      const cy = LH * 0.5 + walkBob + eyeOffset;
+
       lctx.save();
       lctx.beginPath();
       lctx.rect(vx, 0, vw, LH);
       lctx.clip();
 
-      // Deep corridor background
-      lctx.fillStyle = '#070c1b';
+      lctx.fillStyle = '#060913';
       lctx.fillRect(vx, 0, vw, LH);
 
-      // Perspective corridor walls, ceiling, and floor lines
-      const outerW = vw * 0.96, outerH = LH * 0.92;
-      const innerW = vw * 0.16, innerH = LH * 0.16;
-      lctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-      lctx.lineWidth = 2;
-      lctx.beginPath();
-      lctx.moveTo(cx - outerW/2, cy - outerH/2); lctx.lineTo(cx - innerW/2, cy - innerH/2);
-      lctx.moveTo(cx + outerW/2, cy - outerH/2); lctx.lineTo(cx + innerW/2, cy - innerH/2);
-      lctx.moveTo(cx - outerW/2, cy + outerH/2); lctx.lineTo(cx - innerW/2, cy + innerH/2);
-      lctx.moveTo(cx + outerW/2, cy + outerH/2); lctx.lineTo(cx + innerW/2, cy + innerH/2);
-      // 3-lane floor dividers
-      lctx.moveTo(cx - outerW/6, cy + outerH/2); lctx.lineTo(cx - innerW/6, cy + innerH/2);
-      lctx.moveTo(cx + outerW/6, cy + outerH/2); lctx.lineTo(cx + innerW/6, cy + innerH/2);
-      lctx.stroke();
-
-      // Depth rings moving toward viewer
-      const pulse = (performance.now() * 0.00055) % 1;
-      for(let step = 0; step < 5; step++){
-        const t = ((step / 5) + pulse) % 1;
-        const scale = 0.16 + Math.pow(t, 1.7) * 0.84;
-        const rw = vw * scale, rh = LH * scale;
-        lctx.strokeStyle = `rgba(99, 102, 241, ${0.12 + t * 0.28})`;
-        lctx.strokeRect(cx - rw/2, cy - rh/2, rw, rh);
+      // Standing-room perspective guide lines (no solid walls)
+      const outerW = vw * 0.96, outerH = LH * 0.94;
+      const innerW = vw * 0.14, innerH = LH * 0.14;
+      lctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      lctx.lineWidth = 1.5;
+      for(const sx of [-1, 1]){
+        for(const sy of [-1, 1]){
+          lctx.beginPath();
+          lctx.moveTo(cx + sx * innerW/2, cy + sy * innerH/2);
+          lctx.lineTo(cx + sx * outerW/2, cy + sy * outerH/2);
+          lctx.stroke();
+        }
       }
 
-      // Draw incoming laser waves back-to-front
+      // Draw individual laser lines approaching eye level
       const sorted = [...laserWaves].sort((a, b) => b.z - a.z);
       for(const w of sorted){
         if(w.z > 1.05) continue;
-        const p = Math.pow(1 - Math.max(0, w.z), 1.65);
-        const scale = 0.16 + p * 0.84;
-        const rw = vw * scale, rh = LH * scale;
-        const left = cx - rw / 2, top = cy - rh / 2;
+        const depth = Math.pow(1 - Math.max(0, w.z), 1.6);
+        const rw = vw * (0.16 + depth * 0.80);
+        const rh = LH * (0.16 + depth * 0.80);
+        const left = cx - rw / 2;
+        const right = cx + rw / 2;
+        const top = cy - rh / 2;
+        const alpha = Math.min(1, 0.25 + depth * 0.75);
 
         lctx.save();
-        lctx.shadowBlur = 16;
-        if(w.type === 'high'){
-          lctx.fillStyle = 'rgba(244, 63, 94, 0.72)';
-          lctx.shadowColor = '#f43f5e';
-          lctx.fillRect(left, top, rw, rh * 0.56);
-          lctx.fillStyle = '#fecdd3';
-          lctx.fillRect(left, top + rh * 0.52, rw, Math.max(3, rh * 0.05));
-        } else if(w.type === 'low'){
-          lctx.fillStyle = 'rgba(34, 211, 238, 0.72)';
-          lctx.shadowColor = '#22d3ee';
-          lctx.fillRect(left, top + rh * 0.56, rw, rh * 0.44);
-          lctx.fillStyle = '#cffafe';
-          lctx.fillRect(left, top + rh * 0.54, rw, Math.max(3, rh * 0.05));
+        lctx.lineCap = 'round';
+        lctx.shadowBlur = 14;
+
+        if(w.type === 'high_lines' || w.type === 'low_lines'){
+          const color = w.type === 'high_lines' ? '#ff2a55' : '#22d3ee';
+          lctx.strokeStyle = color;
+          lctx.shadowColor = color;
+          lctx.globalAlpha = alpha;
+          lctx.lineWidth = Math.max(2, depth * 6);
+          for(const frac of w.beams){
+            const y = top + rh * frac;
+            lctx.beginPath();
+            lctx.moveTo(left, y);
+            lctx.lineTo(right, y);
+            lctx.stroke();
+            lctx.fillStyle = '#fff';
+            lctx.beginPath();
+            lctx.arc(left, y, Math.max(2, depth * 5), 0, Math.PI * 2);
+            lctx.arc(right, y, Math.max(2, depth * 5), 0, Math.PI * 2);
+            lctx.fill();
+          }
+        } else if(w.type === 'cross_x'){
+          lctx.strokeStyle = '#f97316';
+          lctx.shadowColor = '#f97316';
+          lctx.globalAlpha = alpha;
+          lctx.lineWidth = Math.max(2, depth * 5);
+          lctx.beginPath();
+          lctx.moveTo(left, top + rh * 0.25); lctx.lineTo(right, top + rh * 0.85);
+          lctx.moveTo(right, top + rh * 0.25); lctx.lineTo(left, top + rh * 0.85);
+          lctx.stroke();
         } else {
           const laneW = rw / 3;
-          lctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
+          lctx.strokeStyle = '#facc15';
           lctx.shadowColor = '#facc15';
+          lctx.globalAlpha = alpha;
+          lctx.lineWidth = Math.max(2, depth * 5);
           for(let lane = 0; lane < 3; lane++){
             if(lane === w.safeLane) continue;
-            lctx.fillRect(left + lane * laneW + 2, top, laneW - 4, rh);
+            const lx = left + lane * laneW + laneW / 2;
+            lctx.beginPath();
+            lctx.moveTo(lx, top);
+            lctx.lineTo(lx, top + rh);
+            lctx.stroke();
           }
-          // Safe lane highlight
-          lctx.strokeStyle = 'rgba(46, 204, 113, 0.75)';
-          lctx.lineWidth = 2;
-          lctx.strokeRect(left + w.safeLane * laneW + 3, top + 3, laneW - 6, rh - 6);
         }
         lctx.restore();
       }
 
-      // First-person visor HUD + runner reticle at bottom of viewport
-      const laneCenters = [cx - vw * 0.28, cx, cx + vw * 0.28];
-      const rx = laneCenters[runner.lane];
-      const baseY = LH - 56;
-      const ry = runner.stance === 'jump' ? baseY - 38 : (runner.stance === 'duck' ? baseY + 22 : baseY);
+      // Standing POV frame & HUD pill
+      const laneOffset = (runner.lane - 1) * (vw * 0.16);
+      lctx.strokeStyle = runner.hitFlash > 0 ? '#ff2a55' : (runner.shield ? '#2ecc71' : 'rgba(255,255,255,0.22)');
+      lctx.lineWidth = 3;
+      lctx.strokeRect(vx + 6 + laneOffset * 0.15, 6, vw - 12, LH - 12);
 
-      // Visor frame border
-      lctx.strokeStyle = runner.hitFlash > 0 ? '#f43f5e' : (runner.shield ? '#2ecc71' : 'rgba(56, 189, 248, 0.55)');
-      lctx.lineWidth = 4;
-      lctx.strokeRect(vx + 6, 6, vw - 12, LH - 12);
-
-      // Player visor avatar indicator
-      lctx.fillStyle = runner.shield ? '#2ecc71' : '#38bdf8';
-      lctx.beginPath();
-      lctx.arc(rx, ry, runner.stance === 'duck' ? 13 : 18, 0, Math.PI * 2);
-      lctx.fill();
-      lctx.fillStyle = '#0f172a';
-      lctx.fillRect(rx - 10, ry - 4, 20, 6);
-
-      // HUD badge
-      lctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-      lctx.fillRect(vx + 14, 14, 210, 48);
+      lctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      lctx.fillRect(vx + 14, 14, 230, 44);
       lctx.fillStyle = '#f8fafc';
-      lctx.font = 'bold 14px system-ui';
-      lctx.fillText(`${label} • Waves ${runner.wavesDodged}/${WAVES_PER_ROUND}`, vx + 24, 34);
-      lctx.fillStyle = '#93c5fd';
+      lctx.font = 'bold 13px system-ui';
+      lctx.fillText(`${label} • Waves ${runner.wavesDodged}/${WAVES_PER_ROUND}`, vx + 24, 33);
+      lctx.fillStyle = '#cbd5e1';
       lctx.font = '12px system-ui';
-      lctx.fillText(`Stance: ${runner.stance.toUpperCase()}${runner.shield ? ' • SHIELD' : ''}`, vx + 24, 52);
+      lctx.fillText(`POV: ${runner.stance.toUpperCase()}${runner.shield ? ' • SHIELD' : ''}`, vx + 24, 50);
 
       lctx.restore();
     }
@@ -1079,13 +1082,13 @@
           if(r.hitFlash > 0) r.hitFlash--;
         });
 
-        // AI smart dodging when wave gets close
         if(laserMode === 'ai'){
           const nearest = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, null);
           if(nearest && nearest.z < 0.34 && nearest.z > 0.14){
-            if(nearest.type === 'high' && runner2.stance !== 'duck') laserAction(2, 'duck');
-            if(nearest.type === 'low' && runner2.stance !== 'jump') laserAction(2, 'jump');
-            if(nearest.type === 'lanes' && runner2.lane !== nearest.safeLane){
+            if(nearest.type === 'high_lines' && runner2.stance !== 'duck') laserAction(2, 'duck');
+            if(nearest.type === 'low_lines' && runner2.stance !== 'jump') laserAction(2, 'jump');
+            if(nearest.type === 'cross_x' && runner2.stance === 'stand') laserAction(2, 'duck');
+            if(nearest.type === 'lane_beams' && runner2.lane !== nearest.safeLane){
               runner2.lane += runner2.lane < nearest.safeLane ? 1 : -1;
             }
           }
@@ -1112,7 +1115,6 @@
               break;
             }
 
-            // Both dodged cleanly
             runner1.wavesDodged++;
             runner2.wavesDodged++;
             laserCash += laserDoubleCash ? 50 : 25;
@@ -1123,25 +1125,30 @@
               awardLaserRound(1);
               break;
             }
-            // Recycle wave smoothly back to far end of tunnel
             const next = spawnLaserWave(1.0);
             w.z = next.z;
             w.type = next.type;
             w.safeLane = next.safeLane;
+            w.beams = next.beams;
           }
         }
 
         const laneNames = ['Left', 'Center', 'Right'];
         const nextWave = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, laserWaves[0]);
-        const cue = nextWave?.type === 'high' ? 'RED BEAM → DUCK!' : (nextWave?.type === 'low' ? 'CYAN SWEEPER → JUMP!' : `YELLOW WALL → GO ${laneNames[nextWave?.safeLane ?? 1].toUpperCase()}!`);
+        const cue = nextWave?.type === 'high_lines'
+          ? 'RED BEAMS → DUCK!'
+          : (nextWave?.type === 'low_lines'
+            ? 'CYAN LINES → JUMP / STEP!'
+            : (nextWave?.type === 'cross_x'
+              ? 'ORANGE X-BEAMS → DUCK OR JUMP!'
+              : `YELLOW CURTAIN → GO ${laneNames[nextWave?.safeLane ?? 1].toUpperCase()}!`));
         document.getElementById('laserStatus').textContent = `${cue} | P1: ${laneNames[runner1.lane]} (${runner1.stance}) • Waves ${runner1.wavesDodged}/${WAVES_PER_ROUND} • Cash $${laserCash}`;
       }
 
-      // Draw split-visor first-person view (P1 left, AI/P2 right)
       lctx.fillStyle = '#050814';
       lctx.fillRect(0, 0, LW, LH);
-      drawTunnelViewport(0, LW / 2 - 3, runner1, 'P1 VISOR');
-      drawTunnelViewport(LW / 2 + 3, LW / 2 - 3, runner2, laserMode === 'ai' ? 'AI VISOR' : 'P2 VISOR');
+      drawTunnelViewport(0, LW / 2 - 3, runner1, 'P1 POV');
+      drawTunnelViewport(LW / 2 + 3, LW / 2 - 3, runner2, laserMode === 'ai' ? 'AI POV' : 'P2 POV');
       requestAnimationFrame(updateLaserDodge);
     }
     requestAnimationFrame(updateLaserDodge);
