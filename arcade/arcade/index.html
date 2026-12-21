@@ -529,7 +529,7 @@
     <section id="pong" class="screen">
       <div class="card">
         <div class="controls-row"><h2 style="margin:0;margin-right:auto;">🏓 Ping Pong</h2><button class="btn pink small" onclick="startPongServe()">Serve</button><button class="btn green small" onclick="restartMatch('pong')">Restart Match</button></div>
-        <div class="howto-box"><strong>📖 How to Play:</strong> Drag paddles or use W/S and Up/Down.</div>
+        <div class="howto-box"><strong>📖 How to Play:</strong> Drag paddles, or use <strong>W / S</strong> (P1) and <strong>I / K</strong> or <strong>ArrowUp / ArrowDown</strong> (P2).</div>
         <div class="win-goal-bar"><span style="color:#ffd166;font-weight:800;">🏆 Goal:</span><span id="pongGoalVal">7</span></div>
         <div class="match-over-banner" id="pongWinBanner"><span id="pongWinText">🏆 Match Over!</span><button class="btn green small" onclick="restartMatch('pong')">Restart Match</button></div>
         <div class="scoreboard">
@@ -1384,7 +1384,14 @@
     let p1={x:55,y:H/2-padH/2},p2={x:W-55-padW,y:H/2-padH/2},ball={x:W/2,y:H/2,vx:0,vy:0,r:9},pongS1=0,pongS2=0,pongRunning=false; const keys={};
     function startPongServe(){if(matchLocked.pong)return;ball.x=W/2;ball.y=H/2;ball.vx=(Math.random()<0.5?-1:1)*6.3;ball.vy=(Math.random()*2.4-1.2);pongRunning=true;}
     pongCanvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===0)return;const r=pongCanvas.getBoundingClientRect(),x=((e.clientX-r.left)/r.width)*W,y=((e.clientY-r.top)/r.height)*H;if(x<W/2)p1.y=Math.max(0,Math.min(H-padH,y-padH/2));else p2.y=Math.max(0,Math.min(H-padH,y-padH/2));});
-    function updatePong(){if(keys['KeyW'])p1.y=Math.max(0,p1.y-7.5);if(keys['KeyS'])p1.y=Math.min(H-padH,p1.y+7.5);if(keys['ArrowUp'])p2.y=Math.max(0,p2.y-7.5);if(keys['ArrowDown'])p2.y=Math.min(H-padH,p2.y+7.5);if(pongRunning&&!matchLocked.pong){ball.x+=ball.vx;ball.y+=ball.vy;if(activeMutators.has('pong_curve'))ball.vy+=Math.sin(ball.x*0.03)*0.08;if(ball.y-ball.r<0||ball.y+ball.r>H)ball.vy*=-1;if(ball.vx<0&&ball.x-ball.r<=p1.x+padW&&ball.y>=p1.y&&ball.y<=p1.y+padH){ball.vx=Math.abs(ball.vx)*1.04;ball.x=p1.x+padW+ball.r;}if(ball.vx>0&&ball.x+ball.r>=p2.x&&ball.y>=p2.y&&ball.y<=p2.y+padH){ball.vx=-Math.abs(ball.vx)*1.04;ball.x=p2.x-ball.r;}if(ball.x<-20||ball.x>W+20){if(ball.x<-20){pongS2++;document.getElementById('pongS2').textContent=pongS2;}else{pongS1++;document.getElementById('pongS1').textContent=pongS1;}pongRunning=false;checkMatchWin('pong');if(!matchLocked.pong)setTimeout(startPongServe,800);}}pctx.fillStyle='#0b2545';pctx.fillRect(0,0,W,H);pctx.fillStyle='#e94560';pctx.fillRect(p1.x,p1.y,padW,padH);pctx.fillStyle='#4361ee';pctx.fillRect(p2.x,p2.y,padW,padH);pctx.fillStyle='#ffd166';pctx.beginPath();pctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);pctx.fill();requestAnimationFrame(updatePong);}
+    function updatePong(){
+      if(keys['KeyW'])p1.y=Math.max(0,p1.y-7.5);
+      if(keys['KeyS'])p1.y=Math.min(H-padH,p1.y+7.5);
+      if(keys['ArrowUp']||keys['KeyI'])p2.y=Math.max(0,p2.y-7.5);
+      if(keys['ArrowDown']||keys['KeyK'])p2.y=Math.min(H-padH,p2.y+7.5);
+      if(pongRunning&&!matchLocked.pong){ball.x+=ball.vx;ball.y+=ball.vy;if(activeMutators.has('pong_curve'))ball.vy+=Math.sin(ball.x*0.03)*0.08;if(ball.y-ball.r<0||ball.y+ball.r>H)ball.vy*=-1;if(ball.vx<0&&ball.x-ball.r<=p1.x+padW&&ball.y>=p1.y&&ball.y<=p1.y+padH){ball.vx=Math.abs(ball.vx)*1.04;ball.x=p1.x+padW+ball.r;}if(ball.vx>0&&ball.x+ball.r>=p2.x&&ball.y>=p2.y&&ball.y<=p2.y+padH){ball.vx=-Math.abs(ball.vx)*1.04;ball.x=p2.x-ball.r;}if(ball.x<-20||ball.x>W+20){if(ball.x<-20){pongS2++;document.getElementById('pongS2').textContent=pongS2;}else{pongS1++;document.getElementById('pongS1').textContent=pongS1;}pongRunning=false;checkMatchWin('pong');if(!matchLocked.pong)setTimeout(startPongServe,800);}}
+      pctx.fillStyle='#0b2545';pctx.fillRect(0,0,W,H);pctx.fillStyle='#e94560';pctx.fillRect(p1.x,p1.y,padW,padH);pctx.fillStyle='#4361ee';pctx.fillRect(p2.x,p2.y,padW,padH);pctx.fillStyle='#ffd166';pctx.beginPath();pctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);pctx.fill();requestAnimationFrame(updatePong);
+    }
     requestAnimationFrame(updatePong);
 
     let towPos=0,towW1=0,towW2=0,towActive=false,lastTowPull=0;
@@ -1399,7 +1406,17 @@
     function handleTowPointer(e,d){e.preventDefault();pullTow(d);}
     function pullTow(d){if(!towActive||matchLocked.tow)return;const now=performance.now();const mult=(activeMutators.has('tow_stamina')&&now-lastTowPull<90)?0.55:1;lastTowPull=now;towPos+=d*7*mult;document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);updateTowCrewLean(towPos);if(towPos<=-100){towActive=false;towW1++;document.getElementById('towW1').textContent=towW1;checkMatchWin('tow');}else if(towPos>=100){towActive=false;towW2++;document.getElementById('towW2').textContent=towW2;checkMatchWin('tow');}}
 
-    window.addEventListener('keydown',e=>{keys[e.code]=true;if(currentScreen==='reaction'&&e.code==='Space'){e.preventDefault();handleReactionClick();}if(currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}});
+    const GAME_SCROLL_BLOCK_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown']);
+    window.addEventListener('keydown',e=>{
+      const tag = e.target && e.target.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (!isTyping && currentScreen !== 'home' && GAME_SCROLL_BLOCK_KEYS.has(e.code)) {
+        e.preventDefault();
+      }
+      keys[e.code]=true;
+      if(currentScreen==='reaction'&&e.code==='Space'){e.preventDefault();handleReactionClick();}
+      if(currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}
+    });
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
     renderGameCatalog(); renderChop(); renderNim(); renderTtt(); resetCowboyRound(); populateRemixFields(); updateTowCrewLean(0);
