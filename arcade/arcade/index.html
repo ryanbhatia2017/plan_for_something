@@ -207,9 +207,10 @@
     .ttt-cell { width: 100%; height: 92px; background: var(--input-bg); border: 2px solid var(--border); border-radius: 14px; font-size: 2.6rem; font-weight: 800; color: var(--text); cursor: pointer; }
     .ttt-cell.x { color: var(--accent); }
     .ttt-cell.o { color: var(--accent2); }
-    .pong-wrap, .gun-wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); background: #0b2545; touch-action: none; }
+    .pong-wrap, .laser-wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); background: #070b19; touch-action: none; }
     .pong-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
-    .gun-canvas { display: block; width: 100%; height: 460px; cursor: crosshair; touch-action: none; }
+    .laser-canvas { display: block; width: 100%; height: 440px; touch-action: none; }
+    .laser-touch-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .shop-drawer { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; gap: 10px; flex-direction: column; }
     .shop-drawer.show { display: flex; }
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
@@ -328,7 +329,7 @@
 
       <div class="controls-row" style="margin-top:10px;">
         <select id="remixBaseGame" class="btn dark small" onchange="populateRemixFields()">
-          <option value="gungame">🔫 Gun Game</option>
+          <option value="laserdodge">🚨 Laser Dodge (1st-Person)</option>
           <option value="cowboy">🤠 Cowboy</option>
           <option value="chopsticks">🥢 Chopsticks</option>
           <option value="nim">🔢 Nim</option>
@@ -349,7 +350,7 @@
       </div>
 
       <div class="controls-row" style="margin-top:10px;">
-        <input id="mutatorSearchInput" class="search-input" placeholder="🔎 Search mechanics (pierce, steal, curve, shrink, orb, vanish, stamina)..." oninput="renderMutatorPicker()" />
+        <input id="mutatorSearchInput" class="search-input" placeholder="🔎 Search mechanics (laser, hyper, steal, curve, shrink, orb, vanish, stamina)..." oninput="renderMutatorPicker()" />
         <button class="btn green small" onclick="playLocalRemix()">▶ Auto-Start Remix</button>
         <button class="btn gold small" onclick="submitRemixForApproval()">📨 Submit to Owner</button>
       </div>
@@ -395,7 +396,7 @@
         </div>
         <div class="controls-row">
           <button class="btn dark tiny" onclick="filterByTag('all')">All Games</button>
-          <button class="btn dark tiny" onclick="filterByTag('action')">🔫 Action</button>
+          <button class="btn dark tiny" onclick="filterByTag('action')">🚨 Action</button>
           <button class="btn dark tiny" onclick="filterByTag('hand')">🖐️ Hand &amp; Bluff</button>
           <button class="btn dark tiny" onclick="filterByTag('strategy')">🧠 Strategy</button>
           <button class="btn dark tiny" onclick="filterByTag('reflex')">⚡ Fast Reflex</button>
@@ -416,56 +417,59 @@
       <div class="grid" id="catalogGrid" style="margin-top:14px;"></div>
     </section>
 
-    <!-- GUN GAME (NO RESTART BUTTON, PERMA-LOSS LOCK, WIN TARGET READOUT, UNSTICK CANVAS) -->
-    <section id="gungame" class="screen">
+    <!-- FIRST-PERSON LASER DODGE (REPLACES GUN GAME) -->
+    <section id="laserdodge" class="screen">
       <div class="card">
         <div class="controls-row">
-          <h2 style="margin:0;margin-right:auto;">🔫 Gun Game &amp; Armory Shop</h2>
-          <select id="gunMapSelect" class="btn dark small" onchange="loadGunMap()">
-            <option value="arena">Map: Arena</option>
-            <option value="bunker">Map: Bunker</option>
-            <option value="maze">Map: Maze</option>
+          <h2 style="margin:0;margin-right:auto;">🚨 Laser Dodge (First-Person Tunnel)</h2>
+          <select id="laserSpeedSelect" class="btn dark small" onchange="resetLaserRound(false)">
+            <option value="slow" selected>Speed: Cruise (Slow)</option>
+            <option value="normal">Speed: Arcade</option>
+            <option value="turbo">Speed: Hyper</option>
           </select>
-          <button class="btn small" id="gunModeBtn" onclick="toggleGunMode()">Mode: vs. AI</button>
-          <button class="btn gold small" onclick="toggleArmoryShop()">🛒 Armory Shop (B)</button>
-          <button class="btn pink small" onclick="unstickGunGame()">Unstick Canvas</button>
-          <button class="btn green small" onclick="findRandomOnlineMatch('gungame')">🌐 Random Online</button>
+          <button class="btn small" id="laserModeBtn" onclick="toggleLaserMode()">Mode: vs. AI</button>
+          <button class="btn gold small" onclick="toggleLaserShop()">🛒 Visor Shop (B)</button>
+          <button class="btn green small" onclick="findRandomOnlineMatch('laserdodge')">🌐 Random Online</button>
         </div>
         <div class="howto-box">
-          <strong>📖 How to Play Gun Game:</strong> Move with <strong>WASD</strong>, aim with the mouse, hold/click or press <strong>Space</strong> to shoot, and press <strong>B</strong> for the Armory Shop. <strong>No restart button:</strong> if you lose the match, it stays locked until you pick a new game or change the goal.
+          <strong>📖 How to Play (1st-Person View):</strong> Watch laser walls rush toward your visor down the 3D tunnel! Press <strong>A / D</strong> (or <strong>◀ / ▶</strong>) to strafe lanes, <strong>W / Space</strong> to <strong>Jump</strong> over floor sweepers, and <strong>S / ▼</strong> to <strong>Duck</strong> under overhead beams. Survive 8 waves to score a round win!
         </div>
-        <div class="shop-drawer" id="armoryShop">
+        <div class="shop-drawer" id="laserShop">
           <div class="controls-row" style="justify-content:space-between;">
-            <strong>🛒 Armory Shop — Cash: $<span id="gunCashText">0</span></strong>
-            <button class="btn dark tiny" onclick="toggleArmoryShop()">Close</button>
+            <strong>🛒 Visor Perk Shop — Cash: $<span id="laserCashText">0</span></strong>
+            <button class="btn dark tiny" onclick="toggleLaserShop()">Close</button>
           </div>
           <div class="shop-grid">
-            <div class="shop-item"><strong>SMG ($120)</strong><span class="muted">Fast fire rate, light spread.</span><button class="btn small" onclick="buyGunWeapon(1, 120)">Equip SMG</button></div>
-            <div class="shop-item"><strong>Shotgun ($200)</strong><span class="muted">5-pellet close-range blast.</span><button class="btn small" onclick="buyGunWeapon(2, 200)">Equip Shotgun</button></div>
-            <div class="shop-item"><strong>Rifle ($320)</strong><span class="muted">High damage, tight accuracy.</span><button class="btn small" onclick="buyGunWeapon(3, 320)">Equip Rifle</button></div>
-            <div class="shop-item"><strong>Railgun ($480)</strong><span class="muted">Heavy high-velocity shot.</span><button class="btn pink small" onclick="buyGunWeapon(4, 480)">Equip Railgun</button></div>
-            <div class="shop-item"><strong>Armor + Medkit ($100)</strong><span class="muted">Restores 100 HP + 50 Armor.</span><button class="btn green small" onclick="buyArmorPack(100)">Buy Pack</button></div>
+            <div class="shop-item"><strong>Phase Shield ($90)</strong><span class="muted">Blocks the next laser hit automatically.</span><button class="btn green small" onclick="buyLaserPerk('shield', 90)">Equip Shield</button></div>
+            <div class="shop-item"><strong>Slow-Mo Visor ($110)</strong><span class="muted">Slows incoming lasers for 6 seconds.</span><button class="btn small" onclick="buyLaserPerk('slowmo', 110)">Activate Slow-Mo</button></div>
+            <div class="shop-item"><strong>2x Cash Chip ($150)</strong><span class="muted">Doubles cash earned per dodged wave.</span><button class="btn gold small" onclick="buyLaserPerk('doublecash', 150)">Install Chip</button></div>
           </div>
         </div>
         <div class="win-goal-bar">
           <span style="color:#d97706;font-weight:800;">🏆 Wins Needed to Win Match:</span>
-          <select id="gungameWinPreset" class="btn dark small" onchange="onWinPresetChange('gungame')">
+          <select id="laserdodgeWinPreset" class="btn dark small" onchange="onWinPresetChange('laserdodge')">
             <option value="3" selected>3</option><option value="5">5</option><option value="7">7</option><option value="custom">Custom</option>
           </select>
-          <span class="custom-goal-wrap" id="gungameCustomWinWrap">
-            <input type="number" id="gungameWinInput" class="goal-input" value="3" min="1" max="50" />
-            <button class="btn small" onclick="applyCustomWinGoal('gungame')">Set &amp; Auto-Start</button>
+          <span class="custom-goal-wrap" id="laserdodgeCustomWinWrap">
+            <input type="number" id="laserdodgeWinInput" class="goal-input" value="3" min="1" max="50" />
+            <button class="btn small" onclick="applyCustomWinGoal('laserdodge')">Set &amp; Auto-Start</button>
           </span>
-          <span class="goal-progress-pill" id="gungameGoalNeed">Need 3 more to win</span>
+          <span class="goal-progress-pill" id="laserdodgeGoalNeed">Need 3 more to win</span>
         </div>
-        <div class="match-over-banner" id="gungameWinBanner"><span id="gungameWinText">🔒 Match Over — No Restart</span></div>
+        <div class="match-over-banner" id="laserdodgeWinBanner"><span id="laserdodgeWinText">🔒 Match Over — No Restart</span></div>
         <div class="scoreboard">
-          <div class="score-card p1"><div class="score-label">P1 Wins</div><div class="score-value" id="gunW1">0</div></div>
-          <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="gungameGoalVal">3</div></div>
-          <div class="score-card p2"><div class="score-label" id="gunL2">AI / P2 Wins</div><div class="score-value" id="gunW2">0</div></div>
+          <div class="score-card p1"><div class="score-label">P1 Wins</div><div class="score-value" id="laserW1">0</div></div>
+          <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="laserdodgeGoalVal">3</div></div>
+          <div class="score-card p2"><div class="score-label" id="laserL2">AI Wins</div><div class="score-value" id="laserW2">0</div></div>
         </div>
-        <div class="status-box" id="gunStatus">Weapon: Pistol • Cash: $0 • KOs: 0/5 vs AI 0/5</div>
-        <div class="gun-wrap"><canvas id="gunCanvas" class="gun-canvas" width="1120" height="460"></canvas></div>
+        <div class="status-box" id="laserStatus">Lane: Center • Stance: Upright • Waves: 0/8 • Cash: $0</div>
+        <div class="laser-wrap"><canvas id="laserCanvas" class="laser-canvas" width="1120" height="440"></canvas></div>
+        <div class="laser-touch-bar">
+          <button class="btn dark" onpointerdown="laserAction(1,'left')">⬅️ Left (A)</button>
+          <button class="btn" onpointerdown="laserAction(1,'jump')">⬆️ Jump (W)</button>
+          <button class="btn gold" onpointerdown="laserAction(1,'duck')">⬇️ Duck (S)</button>
+          <button class="btn dark" onpointerdown="laserAction(1,'right')">➡️ Right (D)</button>
+        </div>
       </div>
     </section>
 
@@ -652,7 +656,8 @@
     function toggleMute(){ muted = !muted; document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound On'; }
 
     const MUTATOR_CATALOG = [
-      { id: 'gun_turbo', game: 'gungame', label: 'Rapid Reload', desc: 'Faster fire rate on all guns.', kw: 'gun reload fast' },
+      { id: 'laser_hyper', game: 'laserdodge', label: 'Hyper Tunnel Surge', desc: 'Lasers rush 45% faster down the corridor.', kw: 'laser hyper fast' },
+      { id: 'laser_double', game: 'laserdodge', label: 'Twin Wave Rush', desc: 'Two laser waves approach back-to-back.', kw: 'laser double twin' },
       { id: 'cb_pierce', game: 'cowboy', label: 'Piercing Shot (2 Ammo)', desc: 'Breaks normal Shields.', kw: 'pierce shield' },
       { id: 'cb_sudden', game: 'cowboy', label: 'Sudden Death Ammo', desc: 'Start with 1 ammo.', kw: 'ammo start' },
       { id: 'cb_steal', game: 'cowboy', label: 'Ammo Steal on Hit', desc: 'Steal +1 ammo on hit.', kw: 'steal ammo' },
@@ -675,8 +680,8 @@
 
     function applyRemixPreset(preset){
       selectedMutators.clear();
-      if(preset==='turbo'){ selectedMutators.add('gun_turbo'); selectedMutators.add('pong_orb'); selectedMutators.add('chop_cap3'); document.getElementById('remixTitleInput').value='Turbo Arcade'; }
-      if(preset==='chaos'){ ['gun_turbo','cb_pierce','cb_steal','pong_curve','pong_shrink','pong_orb','ttt_vanish','tow_stamina'].forEach(x=>selectedMutators.add(x)); document.getElementById('remixTitleInput').value='Chaos Remix'; }
+      if(preset==='turbo'){ selectedMutators.add('laser_hyper'); selectedMutators.add('pong_orb'); selectedMutators.add('chop_cap3'); document.getElementById('remixTitleInput').value='Turbo Arcade'; }
+      if(preset==='chaos'){ ['laser_hyper','laser_double','cb_pierce','cb_steal','pong_curve','pong_shrink','pong_orb','ttt_vanish','tow_stamina'].forEach(x=>selectedMutators.add(x)); document.getElementById('remixTitleInput').value='Chaos Remix'; }
       if(preset==='mind'){ selectedMutators.add('cb_sudden'); selectedMutators.add('nim_reverse'); selectedMutators.add('ttt_vanish'); document.getElementById('remixTitleInput').value='Mind Games'; }
       renderMutatorPicker();
     }
@@ -722,7 +727,7 @@
     }
 
     const BASE_GAMES = [
-      { id:'gungame', emoji:'🔫', title:'Gun Game & Armory', desc:'3 maps, destructible cover, top-down fighters, cash & Armory Shop.', tags:['action','2p'] },
+      { id:'laserdodge', emoji:'🚨', title:'Laser Dodge (1st-Person)', desc:'First-person 3D tunnel! Strafe, jump, and duck incoming laser walls.', tags:['action','reflex','2p'] },
       { id:'cowboy', emoji:'🤠', title:'Cowboy', desc:'Reload, Shoot, Shield, Deflector + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'chopsticks', emoji:'🥢', title:'Chopsticks', desc:'Chill/Smart/Pro AI, 2-hand revive split + Online 2P.', tags:['hand','strategy','2p'] },
       { id:'nim', emoji:'🔢', title:'Nim', desc:'Take 1–3 sticks + Online 2P.', tags:['strategy','2p'] },
@@ -749,15 +754,15 @@
       autoStartGame(id);
     }
 
-    const winGoals={gungame:3,cowboy:5,chopsticks:5,nim:5,reaction:5,rps:5,ttt:5,pong:7,tow:5};
-    const matchLocked={gungame:false,cowboy:false,chopsticks:false,nim:false,reaction:false,rps:false,ttt:false,pong:false,tow:false};
+    const winGoals={laserdodge:3,cowboy:5,chopsticks:5,nim:5,reaction:5,rps:5,ttt:5,pong:7,tow:5};
+    const matchLocked={laserdodge:false,cowboy:false,chopsticks:false,nim:false,reaction:false,rps:false,ttt:false,pong:false,tow:false};
     let currentScreen='home';
 
     function updateGoalNeedPill(g){
       const pill = document.getElementById(`${g}GoalNeed`);
       if(!pill) return;
       const goal = winGoals[g];
-      const cur = g==='gungame'?gunW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
+      const cur = g==='laserdodge'?laserW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
       const rem = Math.max(0, goal - cur);
       pill.textContent = matchLocked[g] ? '🔒 Match Locked' : (rem === 0 ? '🏆 Goal Reached' : `Need ${rem} more to win (${cur}/${goal})`);
     }
@@ -782,12 +787,7 @@
       document.getElementById(id).classList.add('active');
       document.getElementById('homeBtn').style.display=id==='home'?'none':'inline-block';
       updatePresenceGame(id);
-      if(id==='gungame'){
-        bullets.length = 0;
-        gunParticles.length = 0;
-        gunP1.cd = 0;
-        gunP2.cd = 0;
-      }
+      if(id==='laserdodge') resetLaserRound(false);
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
     }
     function toggleRemixPanel(){document.getElementById('remixPanel').classList.toggle('show');populateRemixFields();}
@@ -806,7 +806,7 @@
     }
     function checkMatchWin(g){
       const goal=winGoals[g];
-      if(g==='gungame'&&(gunW1>=goal||gunW2>=goal))showWinBanner(g,gunW1>=goal?'P1':'AI/P2',gunW2>=goal);
+      if(g==='laserdodge'&&(laserW1>=goal||laserW2>=goal))showWinBanner(g,laserW1>=goal?'Player 1':(laserMode==='ai'?'AI Runner':'Player 2'),laserW2>=goal);
       if(g==='cowboy'&&(cbS1>=goal||cbS2>=goal))showWinBanner(g,cbS1>=goal?'Player 1':(cbMode==='ai'?'AI Cowboy':'Player 2'),cbS2>=goal);
       if(g==='chopsticks'&&(chopS1>=goal||chopS2>=goal))showWinBanner(g,chopS1>=goal?'Player 1':(chopMode==='ai'?'AI':'Player 2'),chopS2>=goal);
       if(g==='nim'&&(nimS1>=goal||nimS2>=goal))showWinBanner(g,nimS1>=goal?'Player 1':'AI/P2',nimS2>=goal);
@@ -818,7 +818,7 @@
     }
     function restartMatch(g){
       matchLocked[g]=false; const b=document.getElementById(`${g}WinBanner`); if(b)b.classList.remove('show');
-      if(g==='gungame'){gunW1=gunW2=0;document.getElementById('gunW1').textContent=document.getElementById('gunW2').textContent='0';resetGunRound(true);}
+      if(g==='laserdodge'){laserW1=laserW2=0;document.getElementById('laserW1').textContent=document.getElementById('laserW2').textContent='0';resetLaserRound(true);}
       if(g==='cowboy'){cbS1=cbS2=0;document.getElementById('cowboyS1').textContent=document.getElementById('cowboyS2').textContent='0';resetCowboyRound();}
       if(g==='chopsticks'){chopS1=chopS2=0;document.getElementById('chopS1').textContent=document.getElementById('chopS2').textContent='0';resetChopsticks();}
       if(g==='nim'){nimS1=nimS2=0;document.getElementById('nimS1').textContent=document.getElementById('nimS2').textContent='0';resetNim();}
@@ -853,7 +853,7 @@
     function unbanUser(){const u=(document.getElementById('banTargetUidInput').value||'').trim();if(!u||!isOwner)return;fbDb.ref(`bans/${u}`).remove();alert(`Unbanned ${u}.`);}
     function sendGlobalChat(){if(bannedChat)return alert('Banned from chat.');const inp=document.getElementById('globalChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;fbDb.ref('globalChat').push({uid:myUid,name:myName,text:txt.slice(0,160),ts:Date.now()});inp.value='';}
     function sendOwnerChat(){const inp=document.getElementById('ownerChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;const msg={uid:myUid,name:myName,text:txt.slice(0,200),ts:Date.now()};fbDb.ref('ownerReports').push(msg);const log=document.getElementById('ownerChatLog');log.innerHTML+=`<div class="chat-msg"><strong>You → Owner:</strong> ${escapeHtml(msg.text)}</div>`;log.scrollTop=log.scrollHeight;inp.value='';}
-    function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'gungame':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
+    function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'laserdodge':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
     function leaveOnlineMatch(){activeMatch=null;document.getElementById('leaveMatchBtn').style.display='none';if(chopRoomRef){chopRoomRef.off();chopRoomRef=null;}renderChop('Left online match.');}
     function copyFriendCode(){if(myCode){navigator.clipboard?.writeText(myCode);alert(`Copied: ${myCode}`);}}
     function saveDisplayName(){const v=(document.getElementById('nameInput').value||'').trim();if(!v||!myUid)return;myName=v.slice(0,16);localStorage.setItem('ryan_arcade_name',myName);fbDb.ref(`users/${myUid}/name`).set(myName);}
@@ -865,70 +865,286 @@
     function acceptInvite(){if(!pendingInvite)return;const i=pendingInvite;pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');fbDb.ref(`invites/${myUid}`).remove();activeMatch={roomId:i.roomId,game:i.game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(i.game);}
     function declineInvite(){pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');if(myUid)fbDb.ref(`invites/${myUid}`).remove();}
     function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-    function inviteButtonsHtml(u){return`<div class="invite-btns"><button class="btn tiny" onclick="sendGameInvite('${u}','gungame')">🔫 Gun</button><button class="btn tiny" onclick="sendGameInvite('${u}','cowboy')">🤠 Cowboy</button><button class="btn tiny" onclick="sendGameInvite('${u}','chopsticks')">🥢 Chop</button><button class="btn tiny" onclick="sendGameInvite('${u}','pong')">🏓 Pong</button></div>`;}
+    function inviteButtonsHtml(u){return`<div class="invite-btns"><button class="btn tiny" onclick="sendGameInvite('${u}','laserdodge')">🚨 Laser</button><button class="btn tiny" onclick="sendGameInvite('${u}','cowboy')">🤠 Cowboy</button><button class="btn tiny" onclick="sendGameInvite('${u}','chopsticks')">🥢 Chop</button><button class="btn tiny" onclick="sendGameInvite('${u}','pong')">🏓 Pong</button></div>`;}
     function renderOnlineUI(){const players=Object.values(onlinePlayersMap);document.getElementById('onlineCountText').textContent=`(${players.length} online)`;document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';const friends=Object.values(friendsMap);document.getElementById('friendsList').innerHTML=friends.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong></div>${onlinePlayersMap[f.uid]?inviteButtonsHtml(f.uid):''}</div>`).join('')||'<p class="muted">None.</p>';}
 
     fbDb.ref('publishedRemixes').on('value',s=>{publishedRemixes=Object.values(s.val()||{});renderGameCatalog();});
     fbDb.ref('globalChat').limitToLast(35).on('value',s=>{const msgs=Object.values(s.val()||{});const el=document.getElementById('globalChatLog');el.innerHTML=msgs.map(m=>`<div class="chat-msg"><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight;});
     fbAuth.signInAnonymously().then(cred=>{myUid=cred.user.uid;document.getElementById('nameInput').value=myName;document.getElementById('onlineDot').classList.remove('off');document.getElementById('onlineStatusText').textContent='Connected';fbDb.ref(`bans/${myUid}`).on('value',s=>{const b=s.val()||{};bannedChat=!!b.chat;bannedGame=!!b.game;document.getElementById('globalChatSendBtn').disabled=bannedChat;if(bannedGame&&currentScreen!=='home')showScreen('home');});fbDb.ref(`users/${myUid}/code`).once('value',s=>{myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode});fbDb.ref(`codes/${myCode}`).set(myUid);document.getElementById('myFriendCode').textContent=myCode;updatePresenceGame(currentScreen);});fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});}).catch(()=>{document.getElementById('onlineStatusText').textContent='Offline (local play works)';});
 
-    // ---- Gun Game ----
-    const WEAPONS=[{name:'Pistol',cd:16,pellets:1,spread:0.03,dmg:22,speed:12,color:'#e2e8f0'},{name:'SMG',cd:8,pellets:1,spread:0.11,dmg:14,speed:13,color:'#38bdf8'},{name:'Shotgun',cd:28,pellets:5,spread:0.28,dmg:14,speed:11,color:'#fb923c'},{name:'Rifle',cd:12,pellets:1,spread:0.02,dmg:32,speed:16,color:'#facc15'},{name:'Railgun',cd:34,pellets:1,spread:0.0,dmg:68,speed:24,color:'#f43f5e'}];
-    const GUN_MAPS={arena:{floor:'#131d2e',grid:'rgba(148,163,184,0.08)',walls:[{x:520,y:170,w:80,h:120}],crates:[{x:280,y:110,w:54,h:54,hp:60},{x:280,y:296,w:54,h:54,hp:60},{x:786,y:110,w:54,h:54,hp:60},{x:786,y:296,w:54,h:54,hp:60}]},bunker:{floor:'#15201b',grid:'rgba(134,239,172,0.07)',walls:[{x:250,y:110,w:36,h:100},{x:250,y:250,w:36,h:100},{x:834,y:110,w:36,h:100},{x:834,y:250,w:36,h:100},{x:510,y:205,w:100,h:50}],crates:[{x:420,y:195,w:52,h:70,hp:70},{x:648,y:195,w:52,h:70,hp:70}]},maze:{floor:'#1c192b',grid:'rgba(196,181,253,0.08)',walls:[{x:210,y:0,w:34,h:180},{x:390,y:280,w:34,h:180},{x:543,y:120,w:34,h:220},{x:696,y:0,w:34,h:180},{x:876,y:280,w:34,h:180}],crates:[{x:390,y:110,w:48,h:48,hp:60},{x:696,y:302,w:48,h:48,hp:60}]}};
-    const gunCanvas=document.getElementById('gunCanvas'),gctx=gunCanvas.getContext('2d'),GW=gunCanvas.width,GH=gunCanvas.height;
-    let gunMode='ai',gunW1=0,gunW2=0,gunPointerDown=false,gunWalls=[],gunCrates=[],bullets=[],gunParticles=[],aim={x:860,y:230};
-    function makeFighter(id,x,y,color){return{id,x,y,r:17,hp:100,armor:0,lv:0,kills:0,cash:0,cd:0,angle:id===1?0:Math.PI,color,hitFlash:0};}
-    let gunP1=makeFighter(1,110,230,'#e94560'),gunP2=makeFighter(2,1010,230,'#4361ee');
-    function loadGunMap(){const m=GUN_MAPS[document.getElementById('gunMapSelect').value]||GUN_MAPS.arena;gunWalls=m.walls.map(w=>({...w}));gunCrates=m.crates.map(c=>({...c,maxHp:c.hp}));bullets=[];gunParticles=[];gunP1.x=110;gunP1.y=230;gunP1.hp=100;gunP1.cd=0;gunP2.x=1010;gunP2.y=230;gunP2.hp=100;gunP2.cd=0;}
-    function toggleGunMode(){gunMode=gunMode==='ai'?'2p':'ai';document.getElementById('gunModeBtn').textContent=gunMode==='ai'?'Mode: vs. AI':'Mode: 2P Local';document.getElementById('gunL2').textContent=gunMode==='ai'?'AI Wins':'P2 Wins';}
-    function toggleArmoryShop(){document.getElementById('armoryShop').classList.toggle('show');}
-    function syncShopCash(){document.getElementById('gunCashText').textContent=gunP1.cash;}
-    function buyGunWeapon(lv,cost){if(gunP1.cash<cost)return alert('Not enough cash.');gunP1.cash-=cost;gunP1.lv=lv;syncShopCash();}
-    function buyArmorPack(cost){if(gunP1.cash<cost)return alert('Not enough cash.');gunP1.cash-=cost;gunP1.hp=100;gunP1.armor=Math.min(100,gunP1.armor+50);syncShopCash();}
-    function resetGunRound(resetCash=false){const c=resetCash?0:gunP1.cash;gunP1=makeFighter(1,110,230,'#e94560');gunP1.cash=c;gunP2=makeFighter(2,1010,230,'#4361ee');loadGunMap();syncShopCash();}
-    function rectCircleHit(rx,ry,rw,rh,cx,cy,cr){const nx=Math.max(rx,Math.min(cx,rx+rw)),ny=Math.max(ry,Math.min(cy,ry+rh));return(cx-nx)**2+(cy-ny)**2<cr*cr;}
-    function resolveGunObstacles(f,px,py){f.x=Math.max(f.r+6,Math.min(GW-f.r-6,f.x));f.y=Math.max(f.r+6,Math.min(GH-f.r-6,f.y));for(const w of gunWalls)if(rectCircleHit(w.x,w.y,w.w,w.h,f.x,f.y,f.r)){f.x=px;f.y=py;return;}for(const c of gunCrates)if(c.hp>0&&rectCircleHit(c.x,c.y,c.w,c.h,f.x,f.y,f.r)){f.x=px;f.y=py;return;}}
-    function spawnGunSparks(x,y,color,count=8){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=1.5+Math.random()*4;gunParticles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:18,color});}}
-    gunCanvas.addEventListener('pointermove',e=>{const r=gunCanvas.getBoundingClientRect();aim.x=((e.clientX-r.left)/r.width)*GW;aim.y=((e.clientY-r.top)/r.height)*GH;});
-    gunCanvas.addEventListener('pointerdown',e=>{gunPointerDown=true;const r=gunCanvas.getBoundingClientRect();aim.x=((e.clientX-r.left)/r.width)*GW;aim.y=((e.clientY-r.top)/r.height)*GH;fireGun(gunP1,aim.x,aim.y,1);});
-    window.addEventListener('pointerup',()=>{gunPointerDown=false;});
-    function fireGun(src,tx,ty,owner){if(src.cd>0||matchLocked.gungame)return;const spec=WEAPONS[src.lv]||WEAPONS[0],ang=Math.atan2(ty-src.y,tx-src.x);src.cd=activeMutators.has('gun_turbo')?Math.max(5,Math.floor(spec.cd*0.6)):spec.cd;src.angle=ang;for(let i=0;i<spec.pellets;i++){const a=ang+(Math.random()-0.5)*spec.spread;bullets.push({x:src.x+Math.cos(a)*24,y:src.y+Math.sin(a)*24,vx:Math.cos(a)*spec.speed,vy:Math.sin(a)*spec.speed,dmg:spec.dmg,owner,color:spec.color,life:70});}beep(260+src.lv*110,0.055,'square');}
-    function drawFighter(f){gctx.save();gctx.translate(f.x,f.y);gctx.rotate(f.angle);gctx.fillStyle=f.hitFlash>0?'#ffffff':f.color;gctx.beginPath();gctx.ellipse(0,0,14,20,0,0,Math.PI*2);gctx.fill();gctx.fillStyle='#334155';gctx.fillRect(8,-4,20,8);gctx.fillStyle=WEAPONS[f.lv].color;gctx.fillRect(10,-2,12,4);gctx.fillStyle='#fde68a';gctx.beginPath();gctx.arc(1,0,9,0,Math.PI*2);gctx.fill();gctx.restore();gctx.fillStyle='rgba(0,0,0,0.6)';gctx.fillRect(f.x-22,f.y-31,44,6);gctx.fillStyle='#2ecc71';gctx.fillRect(f.x-22,f.y-31,44*Math.max(0,f.hp/100),6);}
-    function updateGunGame(){
-      if(currentScreen==='gungame'&&!matchLocked.gungame){
-        const spd=4.1,px1=gunP1.x,py1=gunP1.y;if(keys['KeyW'])gunP1.y-=spd;if(keys['KeyS'])gunP1.y+=spd;if(keys['KeyA'])gunP1.x-=spd;if(keys['KeyD'])gunP1.x+=spd;resolveGunObstacles(gunP1,px1,py1);gunP1.angle=Math.atan2(aim.y-gunP1.y,aim.x-gunP1.x);if(gunPointerDown||keys['Space'])fireGun(gunP1,aim.x,aim.y,1);
-        const px2=gunP2.x,py2=gunP2.y;if(gunMode==='2p'){if(keys['ArrowUp'])gunP2.y-=spd;if(keys['ArrowDown'])gunP2.y+=spd;if(keys['ArrowLeft'])gunP2.x-=spd;if(keys['ArrowRight'])gunP2.x+=spd;resolveGunObstacles(gunP2,px2,py2);gunP2.angle=Math.atan2(gunP1.y-gunP2.y,gunP1.x-gunP2.x);if(keys['Enter'])fireGun(gunP2,gunP1.x,gunP1.y,2);}else{const toP1=Math.atan2(gunP1.y-gunP2.y,gunP1.x-gunP2.x),strafe=toP1+Math.PI/2*Math.sin(performance.now()*0.002);gunP2.x+=Math.cos(strafe)*1.9;gunP2.y+=Math.sin(strafe)*1.9;resolveGunObstacles(gunP2,px2,py2);gunP2.angle=toP1;if(gunP2.cd<=0&&Math.random()<0.08)fireGun(gunP2,gunP1.x,gunP1.y,2);}
-        gunP1.cd=Math.max(0,gunP1.cd-1);gunP2.cd=Math.max(0,gunP2.cd-1);gunP1.hitFlash=Math.max(0,gunP1.hitFlash-1);gunP2.hitFlash=Math.max(0,gunP2.hitFlash-1);
-        for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx;b.y+=b.vy;b.life--;let hit=b.x<0||b.x>GW||b.y<0||b.y>GH||b.life<=0;if(!hit)for(const w of gunWalls)if(b.x>=w.x&&b.x<=w.x+w.w&&b.y>=w.y&&b.y<=w.y+w.h){spawnGunSparks(b.x,b.y,'#94a3b8',5);hit=true;break;}if(!hit)for(const c of gunCrates)if(c.hp>0&&b.x>=c.x&&b.x<=c.x+c.w&&b.y>=c.y&&b.y<=c.y+c.h){c.hp-=b.dmg;spawnGunSparks(b.x,b.y,'#d97706',7);hit=true;break;}if(hit){bullets.splice(i,1);continue;}const target=b.owner===1?gunP2:gunP1,attacker=b.owner===1?gunP1:gunP2;if(Math.hypot(b.x-target.x,b.y-target.y)<=target.r+4){let dmg=b.dmg;if(target.armor>0){const abs=Math.min(target.armor,dmg);target.armor-=abs;dmg-=abs;}target.hp-=dmg;target.hitFlash=6;spawnGunSparks(b.x,b.y,target.color,9);bullets.splice(i,1);if(target.hp<=0){attacker.kills++;attacker.cash+=85;attacker.lv=Math.min(WEAPONS.length-1,attacker.kills);target.hp=100;target.x=target.id===1?110:1010;target.y=230;syncShopCash();if(attacker.kills>=5){if(b.owner===1){gunW1++;document.getElementById('gunW1').textContent=gunW1;}else{gunW2++;document.getElementById('gunW2').textContent=gunW2;}updateGoalNeedPill('gungame');checkMatchWin('gungame');if(!matchLocked.gungame)resetGunRound(false);}}}}
-        if(bullets.length>200)bullets.splice(0,bullets.length-200);
-        for(let i=gunParticles.length-1;i>=0;i--){const pt=gunParticles[i];pt.x+=pt.vx;pt.y+=pt.vy;pt.life--;if(pt.life<=0)gunParticles.splice(i,1);}
-        if(gunParticles.length>300)gunParticles.splice(0,gunParticles.length-300);
-        document.getElementById('gunStatus').textContent=`P1: ${WEAPONS[gunP1.lv].name} (HP ${Math.max(0,gunP1.hp)}, Armor ${gunP1.armor}, ${gunP1.kills}/5 KOs) • Cash $${gunP1.cash} | Rival: ${WEAPONS[gunP2.lv].name} (${gunP2.kills}/5 KOs)`;
-      }
-      const m=GUN_MAPS[document.getElementById('gunMapSelect').value]||GUN_MAPS.arena;
-      gctx.fillStyle=m.floor;gctx.fillRect(0,0,GW,GH);gctx.strokeStyle=m.grid;gctx.lineWidth=1;
-      for(let x=0;x<GW;x+=40){gctx.beginPath();gctx.moveTo(x,0);gctx.lineTo(x,GH);gctx.stroke();}for(let y=0;y<GH;y+=40){gctx.beginPath();gctx.moveTo(0,y);gctx.lineTo(GW,y);gctx.stroke();}
-      for(const w of gunWalls){gctx.fillStyle='#334155';gctx.fillRect(w.x,w.y,w.w,w.h);gctx.strokeStyle='#64748b';gctx.lineWidth=2;gctx.strokeRect(w.x,w.y,w.w,w.h);}
-      for(const c of gunCrates){if(c.hp<=0)continue;gctx.fillStyle='#92400e';gctx.fillRect(c.x,c.y,c.w,c.h);gctx.strokeStyle='#f59e0b';gctx.lineWidth=2;gctx.strokeRect(c.x,c.y,c.w,c.h);gctx.fillStyle='#fbbf24';gctx.fillRect(c.x+4,c.y+4,(c.w-8)*Math.max(0,c.hp/c.maxHp),5);}
-      bullets.forEach(b=>{gctx.fillStyle=b.color;gctx.beginPath();gctx.arc(b.x,b.y,4.5,0,Math.PI*2);gctx.fill();});gunParticles.forEach(pt=>{gctx.fillStyle=pt.color;gctx.fillRect(pt.x,pt.y,3,3);});
-      drawFighter(gunP1);drawFighter(gunP2);gctx.strokeStyle='rgba(255,255,255,0.65)';gctx.lineWidth=1.5;gctx.beginPath();gctx.arc(aim.x,aim.y,10,0,Math.PI*2);gctx.stroke();
-      requestAnimationFrame(updateGunGame);
-    }
-    requestAnimationFrame(updateGunGame);
+    // ---- First-Person Laser Dodge (Clean Fixed-Size State, Zero Bullet Arrays) ----
+    const laserCanvas = document.getElementById('laserCanvas');
+    const lctx = laserCanvas.getContext('2d');
+    const LW = laserCanvas.width, LH = laserCanvas.height;
+    const WAVES_PER_ROUND = 8;
+    let laserMode = 'ai', laserW1 = 0, laserW2 = 0, laserCash = 0, laserDoubleCash = false;
+    let laserWaves = [], laserFlash = 0;
 
-    function unstickGunGame(){
-      Object.keys(keys).forEach(k=>{keys[k]=false;});
-      gunPointerDown=false;
-      bullets.length=0;
-      gunParticles.length=0;
-      gunP1.cd=0;
-      gunP2.cd=0;
-      gunP1.hitFlash=0;
-      gunP2.hitFlash=0;
-      if(currentScreen==='gungame'&&!matchLocked.gungame){
-        requestAnimationFrame(updateGunGame);
-      }
+    function makeRunner(){
+      return { lane: 1, stance: 'stand', stanceTimer: 0, shield: false, slowmo: 0, wavesDodged: 0, hitFlash: 0 };
     }
+    let runner1 = makeRunner(), runner2 = makeRunner();
+
+    function spawnLaserWave(startZ = 1.0){
+      const types = ['high', 'low', 'lanes'];
+      const type = types[Math.floor(Math.random() * types.length)];
+      const safeLane = Math.floor(Math.random() * 3); // 0=Left, 1=Center, 2=Right
+      return { z: startZ, type, safeLane, scored1: false, scored2: false };
+    }
+
+    function resetLaserRound(resetMoney = false){
+      if(resetMoney){ laserCash = 0; laserDoubleCash = false; }
+      const keepShield = runner1.shield;
+      runner1 = makeRunner();
+      runner1.shield = keepShield;
+      runner2 = makeRunner();
+      laserWaves = [spawnLaserWave(1.0)];
+      if(activeMutators.has('laser_double')) laserWaves.push(spawnLaserWave(1.48));
+      laserFlash = 0;
+      syncLaserCash();
+    }
+
+    function toggleLaserMode(){
+      laserMode = laserMode === 'ai' ? '2p' : 'ai';
+      document.getElementById('laserModeBtn').textContent = laserMode === 'ai' ? 'Mode: vs. AI' : 'Mode: 2P (WASD vs Arrows)';
+      document.getElementById('laserL2').textContent = laserMode === 'ai' ? 'AI Wins' : 'P2 Wins';
+      resetLaserRound(false);
+    }
+
+    function toggleLaserShop(){ document.getElementById('laserShop').classList.toggle('show'); }
+    function syncLaserCash(){ document.getElementById('laserCashText').textContent = laserCash; }
+
+    function buyLaserPerk(perk, cost){
+      if(laserCash < cost) return alert('Not enough cash! Dodge more laser waves first.');
+      if(perk === 'shield' && runner1.shield) return alert('Phase Shield is already active.');
+      if(perk === 'doublecash' && laserDoubleCash) return alert('2x Cash Chip already installed.');
+      laserCash -= cost;
+      if(perk === 'shield') runner1.shield = true;
+      if(perk === 'slowmo') runner1.slowmo = 360;
+      if(perk === 'doublecash') laserDoubleCash = true;
+      syncLaserCash();
+      beep(660, 0.09, 'triangle');
+    }
+
+    function laserAction(playerNum, action){
+      if(currentScreen !== 'laserdodge' || matchLocked.laserdodge) return;
+      const r = playerNum === 1 ? runner1 : runner2;
+      if(action === 'left') r.lane = Math.max(0, r.lane - 1);
+      if(action === 'right') r.lane = Math.min(2, r.lane + 1);
+      if(action === 'jump'){ r.stance = 'jump'; r.stanceTimer = 42; beep(520, 0.06, 'sine'); }
+      if(action === 'duck'){ r.stance = 'duck'; r.stanceTimer = 42; beep(320, 0.06, 'sine'); }
+    }
+
+    function checkWaveCollision(runner, wave){
+      if(wave.type === 'high') return runner.stance !== 'duck';
+      if(wave.type === 'low') return runner.stance !== 'jump';
+      return runner.lane !== wave.safeLane;
+    }
+
+    function awardLaserRound(winner){
+      if(winner === 1){
+        laserW1++;
+        document.getElementById('laserW1').textContent = laserW1;
+        beep(740, 0.14, 'triangle');
+      } else {
+        laserW2++;
+        document.getElementById('laserW2').textContent = laserW2;
+        beep(200, 0.18, 'sawtooth');
+      }
+      updateGoalNeedPill('laserdodge');
+      checkMatchWin('laserdodge');
+      if(!matchLocked.laserdodge) resetLaserRound(false);
+    }
+
+    function drawTunnelViewport(vx, vw, runner, label){
+      const cx = vx + vw / 2;
+      const cy = LH * 0.48;
+      lctx.save();
+      lctx.beginPath();
+      lctx.rect(vx, 0, vw, LH);
+      lctx.clip();
+
+      // Deep corridor background
+      lctx.fillStyle = '#070c1b';
+      lctx.fillRect(vx, 0, vw, LH);
+
+      // Perspective corridor walls, ceiling, and floor lines
+      const outerW = vw * 0.96, outerH = LH * 0.92;
+      const innerW = vw * 0.16, innerH = LH * 0.16;
+      lctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      lctx.lineWidth = 2;
+      lctx.beginPath();
+      lctx.moveTo(cx - outerW/2, cy - outerH/2); lctx.lineTo(cx - innerW/2, cy - innerH/2);
+      lctx.moveTo(cx + outerW/2, cy - outerH/2); lctx.lineTo(cx + innerW/2, cy - innerH/2);
+      lctx.moveTo(cx - outerW/2, cy + outerH/2); lctx.lineTo(cx - innerW/2, cy + innerH/2);
+      lctx.moveTo(cx + outerW/2, cy + outerH/2); lctx.lineTo(cx + innerW/2, cy + innerH/2);
+      // 3-lane floor dividers
+      lctx.moveTo(cx - outerW/6, cy + outerH/2); lctx.lineTo(cx - innerW/6, cy + innerH/2);
+      lctx.moveTo(cx + outerW/6, cy + outerH/2); lctx.lineTo(cx + innerW/6, cy + innerH/2);
+      lctx.stroke();
+
+      // Depth rings moving toward viewer
+      const pulse = (performance.now() * 0.00055) % 1;
+      for(let step = 0; step < 5; step++){
+        const t = ((step / 5) + pulse) % 1;
+        const scale = 0.16 + Math.pow(t, 1.7) * 0.84;
+        const rw = vw * scale, rh = LH * scale;
+        lctx.strokeStyle = `rgba(99, 102, 241, ${0.12 + t * 0.28})`;
+        lctx.strokeRect(cx - rw/2, cy - rh/2, rw, rh);
+      }
+
+      // Draw incoming laser waves back-to-front
+      const sorted = [...laserWaves].sort((a, b) => b.z - a.z);
+      for(const w of sorted){
+        if(w.z > 1.05) continue;
+        const p = Math.pow(1 - Math.max(0, w.z), 1.65);
+        const scale = 0.16 + p * 0.84;
+        const rw = vw * scale, rh = LH * scale;
+        const left = cx - rw / 2, top = cy - rh / 2;
+
+        lctx.save();
+        lctx.shadowBlur = 16;
+        if(w.type === 'high'){
+          lctx.fillStyle = 'rgba(244, 63, 94, 0.72)';
+          lctx.shadowColor = '#f43f5e';
+          lctx.fillRect(left, top, rw, rh * 0.56);
+          lctx.fillStyle = '#fecdd3';
+          lctx.fillRect(left, top + rh * 0.52, rw, Math.max(3, rh * 0.05));
+        } else if(w.type === 'low'){
+          lctx.fillStyle = 'rgba(34, 211, 238, 0.72)';
+          lctx.shadowColor = '#22d3ee';
+          lctx.fillRect(left, top + rh * 0.56, rw, rh * 0.44);
+          lctx.fillStyle = '#cffafe';
+          lctx.fillRect(left, top + rh * 0.54, rw, Math.max(3, rh * 0.05));
+        } else {
+          const laneW = rw / 3;
+          lctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
+          lctx.shadowColor = '#facc15';
+          for(let lane = 0; lane < 3; lane++){
+            if(lane === w.safeLane) continue;
+            lctx.fillRect(left + lane * laneW + 2, top, laneW - 4, rh);
+          }
+          // Safe lane highlight
+          lctx.strokeStyle = 'rgba(46, 204, 113, 0.75)';
+          lctx.lineWidth = 2;
+          lctx.strokeRect(left + w.safeLane * laneW + 3, top + 3, laneW - 6, rh - 6);
+        }
+        lctx.restore();
+      }
+
+      // First-person visor HUD + runner reticle at bottom of viewport
+      const laneCenters = [cx - vw * 0.28, cx, cx + vw * 0.28];
+      const rx = laneCenters[runner.lane];
+      const baseY = LH - 56;
+      const ry = runner.stance === 'jump' ? baseY - 38 : (runner.stance === 'duck' ? baseY + 22 : baseY);
+
+      // Visor frame border
+      lctx.strokeStyle = runner.hitFlash > 0 ? '#f43f5e' : (runner.shield ? '#2ecc71' : 'rgba(56, 189, 248, 0.55)');
+      lctx.lineWidth = 4;
+      lctx.strokeRect(vx + 6, 6, vw - 12, LH - 12);
+
+      // Player visor avatar indicator
+      lctx.fillStyle = runner.shield ? '#2ecc71' : '#38bdf8';
+      lctx.beginPath();
+      lctx.arc(rx, ry, runner.stance === 'duck' ? 13 : 18, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.fillStyle = '#0f172a';
+      lctx.fillRect(rx - 10, ry - 4, 20, 6);
+
+      // HUD badge
+      lctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      lctx.fillRect(vx + 14, 14, 210, 48);
+      lctx.fillStyle = '#f8fafc';
+      lctx.font = 'bold 14px system-ui';
+      lctx.fillText(`${label} • Waves ${runner.wavesDodged}/${WAVES_PER_ROUND}`, vx + 24, 34);
+      lctx.fillStyle = '#93c5fd';
+      lctx.font = '12px system-ui';
+      lctx.fillText(`Stance: ${runner.stance.toUpperCase()}${runner.shield ? ' • SHIELD' : ''}`, vx + 24, 52);
+
+      lctx.restore();
+    }
+
+    function updateLaserDodge(){
+      if(currentScreen === 'laserdodge' && !matchLocked.laserdodge){
+        const preset = document.getElementById('laserSpeedSelect')?.value || 'slow';
+        let baseSpeed = preset === 'slow' ? 0.0052 : (preset === 'normal' ? 0.0082 : 0.0115);
+        if(activeMutators.has('laser_hyper')) baseSpeed *= 1.45;
+        if(runner1.slowmo > 0){ baseSpeed *= 0.55; runner1.slowmo--; }
+
+        [runner1, runner2].forEach(r => {
+          if(r.stanceTimer > 0){
+            r.stanceTimer--;
+            if(r.stanceTimer === 0) r.stance = 'stand';
+          }
+          if(r.hitFlash > 0) r.hitFlash--;
+        });
+
+        // AI smart dodging when wave gets close
+        if(laserMode === 'ai'){
+          const nearest = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, null);
+          if(nearest && nearest.z < 0.34 && nearest.z > 0.14){
+            if(nearest.type === 'high' && runner2.stance !== 'duck') laserAction(2, 'duck');
+            if(nearest.type === 'low' && runner2.stance !== 'jump') laserAction(2, 'jump');
+            if(nearest.type === 'lanes' && runner2.lane !== nearest.safeLane){
+              runner2.lane += runner2.lane < nearest.safeLane ? 1 : -1;
+            }
+          }
+        }
+
+        for(const w of laserWaves){
+          w.z -= baseSpeed;
+          if(w.z <= 0.06){
+            const hit1 = checkWaveCollision(runner1, w);
+            const hit2 = checkWaveCollision(runner2, w);
+
+            if(hit1){
+              if(runner1.shield){
+                runner1.shield = false;
+                runner1.hitFlash = 14;
+                beep(420, 0.09, 'square');
+              } else {
+                awardLaserRound(2);
+                break;
+              }
+            }
+            if(hit2){
+              awardLaserRound(1);
+              break;
+            }
+
+            // Both dodged cleanly
+            runner1.wavesDodged++;
+            runner2.wavesDodged++;
+            laserCash += laserDoubleCash ? 50 : 25;
+            syncLaserCash();
+            beep(580, 0.05, 'sine');
+
+            if(runner1.wavesDodged >= WAVES_PER_ROUND){
+              awardLaserRound(1);
+              break;
+            }
+            // Recycle wave smoothly back to far end of tunnel
+            const next = spawnLaserWave(1.0);
+            w.z = next.z;
+            w.type = next.type;
+            w.safeLane = next.safeLane;
+          }
+        }
+
+        const laneNames = ['Left', 'Center', 'Right'];
+        const nextWave = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, laserWaves[0]);
+        const cue = nextWave?.type === 'high' ? 'RED BEAM → DUCK!' : (nextWave?.type === 'low' ? 'CYAN SWEEPER → JUMP!' : `YELLOW WALL → GO ${laneNames[nextWave?.safeLane ?? 1].toUpperCase()}!`);
+        document.getElementById('laserStatus').textContent = `${cue} | P1: ${laneNames[runner1.lane]} (${runner1.stance}) • Waves ${runner1.wavesDodged}/${WAVES_PER_ROUND} • Cash $${laserCash}`;
+      }
+
+      // Draw split-visor first-person view (P1 left, AI/P2 right)
+      lctx.fillStyle = '#050814';
+      lctx.fillRect(0, 0, LW, LH);
+      drawTunnelViewport(0, LW / 2 - 3, runner1, 'P1 VISOR');
+      drawTunnelViewport(LW / 2 + 3, LW / 2 - 3, runner2, laserMode === 'ai' ? 'AI VISOR' : 'P2 VISOR');
+      requestAnimationFrame(updateLaserDodge);
+    }
+    requestAnimationFrame(updateLaserDodge);
 
     // ---- Cowboy ----
     let cbMode='ai',cbS1=0,cbS2=0,cbAmmo1=0,cbAmmo2=0,cbDef1=2,cbDef2=2,cbPendingP1Move=null;
@@ -998,16 +1214,33 @@
     function handleTowPointer(e,d){e.preventDefault();pullTow(d);}
     function pullTow(d){if(!towActive||matchLocked.tow)return;const now=performance.now(),mult=(activeMutators.has('tow_stamina')&&now-lastTow<90)?0.55:1;lastTow=now;towPos+=d*7*mult;document.getElementById('towRig').setAttribute('transform',`translate(${towPos*1.15},0)`);updateTowCrewLean(towPos);if(towPos<=-100){towActive=false;towW1++;document.getElementById('towW1').textContent=towW1;updateGoalNeedPill('tow');checkMatchWin('tow');}else if(towPos>=100){towActive=false;towW2++;document.getElementById('towW2').textContent=towW2;updateGoalNeedPill('tow');checkMatchWin('tow');}}
 
-    window.addEventListener('blur',()=>{
-      Object.keys(keys).forEach(k=>{keys[k]=false;});
-      gunPointerDown=false;
-    });
+    window.addEventListener('blur',()=>{ Object.keys(keys).forEach(k=>{keys[k]=false;}); });
 
     const SCROLL_KEYS=new Set(['Space','ArrowUp','ArrowDown']);
-    window.addEventListener('keydown',e=>{const tag=e.target&&e.target.tagName;const isTyping=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';if(!isTyping&&currentScreen!=='home'&&SCROLL_KEYS.has(e.code))e.preventDefault();keys[e.code]=true;if(!isTyping&&currentScreen==='gungame'&&e.code==='KeyB'&&!e.repeat)toggleArmoryShop();if(!isTyping&&currentScreen==='reaction'&&!e.repeat&&(e.code==='Space'||e.code==='KeyA'||e.code==='KeyL'))handleReactionKey(1);if(!isTyping&&currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}});
+    window.addEventListener('keydown',e=>{
+      const tag=e.target&&e.target.tagName;
+      const isTyping=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
+      if(!isTyping&&currentScreen!=='home'&&SCROLL_KEYS.has(e.code))e.preventDefault();
+      keys[e.code]=true;
+      if(!isTyping&&currentScreen==='laserdodge'&&!e.repeat){
+        if(e.code==='KeyA') laserAction(1,'left');
+        if(e.code==='KeyD') laserAction(1,'right');
+        if(e.code==='KeyW'||e.code==='Space') laserAction(1,'jump');
+        if(e.code==='KeyS') laserAction(1,'duck');
+        if(e.code==='KeyB') toggleLaserShop();
+        if(laserMode==='2p'){
+          if(e.code==='ArrowLeft') laserAction(2,'left');
+          if(e.code==='ArrowRight') laserAction(2,'right');
+          if(e.code==='ArrowUp') laserAction(2,'jump');
+          if(e.code==='ArrowDown') laserAction(2,'duck');
+        }
+      }
+      if(!isTyping&&currentScreen==='reaction'&&!e.repeat&&(e.code==='Space'||e.code==='KeyA'||e.code==='KeyL'))handleReactionKey(1);
+      if(!isTyping&&currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}
+    });
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
-    renderGameCatalog();loadGunMap();syncShopCash();renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
+    renderGameCatalog();resetLaserRound(true);renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
     Object.keys(winGoals).forEach(updateGoalNeedPill);
   </script>
 </body>
