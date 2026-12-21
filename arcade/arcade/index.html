@@ -78,6 +78,7 @@
     body.light-mode .btn.dark { background: #cbd5e1; color: #0f172a; }
     .btn.small { padding: 7px 12px; font-size: 0.85rem; }
     .btn.tiny { padding: 5px 8px; font-size: 0.78rem; border-radius: 7px; }
+    #homeBtn.at-home { opacity: 0.75; border: 1px solid var(--border); }
     .container { width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; }
     .card {
@@ -288,7 +289,7 @@
   <header>
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn dark small" id="homeBtn" onclick="handleHomeBtnClick()" style="display:none;">🏠 Home</button>
+      <button class="btn dark small at-home" id="homeBtn" onclick="handleHomeBtnClick()" title="Triple-click for Owner Control">🏠 Home</button>
       <button class="btn gold small" onclick="showScreen('streak')">🔥 Streak <span id="headerStreakBadge">0d</span></button>
       <button class="btn small" id="themeBtn" onclick="toggleTheme()">☀️ Light Mode</button>
       <button class="btn gold small" onclick="toggleRemixPanel()">🎨 Remix &amp; Approvals <span id="pendingBadge"></span></button>
@@ -366,7 +367,7 @@
         </div>
       </div>
       <p class="muted" style="margin:6px 0 10px;">
-        Enter the 5-digit Owner PIN to unlock Remix Approvals. Triple-click <strong>🏠 Home</strong> (with PIN verification) to open the <strong>Master Owner Control</strong> modal.
+        Enter the 5-digit Owner PIN to unlock Remix Approvals. Triple-click <strong>🏠 Home</strong> (from Home or any game, with PIN verification) to open the <strong>Master Owner Control</strong> modal.
       </p>
 
       <div class="preset-bar">
@@ -1023,12 +1024,17 @@
       updateGoalNeedPill(g); checkMatchWin(g);
     }
 
+    function syncHomeBtnState(){
+      const btn = document.getElementById('homeBtn');
+      if(btn) btn.classList.toggle('at-home', currentScreen === 'home');
+    }
+
     function showScreen(id){
       if(bannedGame && id!=='home') return alert('You are banned from playing games by the Owner.');
       clearTimeout(chopAiTimer); currentScreen=id;
       document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      document.getElementById('homeBtn').style.display=id==='home'?'none':'inline-block';
+      syncHomeBtnState();
       updatePresenceGame(id);
       if(id==='streak') renderStreakUI();
       if(id==='laserdodge') resetLaserRound(false);
@@ -1046,7 +1052,7 @@
         openOwnerSecretModal();
         return;
       }
-      showScreen('home');
+      if(currentScreen !== 'home') showScreen('home');
     }
     function openOwnerSecretModal(){
       const modal = document.getElementById('ownerSecretModal');
@@ -1658,7 +1664,7 @@
     });
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
-    renderGameCatalog();resetMinesweeper();resetHigherLower();resetLaserRound(true);renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
+    syncHomeBtnState();renderGameCatalog();resetMinesweeper();resetHigherLower();resetLaserRound(true);renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
     Object.keys(winGoals).forEach(updateGoalNeedPill);
   </script>
 </body>
