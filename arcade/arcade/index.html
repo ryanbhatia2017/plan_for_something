@@ -954,7 +954,8 @@
     }
 
     function submitRemixForApproval(){
-      if(!myUid)return alert('Connect online first.');
+      const senderUid = getSenderUid();
+      if(!senderUid)return alert('Connect online first.');
       fbDb.ref('pendingRemixes').push({
         baseGame:document.getElementById('remixBaseGame').value,
         title:document.getElementById('remixTitleInput').value.trim()||'Custom Remix',
@@ -1072,12 +1073,22 @@
       document.getElementById('lockOwnerBtn').style.display = 'none';
       document.getElementById('ownerPinInput').value = '';
       closeOwnerSecretModal();
+      renderGlobalChat();
+      renderOwnerChat();
+      renderOnlineUI();
     }
 
     function toggleRemixPanel(){document.getElementById('remixPanel').classList.toggle('show');populateRemixFields();}
     function populateRemixFields(){renderMutatorPicker();}
     function toggleOnlinePanel(){document.getElementById('onlinePanel').classList.toggle('show');}
-    function toggleChatPanel(){document.getElementById('chatPanel').classList.toggle('show');}
+    function toggleChatPanel(){
+      const panel = document.getElementById('chatPanel');
+      panel.classList.toggle('show');
+      if(panel.classList.contains('show')){
+        renderGlobalChat();
+        renderOwnerChat();
+      }
+    }
 
     function showWinBanner(g,w,isLoss){
       matchLocked[g]=true;
@@ -1276,6 +1287,18 @@
     let myUid=null,myCode=null,isOwner=false,ownerAttached=false,masterAttached=false,chatsAttached=false,bannedChat=false,bannedGame=false;
     let myName=localStorage.getItem('ryan_arcade_name')||('Player'+Math.floor(100+Math.random()*899));
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
+    let globalChatMsgs=[], ownerReportMsgs=[];
+
+    // Fallback sender ID so chats always work even if Anonymous Auth is disabled or slow
+    function getSenderUid(){
+      if(myUid) return myUid;
+      let fallback = localStorage.getItem('ryan_arcade_local_uid');
+      if(!fallback){
+        fallback = 'local_' + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem('ryan_arcade_local_uid', fallback);
+      }
+      return fallback;
+    }
 
     async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
     function generate5DigitPin(){const p=String(Math.floor(10000+Math.random()*90000));document.getElementById('ownerPinInput').value=p;alert(`Generated 5-digit PIN: ${p}\nClick "Unlock Owner Mode" to activate it.`);}
@@ -1289,6 +1312,10 @@
         ownerAttached=true;
         fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});
       }
+      // Immediately refresh chats and online list so UID buttons & private reports appear right away
+      renderGlobalChat();
+      renderOwnerChat();
+      renderOnlineUI();
     }
 
     function attachMasterModalListeners(){
@@ -1382,33 +1409,77 @@
     function clearGlobalChat(){ if(isOwner && confirm('Clear all global chat messages?')) fbDb.ref('globalChat').remove(); }
     function deleteOwnerReport(k){ if(isOwner) fbDb.ref(`ownerReports/${k}`).remove(); }
 
-    function sendGlobalChat(){if(bannedChat)return alert('Banned from chat.');const inp=document.getElementById('globalChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;fbDb.ref('globalChat').push({uid:myUid,name:myName,text:txt.slice(0,160),ts:Date.now()}).catch(err=>alert('Chat error: '+err.message));inp.value='';}
-    function sendOwnerChat(){const inp=document.getElementById('ownerChatInput'),txt=(inp.value||'').trim();if(!txt||!myUid)return;const msg={uid:myUid,name:myName,text:txt.slice(0,200),ts:Date.now()};fbDb.ref('ownerReports').push(msg).catch(err=>alert('Report error: '+err.message));inp.value='';}
+    function renderGlobalChat(){
+      const el=document.getElementById('globalChatLog');
+      if(!el) return;
+      el.innerHTML=globalChatMsgs.length
+        ? globalChatMsgs.map(m=>{
+            const uidBtn = (isOwner && m.uid) ? `<button class="btn tiny dark" onclick="document.getElementById('banTargetUidInput').value='${escapeHtml(m.uid)}'">UID</button>` : '';
+            return `<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${uidBtn}</div>`;
+          }).join('')
+        : '<p class="muted" style="margin:auto;">No messages yet. Say hi!</p>';
+      el.scrollTop=el.scrollHeight;
+    }
+
+    function renderOwnerChat(){
+      const log=document.getElementById('ownerChatLog');
+      if(!log) return;
+      const mySender = getSenderUid();
+      const msgs=ownerReportMsgs.filter(m=>isOwner || m.uid===mySender);
+      log.innerHTML=msgs.length
+        ? msgs.map(m=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span></div>`).join('')
+        : '<p class="muted" style="margin:auto;">No reports sent yet.</p>';
+      log.scrollTop=log.scrollHeight;
+    }
+
+    function sendGlobalChat(){
+      if(bannedChat) return alert('Banned from chat.');
+      const inp=document.getElementById('globalChatInput');
+      const txt=(inp.value||'').trim();
+      if(!txt) return;
+      const senderUid = getSenderUid();
+      fbDb.ref('globalChat').push({uid:senderUid,name:myName,text:txt.slice(0,160),ts:Date.now()})
+        .then(()=>{ inp.value=''; })
+        .catch(err=>alert('Chat error (check Firebase Rules): '+err.message));
+    }
+
+    function sendOwnerChat(){
+      const inp=document.getElementById('ownerChatInput');
+      const txt=(inp.value||'').trim();
+      if(!txt) return;
+      const senderUid = getSenderUid();
+      const msg={uid:senderUid,name:myName,text:txt.slice(0,200),ts:Date.now()};
+      fbDb.ref('ownerReports').push(msg)
+        .then(()=>{ inp.value=''; })
+        .catch(err=>alert('Report error (check Firebase Rules): '+err.message));
+    }
 
     function attachChatListeners(){
       if(chatsAttached) return;
       chatsAttached = true;
       fbDb.ref('globalChat').limitToLast(35).on('value',s=>{
-        const msgs=Object.values(s.val()||{});
+        globalChatMsgs = Object.values(s.val()||{});
+        renderGlobalChat();
+      }, err=>{
         const el=document.getElementById('globalChatLog');
-        el.innerHTML=msgs.map(m=>{
-          const uidBtn = (isOwner && m.uid) ? `<button class="btn tiny dark" onclick="document.getElementById('banTargetUidInput').value='${escapeHtml(m.uid)}'">UID</button>` : '';
-          return `<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${uidBtn}</div>`;
-        }).join('');
-        el.scrollTop=el.scrollHeight;
+        if(el) el.innerHTML=`<p class="muted">Chat read blocked: ${escapeHtml(err.message)}</p>`;
       });
       fbDb.ref('ownerReports').limitToLast(35).on('value',s=>{
-        const msgs=Object.values(s.val()||{}).filter(m=>isOwner || m.uid===myUid);
+        ownerReportMsgs = Object.values(s.val()||{});
+        renderOwnerChat();
+      }, err=>{
         const log=document.getElementById('ownerChatLog');
-        log.innerHTML=msgs.map(m=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span></div>`).join('');
-        log.scrollTop=log.scrollHeight;
+        if(log) log.innerHTML=`<p class="muted">Reports read blocked: ${escapeHtml(err.message)}</p>`;
       });
     }
+
+    // Attach chat listeners immediately on page load (outside signInAnonymously)
+    attachChatListeners();
 
     function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'laserdodge':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
     function leaveOnlineMatch(){activeMatch=null;document.getElementById('leaveMatchBtn').style.display='none';if(chopRoomRef){chopRoomRef.off();chopRoomRef=null;}renderChop('Left online match.');}
     function copyFriendCode(){if(myCode){navigator.clipboard?.writeText(myCode);alert(`Copied: ${myCode}`);}}
-    function saveDisplayName(){const v=(document.getElementById('nameInput').value||'').trim();if(!v||!myUid)return;myName=v.slice(0,16);localStorage.setItem('ryan_arcade_name',myName);fbDb.ref(`users/${myUid}/name`).set(myName);}
+    function saveDisplayName(){const v=(document.getElementById('nameInput').value||'').trim();if(!v)return;myName=v.slice(0,16);localStorage.setItem('ryan_arcade_name',myName);if(myUid)fbDb.ref(`users/${myUid}/name`).set(myName);}
     function updatePresenceGame(id){if(!myUid)return;const p=fbDb.ref(`presence/${myUid}`);p.set({uid:myUid,code:myCode,name:myName,game:id,online:true});p.onDisconnect().remove();}
     function sendFriendRequest(){const c=(document.getElementById('addFriendInput').value||'').trim().toUpperCase();if(!c||!myUid||c===myCode)return;fbDb.ref(`codes/${c}`).once('value',s=>{const t=s.val();if(!t)return alert('Code not found.');fbDb.ref(`friendRequests/${t}/${myUid}`).set({fromUid:myUid,fromCode:myCode,fromName:myName});alert('Sent!');});}
     function acceptFriendRequest(u,n,c){fbDb.ref(`friends/${myUid}/${u}`).set({uid:u,name:n,code:c});fbDb.ref(`friends/${u}/${myUid}`).set({uid:myUid,name:myName,code:myCode});fbDb.ref(`friendRequests/${myUid}/${u}`).remove();}
@@ -1420,21 +1491,26 @@
     function inviteButtonsHtml(u){return`<div class="invite-btns"><button class="btn tiny" onclick="sendGameInvite('${u}','laserdodge')">🚨 Laser</button><button class="btn tiny" onclick="sendGameInvite('${u}','cowboy')">🤠 Cowboy</button><button class="btn tiny" onclick="sendGameInvite('${u}','chopsticks')">🥢 Chop</button><button class="btn tiny" onclick="sendGameInvite('${u}','pong')">🏓 Pong</button></div>`;}
     function renderOnlineUI(){const players=Object.values(onlinePlayersMap);document.getElementById('onlineCountText').textContent=`(${players.length} online)`;document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';const friends=Object.values(friendsMap);document.getElementById('friendsList').innerHTML=friends.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong></div>${onlinePlayersMap[f.uid]?inviteButtonsHtml(f.uid):''}</div>`).join('')||'<p class="muted">None.</p>';}
 
+    document.getElementById('nameInput').value=myName;
     fbDb.ref('publishedRemixes').on('value',s=>{publishedRemixes=Object.values(s.val()||{});renderGameCatalog();});
     fbAuth.signInAnonymously().then(async cred=>{
       myUid=cred.user.uid;
-      document.getElementById('nameInput').value=myName;
       document.getElementById('onlineDot').classList.remove('off');
       document.getElementById('onlineStatusText').textContent='Connected';
       await restoreOwnerSession();
-      attachChatListeners();
+      renderOwnerChat();
       fbDb.ref(`bans/${myUid}`).on('value',s=>{const b=s.val()||{};bannedChat=!!b.chat;bannedGame=!!b.game;document.getElementById('globalChatSendBtn').disabled=bannedChat;if(bannedGame&&currentScreen!=='home')showScreen('home');});
       fbDb.ref(`users/${myUid}/code`).once('value',s=>{myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode});fbDb.ref(`codes/${myCode}`).set(myUid);document.getElementById('myFriendCode').textContent=myCode;updatePresenceGame(currentScreen);});
       fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});
       fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});
       fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});
       fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});
-    }).catch(async ()=>{document.getElementById('onlineStatusText').textContent='Offline (local play works)';await restoreOwnerSession();});
+    }).catch(async err=>{
+      document.getElementById('onlineStatusText').textContent='Auth off (DB chat active)';
+      console.warn('Anonymous auth unavailable:', err);
+      await restoreOwnerSession();
+      renderOwnerChat();
+    });
 
     // ---- First-Person Standing POV Laser Dodge ----
     const laserCanvas = document.getElementById('laserCanvas');
