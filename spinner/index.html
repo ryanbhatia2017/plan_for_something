@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision-Tree Spinner & RNG Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel: #0b1120;
+      --accent: #f43f5e;
+      --accent2: #3b82f6;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.6rem; }
+    h1 span { color: var(--accent); }
+    .layout {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.pink { background: var(--accent); }
+    .btn.green { background: var(--green); }
+    .btn.gold { background: var(--gold); color: #0f172a; }
+    .btn.dark { background: #334155; }
+    .btn.tiny { padding: 5px 9px; font-size: 0.78rem; border-radius: 7px; }
+    input, select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    .wheel-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 28px solid var(--gold);
+      margin-bottom: -10px;
+      z-index: 5;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 50%;
+    }
+    .result-banner {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .rng-pop {
+      font-size: 1.45rem;
+      color: var(--gold);
+      font-weight: 900;
+    }
+    .history-log {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.86rem;
+    }
+    .history-item {
+      background: rgba(255,255,255,0.05);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .slice-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎡 Decision-Tree <span>Spinner &amp; RNG Studio</span></h1>
+    <div class="row">
+      <select id="presetSelect" onchange="loadPreset(this.value)">
+        <option value="bored">Preset: Are You Bored? (YouTube Chain)</option>
+        <option value="winner">Preset: Do You Win or Lose?</option>
+        <option value="age">Preset: How Old Are You? (Mega RNG)</option>
+      </select>
+      <button class="btn dark" onclick="exportTreeJson()">📋 Copy Tree JSON</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: PLAY & AUTO-SPIN STAGE -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <span class="muted">Current Question:</span>
+          <h2 id="playQuestionTitle" style="margin:2px 0 0;">Are you bored?</h2>
+        </div>
+        <div class="row">
+          <label class="muted"><input type="checkbox" id="autoChainToggle" checked /> Auto-Spin Next Question</label>
+          <button class="btn dark tiny" onclick="restartRun()">↺ Restart at Start</button>
+        </div>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="380" height="380"></canvas>
+      </div>
+
+      <div class="row" style="justify-content:center;">
+        <button class="btn pink" id="spinBtn" style="font-size:1.1rem;padding:12px 28px;" onclick="spinCurrentWheel()">🎯 SPIN WHEEL</button>
+      </div>
+
+      <div class="result-banner" id="resultBox">
+        <span>Hit SPIN to start the chain!</span>
+      </div>
+
+      <div>
+        <strong class="muted">📜 Chain History:</strong>
+        <div class="history-log" id="historyLog"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: MANUAL & PROMPT WHEEL BUILDER -->
+    <div class="card">
+      <h3 style="margin:0;">🛠️ Build &amp; Customize Your Spinner Tree</h3>
+
+      <!-- Quick Idea-to-Spinner Generator -->
+      <div class="slice-card" style="border-color:rgba(245,158,11,0.45);">
+        <strong style="color:var(--gold);">✨ Quick Generate from Idea</strong>
+        <span class="muted">Type an idea (e.g., "decide if someone wins or not", "how old are you 500 to 60 billion", or "what should I destroy"):</span>
+        <div class="row">
+          <input id="ideaPromptInput" style="flex:1;" placeholder="Make something that decides if someone wins or not..." onkeydown="if(event.key==='Enter')generateFromIdea()" />
+          <button class="btn gold" onclick="generateFromIdea()">Generate</button>
+        </div>
+      </div>
+
+      <!-- Node Selector + New Node -->
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <span class="muted">Editing Wheel:</span>
+          <select id="editNodeSelect" onchange="selectEditNode(this.value)"></select>
+        </div>
+        <div class="row">
+          <button class="btn green tiny" onclick="addNewNode()">+ New Question Wheel</button>
+          <button class="btn pink tiny" onclick="deleteCurrentNode()">Delete Wheel</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="muted" style="font-weight:700;">Question Text:</label>
+        <input id="editQuestionInput" style="flex:1;" oninput="updateNodeQuestion(this.value)" />
+      </div>
+
+      <div class="row" style="justify-content:space-between;">
+        <strong>Slices on This Wheel:</strong>
+        <button class="btn tiny" onclick="addSliceToNode()">+ Add Slice</button>
+      </div>
+
+      <div id="slicesEditorList" style="display:flex;flex-direction:column;gap:8px;max-height:370px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ['#e11d48', '#2563eb', '#d97706', '#059669', '#7c3aed', '#db2777', '#0891b2', '#ea580c'];
+
+    const PRESETS = {
+      bored: {
+        startNode: 'q1',
+        nodes: {
+          q1: {
+            id: 'q1',
+            question: 'Are you bored?',
+            slices: [
+              { label: 'Yes', type: 'text', min: 0, max: 0, nextNode: 'q2' },
+              { label: 'No', type: 'text', min: 0, max: 0, nextNode: 'q_no' }
+            ]
+          },
+          q2: {
+            id: 'q2',
+            question: 'What are we destroying today?',
+            slices: [
+              { label: 'Smash a TV', type: 'text', min: 0, max: 0, nextNode: 'q3' },
+              { label: 'Crush a Car', type: 'text', min: 0, max: 0, nextNode: 'q3' },
+              { label: 'Drop a Safe', type: 'text', min: 0, max: 0, nextNode: 'q3' },
+              { label: 'Safe — Nothing!', type: 'text', min: 0, max: 0, nextNode: '' }
+            ]
+          },
+          q3: {
+            id: 'q3',
+            question: 'How many times do you hit it?',
+            slices: [
+              { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: 'q4' },
+              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: 'q4' },
+              { label: '1 to 5', type: 'range', min: 1, max: 5, nextNode: '' }
+            ]
+          },
+          q4: {
+            id: 'q4',
+            question: 'How old are you?',
+            slices: [
+              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, nextNode: '' },
+              { label: '10 to 99', type: 'range', min: 10, max: 99, nextNode: '' }
+            ]
+          },
+          q_no: {
+            id: 'q_no',
+            question: 'Not bored? Pick a bonus prize roll:',
+            slices: [
+              { label: '500 to 1,000 Coins', type: 'range', min: 500, max: 1000, nextNode: '' },
+              { label: 'Instant Win!', type: 'text', min: 0, max: 0, nextNode: '' }
+            ]
+          }
+        }
+      },
+      winner: {
+        startNode: 'w1',
+        nodes: {
+          w1: {
+            id: 'w1',
+            question: 'Do you win or lose?',
+            slices: [
+              { label: 'WIN!', type: 'text', min: 0, max: 0, nextNode: 'w2' },
+              { label: 'LOSE!', type: 'text', min: 0, max: 0, nextNode: '' },
+              { label: 'Double or Nothing', type: 'text', min: 0, max: 0, nextNode: 'w1' }
+            ]
+          },
+          w2: {
+            id: 'w2',
+            question: 'You WON! Spin your prize points:',
+            slices: [
+              { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: '' },
+              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: '' },
+              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, nextNode: '' }
+            ]
+          }
+        }
+      },
+      age: {
+        startNode: 'a1',
+        nodes: {
+          a1: {
+            id: 'a1',
+            question: 'How old are you?',
+            slices: [
+              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, nextNode: 'a2' },
+              { label: '1 to 18', type: 'range', min: 1, max: 18, nextNode: 'a2' },
+              { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: 'a2' }
+            ]
+          },
+          a2: {
+            id: 'a2',
+            question: 'At that age, do you survive the challenge?',
+            slices: [
+              { label: 'Yes — Champion!', type: 'text', min: 0, max: 0, nextNode: '' },
+              { label: 'No — Try Again!', type: 'text', min: 0, max: 0, nextNode: '' }
+            ]
+          }
+        }
+      }
+    };
+
+    let tree = JSON.parse(localStorage.getItem('decision_spinner_tree_v1') || 'null') || JSON.parse(JSON.stringify(PRESETS.bored));
+    let activeNodeId = tree.startNode;
+    let editNodeId = tree.startNode;
+    let currentAngle = 0;
+    let isSpinning = false;
+    let autoSpinTimer = null;
+
+    function saveTree() {
+      localStorage.setItem('decision_spinner_tree_v1', JSON.stringify(tree));
+    }
+
+    function loadPreset(key) {
+      clearTimeout(autoSpinTimer);
+      isSpinning = false;
+      tree = JSON.parse(JSON.stringify(PRESETS[key]));
+      activeNodeId = tree.startNode;
+      editNodeId = tree.startNode;
+      document.getElementById('historyLog').innerHTML = '';
+      document.getElementById('resultBox').innerHTML = '<span>Preset loaded! Hit SPIN to start.</span>';
+      saveTree();
+      refreshAll();
+    }
+
+    // Big-number safe random integer between min and max (inclusive)
+    function randomBetween(min, max) {
+      let lo = Math.min(Number(min) || 0, Number(max) || 0);
+      let hi = Math.max(Number(min) || 0, Number(max) || 0);
+      lo = Math.floor(lo);
+      hi = Math.floor(hi);
+      return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+    }
+
+    function formatNumber(n) {
+      return Number(n).toLocaleString('en-US');
+    }
+
+    // ---- Wheel Drawing ----
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawWheel() {
+      const node = tree.nodes[activeNodeId];
+      if (!node) return;
+      const slices = node.slices.length ? node.slices : [{ label: 'Empty', type: 'text' }];
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const arc = (Math.PI * 2) / slices.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      slices.forEach((sl, i) => {
+        const start = currentAngle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = COLORS[i % COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px system-ui';
+        const text = sl.type === 'range'
+          ? `${sl.label || `${sl.min}–${sl.max}`}`
+          : (sl.label || 'Slice');
+        ctx.fillText(text.slice(0, 22), radius - 16, 5);
+        ctx.restore();
+      });
+
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.stroke();
+    }
+
+    function spinCurrentWheel() {
+      if (isSpinning) return;
+      clearTimeout(autoSpinTimer);
+      const node = tree.nodes[activeNodeId];
+      if (!node || !node.slices.length) return alert('Add at least one slice to this wheel first!');
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+
+      const extraSpins = 5 + Math.random() * 4;
+      const targetAngle = currentAngle + extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
+      const startAngle = currentAngle;
+      const duration = 2200;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * ease;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById('spinBtn').disabled = false;
+          resolveSpinLanding();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function resolveSpinLanding() {
+      const node = tree.nodes[activeNodeId];
+      const slices = node.slices;
+      const arc = (Math.PI * 2) / slices.length;
+      // Top pointer is at -PI/2 (270 deg)
+      const pointerAngle = (Math.PI * 1.5 - (currentAngle % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
+      const winningIndex = Math.floor(pointerAngle / arc) % slices.length;
+      const slice = slices[winningIndex];
+
+      let rolledHtml = '';
+      let historySummary = slice.label;
+
+      if (slice.type === 'range') {
+        const rolled = randomBetween(slice.min, slice.max);
+        rolledHtml = `<div class="rng-pop">🎲 Rolled: ${formatNumber(rolled)}</div>`;
+        historySummary = `${slice.label} → Rolled ${formatNumber(rolled)}`;
+      }
+
+      const nextNode = slice.nextNode && tree.nodes[slice.nextNode] ? tree.nodes[slice.nextNode] : null;
+      const autoOn = document.getElementById('autoChainToggle').checked;
+
+      document.getElementById('resultBox').innerHTML = `
+        <div>Landed on: <span style="color:#ffd166;">${escapeHtml(slice.label)}</span></div>
+        ${rolledHtml}
+        <div class="muted">${nextNode ? (autoOn ? `Auto-spinning next: "${escapeHtml(nextNode.question)}"...` : `Next question ready: "${escapeHtml(nextNode.question)}"`) : 'End of this branch!'}</div>
+      `;
+
+      const log = document.getElementById('historyLog');
+      const entry = document.createElement('div');
+      entry.className = 'history-item';
+      entry.innerHTML = `<strong>${escapeHtml(node.question)}</strong> → ${escapeHtml(historySummary)}`;
+      log.prepend(entry);
+
+      if (nextNode) {
+        activeNodeId = nextNode.id;
+        editNodeId = nextNode.id;
+        refreshAll();
+        if (autoOn) {
+          autoSpinTimer = setTimeout(() => {
+            spinCurrentWheel();
+          }, 1250);
+        }
+      }
+    }
+
+    function restartRun() {
+      clearTimeout(autoSpinTimer);
+      isSpinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      activeNodeId = tree.startNode;
+      editNodeId = tree.startNode;
+      document.getElementById('historyLog').innerHTML = '';
+      document.getElementById('resultBox').innerHTML = '<span>Restarted at the first question!</span>';
+      refreshAll();
+    }
+
+    // ---- Prompt-to-Spinner Generator ----
+    function generateFromIdea() {
+      const raw = (document.getElementById('ideaPromptInput').value || '').trim();
+      if (!raw) return alert('Type what kind of spinner you want first!');
+      const lower = raw.toLowerCase();
+
+      // Extract any "X to Y" number ranges from the user's prompt
+      const rangeMatches = [...raw.matchAll(/(\d[\d,]*)\s*(?:to|-)\s*(\d[\d,]*)\s*(billion|million)?/gi)];
+      const parsedRanges = rangeMatches.map(m => {
+        const a = parseInt(m[1].replace(/,/g, ''), 10);
+        let b = parseInt(m[2].replace(/,/g, ''), 10);
+        if (m[3] && m[3].toLowerCase() === 'billion') b *= 1000000000;
+        if (m[3] && m[3].toLowerCase() === 'million') b *= 1000000;
+        return { label: `${m[1]} to ${m[2]}${m[3] ? ' ' + m[3] : ''}`, min: a, max: b };
+      });
+
+      const id1 = 'node_' + Date.now();
+      const id2 = 'node_' + (Date.now() + 1);
+
+      if (lower.includes('win') || lower.includes('lose')) {
+        tree = {
+          startNode: id1,
+          nodes: {
+            [id1]: {
+              id: id1,
+              question: raw,
+              slices: [
+                { label: 'YOU WIN!', type: 'text', min: 0, max: 0, nextNode: parsedRanges.length ? id2 : '' },
+                { label: 'YOU LOSE!', type: 'text', min: 0, max: 0, nextNode: '' },
+                { label: 'Spin Again!', type: 'text', min: 0, max: 0, nextNode: id1 }
+              ]
+            }
+          }
+        };
+        if (parsedRanges.length) {
+          tree.nodes[id2] = {
+            id: id2,
+            question: 'Winner Bonus Number Roll:',
+            slices: parsedRanges.map(r => ({ label: r.label, type: 'range', min: r.min, max: r.max, nextNode: '' }))
+          };
+        }
+      } else if (parsedRanges.length) {
+        tree = {
+          startNode: id1,
+          nodes: {
+            [id1]: {
+              id: id1,
+              question: raw,
+              slices: parsedRanges.map(r => ({ label: r.label, type: 'range', min: r.min, max: r.max, nextNode: '' }))
+            }
+          }
+        };
+      } else {
+        tree = {
+          startNode: id1,
+          nodes: {
+            [id1]: {
+              id: id1,
+              question: raw,
+              slices: [
+                { label: 'Yes', type: 'text', min: 0, max: 0, nextNode: id2 },
+                { label: 'No', type: 'text', min: 0, max: 0, nextNode: '' }
+              ]
+            },
+            [id2]: {
+              id: id2,
+              question: 'Bonus Number Roll (500 to 1,000):',
+              slices: [
+                { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: '' },
+                { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: '' }
+              ]
+            }
+          }
+        };
+      }
+
+      activeNodeId = tree.startNode;
+      editNodeId = tree.startNode;
+      document.getElementById('historyLog').innerHTML = '';
+      saveTree();
+      refreshAll();
+    }
+
+    // ---- Manual Tree Editor ----
+    function selectEditNode(id) {
+      editNodeId = id;
+      activeNodeId = id;
+      refreshAll();
+    }
+
+    function addNewNode() {
+      const id = 'q_' + Math.random().toString(36).slice(2, 7);
+      tree.nodes[id] = {
+        id,
+        question: 'New Question?',
+        slices: [
+          { label: 'Option A', type: 'text', min: 0, max: 0, nextNode: '' },
+          { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: '' }
+        ]
+      };
+      editNodeId = id;
+      activeNodeId = id;
+      saveTree();
+      refreshAll();
+    }
+
+    function deleteCurrentNode() {
+      const keys = Object.keys(tree.nodes);
+      if (keys.length <= 1) return alert('You must keep at least one wheel.');
+      if (editNodeId === tree.startNode) return alert('Cannot delete the starting wheel.');
+      delete tree.nodes[editNodeId];
+      editNodeId = tree.startNode;
+      activeNodeId = tree.startNode;
+      saveTree();
+      refreshAll();
+    }
+
+    function updateNodeQuestion(val) {
+      if (!tree.nodes[editNodeId]) return;
+      tree.nodes[editNodeId].question = val;
+      document.getElementById('playQuestionTitle').textContent = val || 'Untitled Question';
+      saveTree();
+      renderNodeDropdown();
+    }
+
+    function addSliceToNode() {
+      const node = tree.nodes[editNodeId];
+      if (!node) return;
+      node.slices.push({ label: 'New Option', type: 'text', min: 1, max: 100, nextNode: '' });
+      saveTree();
+      refreshAll();
+    }
+
+    function removeSlice(idx) {
+      const node = tree.nodes[editNodeId];
+      if (!node || node.slices.length <= 1) return alert('A wheel needs at least 1 slice.');
+      node.slices.splice(idx, 1);
+      saveTree();
+      refreshAll();
+    }
+
+    function updateSlice(idx, field, val) {
+      const node = tree.nodes[editNodeId];
+      if (!node || !node.slices[idx]) return;
+      if (field === 'min' || field === 'max') {
+        node.slices[idx][field] = Number(val) || 0;
+      } else {
+        node.slices[idx][field] = val;
+      }
+      saveTree();
+      drawWheel();
+      if (field === 'type') renderSlicesEditor();
+    }
+
+    function renderNodeDropdown() {
+      const sel = document.getElementById('editNodeSelect');
+      sel.innerHTML = Object.values(tree.nodes)
+        .map(n => `<option value="${n.id}" ${n.id === editNodeId ? 'selected' : ''}>${escapeHtml(n.question.slice(0, 34))}</option>`)
+        .join('');
+    }
+
+    function renderSlicesEditor() {
+      const node = tree.nodes[editNodeId];
+      if (!node) return;
+      const allNodes = Object.values(tree.nodes);
+
+      document.getElementById('slicesEditorList').innerHTML = node.slices.map((sl, idx) => {
+        const nextOptions = `<option value="">(End / Stop)</option>` + allNodes
+          .map(n => `<option value="${n.id}" ${sl.nextNode === n.id ? 'selected' : ''}>→ ${escapeHtml(n.question.slice(0, 28))}</option>`)
+          .join('');
+
+        return `
+          <div class="slice-card">
+            <div class="row">
+              <input style="flex:1;" value="${escapeHtml(sl.label)}" placeholder="Slice Label" oninput="updateSlice(${idx}, 'label', this.value)" />
+              <select onchange="updateSlice(${idx}, 'type', this.value)">
+                <option value="text" ${sl.type === 'text' ? 'selected' : ''}>Text Choice</option>
+                <option value="range" ${sl.type === 'range' ? 'selected' : ''}>Number Range (RNG)</option>
+              </select>
+              <button class="btn pink tiny" onclick="removeSlice(${idx})">✕</button>
+            </div>
+            ${sl.type === 'range' ? `
+              <div class="row">
+                <span class="muted">From:</span>
+                <input type="number" style="width:120px;" value="${sl.min}" oninput="updateSlice(${idx}, 'min', this.value)" />
+                <span class="muted">To:</span>
+                <input type="number" style="width:150px;" value="${sl.max}" oninput="updateSlice(${idx}, 'max', this.value)" />
+              </div>
+            ` : ''}
+            <div class="row">
+              <span class="muted">If landed, go to:</span>
+              <select style="flex:1;" onchange="updateSlice(${idx}, 'nextNode', this.value)">${nextOptions}</select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshAll() {
+      const activeNode = tree.nodes[activeNodeId] || tree.nodes[tree.startNode];
+      document.getElementById('playQuestionTitle').textContent = activeNode ? activeNode.question : '';
+      const editNode = tree.nodes[editNodeId] || activeNode;
+      document.getElementById('editQuestionInput').value = editNode ? editNode.question : '';
+      renderNodeDropdown();
+      renderSlicesEditor();
+      drawWheel();
+    }
+
+    function exportTreeJson() {
+      navigator.clipboard?.writeText(JSON.stringify(tree, null, 2));
+      alert('Copied your entire Decision-Tree Spinner JSON to clipboard!');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
