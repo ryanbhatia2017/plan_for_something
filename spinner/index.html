@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Decision-Tree Spinner & RNG Studio</title>
+  <title>Honoured Spins — Description-to-Wheel & RNG Studio</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --panel: #0b1120;
-      --accent: #f43f5e;
-      --accent2: #3b82f6;
+      --bg: #070d1d;
+      --bg-glow: #0f1c3f;
+      --card: #0e172e;
+      --panel: #080e1f;
+      --pill: #132244;
+      --accent: #3b82f6;
+      --pink: #f43f5e;
       --gold: #f59e0b;
       --green: #10b981;
       --text: #f8fafc;
@@ -20,7 +22,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 20%, var(--bg-glow), var(--bg) 75%);
       color: var(--text);
       padding: 16px;
       display: flex;
@@ -30,7 +32,7 @@
     }
     header {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1220px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -38,49 +40,49 @@
       gap: 10px;
       margin-bottom: 16px;
     }
-    h1 { margin: 0; font-size: 1.6rem; }
-    h1 span { color: var(--accent); }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.3px; }
+    h1 span { color: #60a5fa; }
     .layout {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1220px;
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
+      grid-template-columns: 1.02fr 1.08fr;
       gap: 18px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 940px) {
       .layout { grid-template-columns: 1fr; }
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
-      background: var(--accent2);
+      background: var(--accent);
       color: #fff;
       border: none;
       padding: 9px 14px;
       border-radius: 10px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
     .btn:hover { opacity: 0.92; }
     .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn.pink { background: var(--accent); }
+    .btn.pink { background: var(--pink); }
     .btn.green { background: var(--green); }
     .btn.gold { background: var(--gold); color: #0f172a; }
-    .btn.dark { background: #334155; }
+    .btn.dark { background: #1e293b; border: 1px solid var(--border); }
     .btn.tiny { padding: 5px 9px; font-size: 0.78rem; border-radius: 7px; }
-    input, select {
+    input, select, textarea {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
@@ -88,57 +90,81 @@
       padding: 8px 10px;
       font-size: 0.9rem;
     }
-    .wheel-stage {
-      position: relative;
+    textarea { resize: vertical; min-height: 68px; width: 100%; line-height: 1.4; }
+
+    /* Shorts-Style Wheel Stage */
+    .shorts-stage {
+      background: radial-gradient(circle at center, #112147 0%, #070c1b 85%);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      border-radius: 20px;
+      padding: 20px 14px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      background: var(--panel);
-      border-radius: 16px;
-      padding: 18px;
-      border: 1px solid var(--border);
+      gap: 10px;
+      position: relative;
     }
-    .pointer {
-      width: 0;
-      height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 28px solid var(--gold);
-      margin-bottom: -10px;
-      z-index: 5;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    .stage-emoji {
+      font-size: 2.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+    .question-pill {
+      background: rgba(30, 58, 110, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #93c5fd;
+      padding: 8px 22px;
+      border-radius: 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    .live-readout {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #ffffff;
+      min-height: 34px;
+      text-align: center;
+      letter-spacing: 0.2px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      margin-top: 2px;
+    }
+    .rng-sub {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #fbbf24;
+      min-height: 28px;
+      text-align: center;
+    }
+    .wheel-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
     }
     canvas {
       max-width: 100%;
       height: auto;
       border-radius: 50%;
+      cursor: pointer;
     }
-    .result-banner {
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      border-radius: 12px;
-      padding: 12px 14px;
-      text-align: center;
-      font-size: 1.05rem;
-      font-weight: 800;
-      min-height: 52px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 4px;
+    .summary-card {
+      display: none;
+      background: linear-gradient(180deg, rgba(30,58,138,0.45), rgba(15,23,42,0.9));
+      border: 1px solid rgba(96,165,250,0.45);
+      border-radius: 14px;
+      padding: 14px;
+      gap: 6px;
     }
-    .rng-pop {
-      font-size: 1.45rem;
-      color: var(--gold);
-      font-weight: 900;
-    }
+    .summary-card.show { display: flex; flex-direction: column; }
     .history-log {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-      max-height: 150px;
+      max-height: 155px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -149,6 +175,9 @@
       background: rgba(255,255,255,0.05);
       padding: 6px 10px;
       border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
     .slice-card {
       background: var(--panel);
@@ -159,143 +188,306 @@
       flex-direction: column;
       gap: 8px;
     }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
   </style>
 </head>
 <body>
   <header>
-    <h1>🎡 Decision-Tree <span>Spinner &amp; RNG Studio</span></h1>
+    <h1>🎡 Honoured <span>Spins Studio</span></h1>
     <div class="row">
       <select id="presetSelect" onchange="loadPreset(this.value)">
-        <option value="bored">Preset: Are You Bored? (YouTube Chain)</option>
+        <option value="hero">Preset: Battle Power Chain (Like Video)</option>
+        <option value="bored">Preset: Are You Bored? (Destroy &amp; RNG)</option>
         <option value="winner">Preset: Do You Win or Lose?</option>
-        <option value="age">Preset: How Old Are You? (Mega RNG)</option>
       </select>
-      <button class="btn dark" onclick="exportTreeJson()">📋 Copy Tree JSON</button>
+      <button class="btn green tiny" onclick="saveCurrentToLibrary()">💾 Save My Tree</button>
+      <select id="savedTreesSelect" onchange="loadFromLibrary(this.value)">
+        <option value="">📂 Saved Custom Trees...</option>
+      </select>
+      <button class="btn dark tiny" id="soundToggleBtn" onclick="toggleSound()">🔊 Ticks On</button>
+      <button class="btn dark tiny" onclick="exportTreeJson()">📋 Copy JSON</button>
     </div>
   </header>
 
   <div class="layout">
-    <!-- LEFT: PLAY & AUTO-SPIN STAGE -->
+    <!-- LEFT: SHORTS-STYLE SPINNER STAGE -->
     <div class="card">
       <div class="row" style="justify-content:space-between;">
-        <div>
-          <span class="muted">Current Question:</span>
-          <h2 id="playQuestionTitle" style="margin:2px 0 0;">Are you bored?</h2>
-        </div>
+        <label class="muted"><input type="checkbox" id="autoChainToggle" checked /> Auto-Spin Next Question</label>
         <div class="row">
-          <label class="muted"><input type="checkbox" id="autoChainToggle" checked /> Auto-Spin Next Question</label>
-          <button class="btn dark tiny" onclick="restartRun()">↺ Restart at Start</button>
+          <button class="btn pink tiny" id="spinBtn" onclick="spinCurrentWheel()">🎯 Spin Now</button>
+          <button class="btn dark tiny" onclick="restartRun()">↺ Restart Run</button>
         </div>
       </div>
 
-      <div class="wheel-stage">
-        <div class="pointer"></div>
-        <canvas id="wheelCanvas" width="380" height="380"></canvas>
+      <div class="shorts-stage">
+        <div class="stage-emoji" id="stageEmoji">👶</div>
+        <div class="question-pill" id="playQuestionTitle">are you born?</div>
+        <div class="live-readout" id="liveReadout">Tap the wheel or Spin!</div>
+        <div class="rng-sub" id="rngReadout"></div>
+
+        <div class="wheel-wrap">
+          <canvas id="wheelCanvas" width="390" height="390" onclick="spinCurrentWheel()"></canvas>
+        </div>
       </div>
 
-      <div class="row" style="justify-content:center;">
-        <button class="btn pink" id="spinBtn" style="font-size:1.1rem;padding:12px 28px;" onclick="spinCurrentWheel()">🎯 SPIN WHEEL</button>
-      </div>
-
-      <div class="result-banner" id="resultBox">
-        <span>Hit SPIN to start the chain!</span>
+      <div class="summary-card" id="finalSummaryCard">
+        <strong style="color:#93c5fd;font-size:1.05rem;">🏆 Final Build / Run Summary</strong>
+        <div id="finalSummaryList" style="display:flex;flex-direction:column;gap:4px;font-size:0.9rem;"></div>
       </div>
 
       <div>
-        <strong class="muted">📜 Chain History:</strong>
+        <strong class="muted">📜 Spin Chain History:</strong>
         <div class="history-log" id="historyLog"></div>
       </div>
     </div>
 
-    <!-- RIGHT: MANUAL & PROMPT WHEEL BUILDER -->
+    <!-- RIGHT: DESCRIPTION-TO-TREE + MANUAL CUSTOMIZER -->
     <div class="card">
-      <h3 style="margin:0;">🛠️ Build &amp; Customize Your Spinner Tree</h3>
+      <h3 style="margin:0;">🛠️ Describe Your Spinner &amp; Customize Every Slice</h3>
 
-      <!-- Quick Idea-to-Spinner Generator -->
       <div class="slice-card" style="border-color:rgba(245,158,11,0.45);">
-        <strong style="color:var(--gold);">✨ Quick Generate from Idea</strong>
-        <span class="muted">Type an idea (e.g., "decide if someone wins or not", "how old are you 500 to 60 billion", or "what should I destroy"):</span>
-        <div class="row">
-          <input id="ideaPromptInput" style="flex:1;" placeholder="Make something that decides if someone wins or not..." onkeydown="if(event.key==='Enter')generateFromIdea()" />
-          <button class="btn gold" onclick="generateFromIdea()">Generate</button>
+        <strong style="color:var(--gold);">✨ Build Spinner Chain from Description</strong>
+        <span class="muted">Write any description or list of questions &amp; ranges (e.g. <em>"Decide if someone wins or not, then how old are you 500 to 60 billion, then prize 500 to 1,000"</em>):</span>
+        <textarea id="ideaPromptInput" placeholder="Example: Are you born?, Who are you (Hero, Villain, God)?, How old are you 500 to 60 billion?, Strength?, Special ability?"></textarea>
+        <div class="row" style="justify-content:space-between;">
+          <span class="muted">Tip: Any "X to Y" numbers auto-roll RNG!</span>
+          <button class="btn gold" onclick="generateFromDescription()">⚡ Generate Full Chain</button>
         </div>
       </div>
 
-      <!-- Node Selector + New Node -->
       <div class="row" style="justify-content:space-between;">
         <div class="row">
           <span class="muted">Editing Wheel:</span>
           <select id="editNodeSelect" onchange="selectEditNode(this.value)"></select>
         </div>
         <div class="row">
-          <button class="btn green tiny" onclick="addNewNode()">+ New Question Wheel</button>
-          <button class="btn pink tiny" onclick="deleteCurrentNode()">Delete Wheel</button>
+          <button class="btn green tiny" onclick="appendChainedNode()">+ Chain Next Wheel</button>
+          <button class="btn dark tiny" onclick="addNewNode()">+ Branch Wheel</button>
+          <button class="btn pink tiny" onclick="deleteCurrentNode()">Delete</button>
         </div>
       </div>
 
       <div class="row">
-        <label class="muted" style="font-weight:700;">Question Text:</label>
-        <input id="editQuestionInput" style="flex:1;" oninput="updateNodeQuestion(this.value)" />
+        <input id="editEmojiInput" style="width:58px;text-align:center;font-size:1.1rem;" maxlength="4" value="❓" oninput="updateNodeMeta()" title="Top Emoji" />
+        <input id="editQuestionInput" style="flex:1;" placeholder="Question text..." oninput="updateNodeMeta()" />
       </div>
 
       <div class="row" style="justify-content:space-between;">
-        <strong>Slices on This Wheel:</strong>
+        <strong>Customize Slices (Color • Label • Text/RNG • Odds Weight • Next Wheel):</strong>
         <button class="btn tiny" onclick="addSliceToNode()">+ Add Slice</button>
       </div>
 
-      <div id="slicesEditorList" style="display:flex;flex-direction:column;gap:8px;max-height:370px;overflow-y:auto;"></div>
+      <div id="slicesEditorList" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;"></div>
     </div>
   </div>
 
   <script>
-    const COLORS = ['#e11d48', '#2563eb', '#d97706', '#059669', '#7c3aed', '#db2777', '#0891b2', '#ea580c'];
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+
+    function playTick() {
+      if (!soundOn) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 680;
+      g.gain.setValueAtTime(0.06, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.03);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 0.03);
+    }
+
+    function playDing() {
+      if (!soundOn) return;
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      [587.33, 880].forEach((freq, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        const t0 = actx.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.09, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0); o.stop(t0 + 0.28);
+      });
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundToggleBtn').textContent = soundOn ? '🔊 Ticks On' : '🔇 Muted';
+    }
+
+    const SLICE_PALETTE = ['#3b82f6', '#e11d48', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#6366f1'];
 
     const PRESETS = {
-      bored: {
-        startNode: 'q1',
+      hero: {
+        startNode: 'born',
         nodes: {
-          q1: {
-            id: 'q1',
-            question: 'Are you bored?',
+          born: {
+            id: 'born', emoji: '👶', question: 'are you born?',
             slices: [
-              { label: 'Yes', type: 'text', min: 0, max: 0, nextNode: 'q2' },
-              { label: 'No', type: 'text', min: 0, max: 0, nextNode: 'q_no' }
+              { label: 'Yes', type: 'text', weight: 10, color: '#dcfce7', textColor: '#0f172a', nextNode: 'who' },
+              { label: 'No', type: 'text', weight: 10, color: '#475569', textColor: '#f8fafc', nextNode: '' }
             ]
           },
-          q2: {
-            id: 'q2',
-            question: 'What are we destroying today?',
+          who: {
+            id: 'who', emoji: '❓', question: 'who are you?',
             slices: [
-              { label: 'Smash a TV', type: 'text', min: 0, max: 0, nextNode: 'q3' },
-              { label: 'Crush a Car', type: 'text', min: 0, max: 0, nextNode: 'q3' },
-              { label: 'Drop a Safe', type: 'text', min: 0, max: 0, nextNode: 'q3' },
-              { label: 'Safe — Nothing!', type: 'text', min: 0, max: 0, nextNode: '' }
+              { label: 'God', type: 'text', weight: 8, color: '#60a5fa', nextNode: 'which_god' },
+              { label: 'Supreme being', type: 'text', weight: 8, color: '#3b82f6', nextNode: 'age' },
+              { label: 'Leader of angels', type: 'text', weight: 8, color: '#2563eb', nextNode: 'age' },
+              { label: 'Demon king', type: 'text', weight: 8, color: '#4f46e5', nextNode: 'age' },
+              { label: 'Supreme God', type: 'text', weight: 8, color: '#4338ca', nextNode: 'age' },
+              { label: 'Celestial being', type: 'text', weight: 8, color: '#6366f1', nextNode: 'age' },
+              { label: 'Outer God', type: 'text', weight: 8, color: '#7c3aed', nextNode: 'age' },
+              { label: 'Dragon king', type: 'text', weight: 8, color: '#8b5cf6', nextNode: 'age' },
+              { label: 'King of undead', type: 'text', weight: 8, color: '#9333ea', nextNode: 'age' }
             ]
           },
-          q3: {
-            id: 'q3',
-            question: 'How many times do you hit it?',
+          which_god: {
+            id: 'which_god', emoji: '🙌', question: 'Which God?',
             slices: [
-              { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: 'q4' },
-              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: 'q4' },
-              { label: '1 to 5', type: 'range', min: 1, max: 5, nextNode: '' }
+              { label: '- God of Thunder', type: 'text', weight: 6, color: '#f43f5e', nextNode: 'age' },
+              { label: '- God of Light', type: 'text', weight: 6, color: '#fb923c', nextNode: 'age' },
+              { label: '- God of Pain', type: 'text', weight: 6, color: '#94a3b8', nextNode: 'age' },
+              { label: '- God of Ice', type: 'text', weight: 6, color: '#38bdf8', nextNode: 'age' },
+              { label: '- God of Fire', type: 'text', weight: 6, color: '#ef4444', nextNode: 'age' },
+              { label: '- God of Time', type: 'text', weight: 6, color: '#06b6d4', nextNode: 'age' },
+              { label: '- God of Death', type: 'text', weight: 6, color: '#6366f1', nextNode: 'age' },
+              { label: '- God of War', type: 'text', weight: 6, color: '#a855f7', nextNode: 'age' },
+              { label: '- God of Chaos', type: 'text', weight: 6, color: '#ec4899', nextNode: 'age' }
             ]
           },
-          q4: {
-            id: 'q4',
-            question: 'How old are you?',
+          age: {
+            id: 'age', emoji: '🕰️', question: 'How old are you?',
             slices: [
-              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, nextNode: '' },
-              { label: '10 to 99', type: 'range', min: 10, max: 99, nextNode: '' }
+              { label: '5 year old', type: 'text', weight: 14, color: '#1e1b4b', nextNode: 'army' },
+              { label: '5-10', type: 'range', min: 5, max: 10, weight: 14, color: '#172554', nextNode: 'army' },
+              { label: '10-15', type: 'range', min: 10, max: 15, weight: 14, color: '#1e3a8a', nextNode: 'army' },
+              { label: '20-50', type: 'range', min: 20, max: 50, weight: 14, color: '#1d4ed8', nextNode: 'army' },
+              { label: '1000-2000', type: 'range', min: 1000, max: 2000, weight: 10, color: '#3730a3', nextNode: 'army' },
+              { label: '2000-5000', type: 'range', min: 2000, max: 5000, weight: 9, color: '#4338ca', nextNode: 'army' },
+              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, weight: 6, color: '#5b21b6', nextNode: 'army' },
+              { label: 'Older than universe', type: 'text', weight: 2, color: '#6d28d9', nextNode: 'army' },
+              { label: 'Unknown', type: 'text', weight: 5, color: '#312e81', nextNode: 'army' }
             ]
           },
-          q_no: {
-            id: 'q_no',
-            question: 'Not bored? Pick a bonus prize roll:',
+          army: {
+            id: 'army', emoji: '💂', question: 'Do you have any army?',
             slices: [
-              { label: '500 to 1,000 Coins', type: 'range', min: 500, max: 1000, nextNode: '' },
-              { label: 'Instant Win!', type: 'text', min: 0, max: 0, nextNode: '' }
+              { label: 'Yes', type: 'text', weight: 10, color: '#60a5fa', nextNode: 'which_army' },
+              { label: 'No', type: 'text', weight: 10, color: '#ef4444', nextNode: 'strength' }
+            ]
+          },
+          which_army: {
+            id: 'which_army', emoji: '🪖', question: 'Which army?',
+            slices: [
+              { label: "Student's", type: 'text', weight: 7, color: '#f472b6', nextNode: 'members' },
+              { label: 'Demons', type: 'text', weight: 7, color: '#e11d48', nextNode: 'members' },
+              { label: 'Angels', type: 'text', weight: 7, color: '#db2777', nextNode: 'members' },
+              { label: 'Dragons', type: 'text', weight: 7, color: '#be185d', nextNode: 'members' },
+              { label: 'Undead', type: 'text', weight: 7, color: '#9d174d', nextNode: 'members' },
+              { label: 'Shadows', type: 'text', weight: 7, color: '#ec4899', nextNode: 'members' },
+              { label: 'Royal Guards', type: 'text', weight: 7, color: '#f43f5e', nextNode: 'members' },
+              { label: 'Ninjas', type: 'text', weight: 7, color: '#fb7185', nextNode: 'members' }
+            ]
+          },
+          members: {
+            id: 'members', emoji: '📟', question: 'How many members?',
+            slices: [
+              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, weight: 14, color: '#ef4444', nextNode: 'strength' },
+              { label: '1000-2000', type: 'range', min: 1000, max: 2000, weight: 12, color: '#9a3412', nextNode: 'strength' },
+              { label: '2000-5000', type: 'range', min: 2000, max: 5000, weight: 10, color: '#b45309', nextNode: 'strength' },
+              { label: '1 Million', type: 'text', weight: 7, color: '#94a3b8', nextNode: 'strength' },
+              { label: '100 Million', type: 'text', weight: 5, color: '#2dd4bf', nextNode: 'strength' },
+              { label: '1 Billion', type: 'text', weight: 3, color: '#5eead4', nextNode: 'strength' },
+              { label: '1 Trillion', type: 'text', weight: 2, color: '#14b8a6', nextNode: 'strength' }
+            ]
+          },
+          strength: {
+            id: 'strength', emoji: '🥊', question: 'Strength?',
+            slices: [
+              { label: '- Very weak', type: 'text', weight: 6, color: '#4c1d95', nextNode: 'speed' },
+              { label: '- Average', type: 'text', weight: 8, color: '#5b21b6', nextNode: 'speed' },
+              { label: '- Superhuman', type: 'text', weight: 8, color: '#6d28d9', nextNode: 'speed' },
+              { label: '- Planet level', type: 'text', weight: 6, color: '#7c3aed', nextNode: 'speed' },
+              { label: '- Universal', type: 'text', weight: 5, color: '#8b5cf6', nextNode: 'speed' },
+              { label: '- Multiversal', type: 'text', weight: 4, color: '#a78bfa', nextNode: 'speed' },
+              { label: '- Infinite', type: 'text', weight: 3, color: '#c4b5fd', textColor: '#0f172a', nextNode: 'speed' }
+            ]
+          },
+          speed: {
+            id: 'speed', emoji: '🚄', question: 'Speed?',
+            slices: [
+              { label: '- Peak Human', type: 'text', weight: 8, color: '#f59e0b', nextNode: 'iq' },
+              { label: '- Supersonic', type: 'text', weight: 8, color: '#10b981', nextNode: 'iq' },
+              { label: '- Speed of Light', type: 'text', weight: 6, color: '#8b5cf6', nextNode: 'iq' },
+              { label: '- Massively FTL', type: 'text', weight: 5, color: '#ec4899', nextNode: 'iq' },
+              { label: '- Immeasurable Speed', type: 'text', weight: 3, color: '#f43f5e', nextNode: 'iq' }
+            ]
+          },
+          iq: {
+            id: 'iq', emoji: '🧠', question: 'IQ?',
+            slices: [
+              { label: 'Average human', type: 'text', weight: 9, color: '#15803d', nextNode: 'ability' },
+              { label: '150+', type: 'text', weight: 8, color: '#16a34a', nextNode: 'ability' },
+              { label: '300+', type: 'text', weight: 6, color: '#22c55e', nextNode: 'ability' },
+              { label: 'Absolute IQ', type: 'text', weight: 3, color: '#4ade80', textColor: '#0f172a', nextNode: 'ability' },
+              { label: 'Unlimited', type: 'text', weight: 2, color: '#86efac', textColor: '#0f172a', nextNode: 'ability' }
+            ]
+          },
+          ability: {
+            id: 'ability', emoji: '🪄', question: 'Special ability?',
+            slices: [
+              { label: '- Super Strength', type: 'text', weight: 8, color: '#4d7c0f', nextNode: '' },
+              { label: '- Time Stop', type: 'text', weight: 6, color: '#65a30d', nextNode: '' },
+              { label: '- Zeno Erase', type: 'text', weight: 4, color: '#84cc16', textColor: '#0f172a', nextNode: '' },
+              { label: '- The Almighty', type: 'text', weight: 3, color: '#bef264', textColor: '#0f172a', nextNode: '' }
+            ]
+          }
+        }
+      },
+      bored: {
+        startNode: 'b1',
+        nodes: {
+          b1: {
+            id: 'b1', emoji: '😑', question: 'Are you bored?',
+            slices: [
+              { label: 'Yes', type: 'text', weight: 10, color: '#dcfce7', textColor: '#0f172a', nextNode: 'b2' },
+              { label: 'No', type: 'text', weight: 10, color: '#475569', textColor: '#f8fafc', nextNode: 'b_no' }
+            ]
+          },
+          b2: {
+            id: 'b2', emoji: '💥', question: 'What are we destroying?',
+            slices: [
+              { label: 'Smash a TV', type: 'text', weight: 8, color: '#e11d48', nextNode: 'b3' },
+              { label: 'Crush a Car', type: 'text', weight: 8, color: '#2563eb', nextNode: 'b3' },
+              { label: 'Drop a Safe', type: 'text', weight: 8, color: '#d97706', nextNode: 'b3' }
+            ]
+          },
+          b3: {
+            id: 'b3', emoji: '🎲', question: 'How many hits?',
+            slices: [
+              { label: '100 to 30', type: 'range', min: 30, max: 100, weight: 8, color: '#7c3aed', nextNode: 'b4' },
+              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, weight: 8, color: '#059669', nextNode: 'b4' }
+            ]
+          },
+          b4: {
+            id: 'b4', emoji: '🕰️', question: 'How old are you?',
+            slices: [
+              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, weight: 5, color: '#6d28d9', nextNode: '' },
+              { label: '10 to 99', type: 'range', min: 10, max: 99, weight: 10, color: '#1d4ed8', nextNode: '' }
+            ]
+          },
+          b_no: {
+            id: 'b_no', emoji: '🎁', question: 'Not bored! Spin your bonus:',
+            slices: [
+              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, weight: 10, color: '#10b981', nextNode: '' },
+              { label: 'Instant Win!', type: 'text', weight: 5, color: '#f59e0b', textColor: '#0f172a', nextNode: '' }
             ]
           }
         }
@@ -304,78 +496,94 @@
         startNode: 'w1',
         nodes: {
           w1: {
-            id: 'w1',
-            question: 'Do you win or lose?',
+            id: 'w1', emoji: '🏆', question: 'Do you win or lose?',
             slices: [
-              { label: 'WIN!', type: 'text', min: 0, max: 0, nextNode: 'w2' },
-              { label: 'LOSE!', type: 'text', min: 0, max: 0, nextNode: '' },
-              { label: 'Double or Nothing', type: 'text', min: 0, max: 0, nextNode: 'w1' }
+              { label: 'YOU WIN!', type: 'text', weight: 10, color: '#10b981', nextNode: 'w2' },
+              { label: 'YOU LOSE!', type: 'text', weight: 10, color: '#ef4444', nextNode: '' },
+              { label: 'Spin Again!', type: 'text', weight: 4, color: '#f59e0b', textColor: '#0f172a', nextNode: 'w1' }
             ]
           },
           w2: {
-            id: 'w2',
-            question: 'You WON! Spin your prize points:',
+            id: 'w2', emoji: '💰', question: 'Winner Prize Roll:',
             slices: [
-              { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: '' },
-              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: '' },
-              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, nextNode: '' }
-            ]
-          }
-        }
-      },
-      age: {
-        startNode: 'a1',
-        nodes: {
-          a1: {
-            id: 'a1',
-            question: 'How old are you?',
-            slices: [
-              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, nextNode: 'a2' },
-              { label: '1 to 18', type: 'range', min: 1, max: 18, nextNode: 'a2' },
-              { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: 'a2' }
-            ]
-          },
-          a2: {
-            id: 'a2',
-            question: 'At that age, do you survive the challenge?',
-            slices: [
-              { label: 'Yes — Champion!', type: 'text', min: 0, max: 0, nextNode: '' },
-              { label: 'No — Try Again!', type: 'text', min: 0, max: 0, nextNode: '' }
+              { label: '100 to 30', type: 'range', min: 30, max: 100, weight: 10, color: '#3b82f6', nextNode: '' },
+              { label: '500 to 1,000', type: 'range', min: 500, max: 1000, weight: 8, color: '#8b5cf6', nextNode: '' },
+              { label: '500 to 60 Billion', type: 'range', min: 500, max: 60000000000, weight: 2, color: '#ec4899', nextNode: '' }
             ]
           }
         }
       }
     };
 
-    let tree = JSON.parse(localStorage.getItem('decision_spinner_tree_v1') || 'null') || JSON.parse(JSON.stringify(PRESETS.bored));
+    const TREE_KEY = 'honoured_spins_tree_v3';
+    const LIB_KEY = 'honoured_spins_library_v1';
+
+    let tree = JSON.parse(localStorage.getItem(TREE_KEY) || 'null') || JSON.parse(JSON.stringify(PRESETS.hero));
+    let savedLibrary = JSON.parse(localStorage.getItem(LIB_KEY) || '{}');
     let activeNodeId = tree.startNode;
     let editNodeId = tree.startNode;
     let currentAngle = 0;
     let isSpinning = false;
+    let winningSliceIndex = -1;
+    let lastTickSliceIndex = -1;
     let autoSpinTimer = null;
+    let runResults = [];
 
     function saveTree() {
-      localStorage.setItem('decision_spinner_tree_v1', JSON.stringify(tree));
+      localStorage.setItem(TREE_KEY, JSON.stringify(tree));
+    }
+
+    function renderSavedLibraryDropdown() {
+      const sel = document.getElementById('savedTreesSelect');
+      const names = Object.keys(savedLibrary);
+      sel.innerHTML = `<option value="">📂 Saved Custom Trees (${names.length})</option>` +
+        names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    }
+
+    function saveCurrentToLibrary() {
+      const defaultName = tree.nodes[tree.startNode]?.question?.slice(0, 26) || 'My Spinner Tree';
+      const name = prompt('Name this custom spinner tree:', defaultName);
+      if (!name || !name.trim()) return;
+      savedLibrary[name.trim()] = JSON.parse(JSON.stringify(tree));
+      localStorage.setItem(LIB_KEY, JSON.stringify(savedLibrary));
+      renderSavedLibraryDropdown();
+      alert(`Saved "${name.trim()}" to your library!`);
+    }
+
+    function loadFromLibrary(name) {
+      if (!name || !savedLibrary[name]) return;
+      clearTimeout(autoSpinTimer);
+      isSpinning = false;
+      winningSliceIndex = -1;
+      runResults = [];
+      tree = JSON.parse(JSON.stringify(savedLibrary[name]));
+      activeNodeId = tree.startNode;
+      editNodeId = tree.startNode;
+      document.getElementById('historyLog').innerHTML = '';
+      document.getElementById('finalSummaryCard').classList.remove('show');
+      saveTree();
+      refreshAll();
     }
 
     function loadPreset(key) {
       clearTimeout(autoSpinTimer);
       isSpinning = false;
+      winningSliceIndex = -1;
+      runResults = [];
       tree = JSON.parse(JSON.stringify(PRESETS[key]));
       activeNodeId = tree.startNode;
       editNodeId = tree.startNode;
       document.getElementById('historyLog').innerHTML = '';
-      document.getElementById('resultBox').innerHTML = '<span>Preset loaded! Hit SPIN to start.</span>';
+      document.getElementById('finalSummaryCard').classList.remove('show');
+      document.getElementById('liveReadout').textContent = 'Tap the wheel or Spin!';
+      document.getElementById('rngReadout').textContent = '';
       saveTree();
       refreshAll();
     }
 
-    // Big-number safe random integer between min and max (inclusive)
     function randomBetween(min, max) {
-      let lo = Math.min(Number(min) || 0, Number(max) || 0);
-      let hi = Math.max(Number(min) || 0, Number(max) || 0);
-      lo = Math.floor(lo);
-      hi = Math.floor(hi);
+      const lo = Math.floor(Math.min(Number(min) || 0, Number(max) || 0));
+      const hi = Math.floor(Math.max(Number(min) || 0, Number(max) || 0));
       return Math.floor(Math.random() * (hi - lo + 1)) + lo;
     }
 
@@ -383,78 +591,138 @@
       return Number(n).toLocaleString('en-US');
     }
 
-    // ---- Wheel Drawing ----
+    function getSliceArcs(slices) {
+      const totalWeight = slices.reduce((sum, s) => sum + Math.max(1, Number(s.weight) || 1), 0);
+      let acc = 0;
+      return slices.map((sl, idx) => {
+        const w = Math.max(1, Number(sl.weight) || 1);
+        const start = (acc / totalWeight) * Math.PI * 2;
+        acc += w;
+        const end = (acc / totalWeight) * Math.PI * 2;
+        return { slice: sl, index: idx, start, end, mid: (start + end) / 2 };
+      });
+    }
+
+    function getSliceAtPointer(slices, angle) {
+      const arcs = getSliceArcs(slices);
+      const pointerPos = ((Math.PI * 1.5 - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      for (const a of arcs) {
+        if (pointerPos >= a.start && pointerPos < a.end) return a;
+      }
+      return arcs[0];
+    }
+
     const canvas = document.getElementById('wheelCanvas');
     const ctx = canvas.getContext('2d');
 
     function drawWheel() {
       const node = tree.nodes[activeNodeId];
       if (!node) return;
-      const slices = node.slices.length ? node.slices : [{ label: 'Empty', type: 'text' }];
+      const slices = node.slices.length ? node.slices : [{ label: 'Empty', type: 'text', weight: 1, color: '#334155' }];
+      const arcs = getSliceArcs(slices);
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
-      const radius = cx - 8;
-      const arc = (Math.PI * 2) / slices.length;
+      const radius = cx - 10;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      slices.forEach((sl, i) => {
-        const start = currentAngle + i * arc;
-        const end = start + arc;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fill();
 
+      arcs.forEach((a, i) => {
+        const start = currentAngle + a.start;
+        const end = currentAngle + a.end;
+        const span = a.end - a.start;
+
+        ctx.save();
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius, start, end);
         ctx.closePath();
-        ctx.fillStyle = COLORS[i % COLORS.length];
+
+        if (winningSliceIndex !== -1 && winningSliceIndex !== i) {
+          ctx.globalAlpha = 0.32;
+        }
+        ctx.fillStyle = a.slice.color || SLICE_PALETTE[i % SLICE_PALETTE.length];
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(7, 13, 29, 0.85)';
         ctx.stroke();
 
-        ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
+        ctx.rotate(start + span / 2);
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 15px system-ui';
-        const text = sl.type === 'range'
-          ? `${sl.label || `${sl.min}–${sl.max}`}`
-          : (sl.label || 'Slice');
-        ctx.fillText(text.slice(0, 22), radius - 16, 5);
+        ctx.fillStyle = a.slice.textColor || '#ffffff';
+        const fontSize = span < 0.14 ? 9 : (span < 0.28 ? 12 : 15);
+        ctx.font = `700 ${fontSize}px system-ui`;
+        const label = a.slice.label || (a.slice.type === 'range' ? `${a.slice.min}–${a.slice.max}` : 'Slice');
+        ctx.fillText(label.slice(0, 22), radius - 16, fontSize * 0.35);
         ctx.restore();
       });
 
-      // Center hub
+      ctx.save();
+      ctx.translate(cx, cy);
       ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
+      ctx.moveTo(-11, -24);
+      ctx.lineTo(11, -24);
+      ctx.lineTo(0, -44);
+      ctx.closePath();
+      ctx.fillStyle = '#090f20';
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)';
       ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#090f20';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#040711';
+      ctx.fill();
+      ctx.restore();
     }
 
     function spinCurrentWheel() {
       if (isSpinning) return;
       clearTimeout(autoSpinTimer);
       const node = tree.nodes[activeNodeId];
-      if (!node || !node.slices.length) return alert('Add at least one slice to this wheel first!');
+      if (!node || !node.slices.length) return alert('Add at least one slice first!');
 
       isSpinning = true;
+      winningSliceIndex = -1;
+      lastTickSliceIndex = -1;
+      document.getElementById('rngReadout').textContent = '';
       document.getElementById('spinBtn').disabled = true;
 
-      const extraSpins = 5 + Math.random() * 4;
+      const extraSpins = 6 + Math.random() * 4;
       const targetAngle = currentAngle + extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
       const startAngle = currentAngle;
-      const duration = 2200;
+      const duration = 2300;
       const startTime = performance.now();
 
       function animate(now) {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
-        const ease = 1 - Math.pow(1 - t, 3);
+        const ease = 1 - Math.pow(1 - t, 3.2);
         currentAngle = startAngle + (targetAngle - startAngle) * ease;
+
+        const currentSliceObj = getSliceAtPointer(node.slices, currentAngle);
+        if (currentSliceObj) {
+          document.getElementById('liveReadout').textContent = currentSliceObj.slice.label;
+          if (currentSliceObj.index !== lastTickSliceIndex) {
+            lastTickSliceIndex = currentSliceObj.index;
+            playTick();
+          }
+        }
+
         drawWheel();
 
         if (t < 1) {
@@ -470,160 +738,233 @@
 
     function resolveSpinLanding() {
       const node = tree.nodes[activeNodeId];
-      const slices = node.slices;
-      const arc = (Math.PI * 2) / slices.length;
-      // Top pointer is at -PI/2 (270 deg)
-      const pointerAngle = (Math.PI * 1.5 - (currentAngle % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
-      const winningIndex = Math.floor(pointerAngle / arc) % slices.length;
-      const slice = slices[winningIndex];
+      const landed = getSliceAtPointer(node.slices, currentAngle);
+      winningSliceIndex = landed.index;
+      drawWheel();
+      playDing();
 
-      let rolledHtml = '';
-      let historySummary = slice.label;
+      const slice = landed.slice;
+      let summaryValue = slice.label;
+
+      document.getElementById('liveReadout').textContent = slice.label;
 
       if (slice.type === 'range') {
         const rolled = randomBetween(slice.min, slice.max);
-        rolledHtml = `<div class="rng-pop">🎲 Rolled: ${formatNumber(rolled)}</div>`;
-        historySummary = `${slice.label} → Rolled ${formatNumber(rolled)}`;
+        document.getElementById('rngReadout').textContent = `🎲 ${formatNumber(rolled)}`;
+        summaryValue = `${slice.label} → ${formatNumber(rolled)}`;
+      } else {
+        document.getElementById('rngReadout').textContent = '';
       }
 
-      const nextNode = slice.nextNode && tree.nodes[slice.nextNode] ? tree.nodes[slice.nextNode] : null;
-      const autoOn = document.getElementById('autoChainToggle').checked;
-
-      document.getElementById('resultBox').innerHTML = `
-        <div>Landed on: <span style="color:#ffd166;">${escapeHtml(slice.label)}</span></div>
-        ${rolledHtml}
-        <div class="muted">${nextNode ? (autoOn ? `Auto-spinning next: "${escapeHtml(nextNode.question)}"...` : `Next question ready: "${escapeHtml(nextNode.question)}"`) : 'End of this branch!'}</div>
-      `;
+      runResults.push({ emoji: node.emoji || '❓', question: node.question, result: summaryValue });
 
       const log = document.getElementById('historyLog');
       const entry = document.createElement('div');
       entry.className = 'history-item';
-      entry.innerHTML = `<strong>${escapeHtml(node.question)}</strong> → ${escapeHtml(historySummary)}`;
+      entry.innerHTML = `<span>${escapeHtml(node.emoji || '❓')} <strong>${escapeHtml(node.question)}</strong></span><span style="color:#93c5fd;font-weight:700;">${escapeHtml(summaryValue)}</span>`;
       log.prepend(entry);
 
+      const nextNode = slice.nextNode && tree.nodes[slice.nextNode] ? tree.nodes[slice.nextNode] : null;
+      const autoOn = document.getElementById('autoChainToggle').checked;
+
       if (nextNode) {
-        activeNodeId = nextNode.id;
-        editNodeId = nextNode.id;
-        refreshAll();
-        if (autoOn) {
-          autoSpinTimer = setTimeout(() => {
-            spinCurrentWheel();
-          }, 1250);
-        }
+        autoSpinTimer = setTimeout(() => {
+          winningSliceIndex = -1;
+          activeNodeId = nextNode.id;
+          editNodeId = nextNode.id;
+          refreshAll();
+          if (autoOn) spinCurrentWheel();
+        }, 1250);
+      } else {
+        const sumCard = document.getElementById('finalSummaryCard');
+        const sumList = document.getElementById('finalSummaryList');
+        sumList.innerHTML = runResults.map(r => `<div>${escapeHtml(r.emoji)} <strong>${escapeHtml(r.question)}</strong> → <span style="color:#fbbf24;font-weight:700;">${escapeHtml(r.result)}</span></div>`).join('');
+        sumCard.classList.add('show');
       }
     }
 
     function restartRun() {
       clearTimeout(autoSpinTimer);
       isSpinning = false;
+      winningSliceIndex = -1;
+      runResults = [];
       document.getElementById('spinBtn').disabled = false;
       activeNodeId = tree.startNode;
       editNodeId = tree.startNode;
       document.getElementById('historyLog').innerHTML = '';
-      document.getElementById('resultBox').innerHTML = '<span>Restarted at the first question!</span>';
+      document.getElementById('finalSummaryCard').classList.remove('show');
+      document.getElementById('liveReadout').textContent = 'Tap the wheel or Spin!';
+      document.getElementById('rngReadout').textContent = '';
       refreshAll();
     }
 
-    // ---- Prompt-to-Spinner Generator ----
-    function generateFromIdea() {
-      const raw = (document.getElementById('ideaPromptInput').value || '').trim();
-      if (!raw) return alert('Type what kind of spinner you want first!');
-      const lower = raw.toLowerCase();
+    // ---- Smart Description-to-Chain Generator ----
+    function pickEmojiForText(txt) {
+      const l = txt.toLowerCase();
+      if (l.includes('born')) return '👶';
+      if (l.includes('who') || l.includes('species') || l.includes('character')) return '❓';
+      if (l.includes('god')) return '🙌';
+      if (l.includes('age') || l.includes('old')) return '🕰️';
+      if (l.includes('army') || l.includes('member')) return '🪖';
+      if (l.includes('strength') || l.includes('power')) return '🥊';
+      if (l.includes('speed') || l.includes('fast')) return '🚄';
+      if (l.includes('iq') || l.includes('smart')) return '🧠';
+      if (l.includes('ability') || l.includes('magic')) return '🪄';
+      if (l.includes('win') || l.includes('lose')) return '🏆';
+      if (l.includes('destroy') || l.includes('smash')) return '💥';
+      if (l.includes('bored')) return '😑';
+      return '🎡';
+    }
 
-      // Extract any "X to Y" number ranges from the user's prompt
-      const rangeMatches = [...raw.matchAll(/(\d[\d,]*)\s*(?:to|-)\s*(\d[\d,]*)\s*(billion|million)?/gi)];
-      const parsedRanges = rangeMatches.map(m => {
+    function extractRanges(text) {
+      const matches = [...text.matchAll(/(\d[\d,]*)\s*(?:to|-)\s*(\d[\d,]*)\s*(trillion|billion|million)?/gi)];
+      return matches.map((m, i) => {
         const a = parseInt(m[1].replace(/,/g, ''), 10);
         let b = parseInt(m[2].replace(/,/g, ''), 10);
-        if (m[3] && m[3].toLowerCase() === 'billion') b *= 1000000000;
-        if (m[3] && m[3].toLowerCase() === 'million') b *= 1000000;
-        return { label: `${m[1]} to ${m[2]}${m[3] ? ' ' + m[3] : ''}`, min: a, max: b };
+        const unit = (m[3] || '').toLowerCase();
+        if (unit === 'trillion') b *= 1000000000000;
+        if (unit === 'billion') b *= 1000000000;
+        if (unit === 'million') b *= 1000000;
+        return {
+          label: `${m[1]} to ${m[2]}${m[3] ? ' ' + m[3] : ''}`,
+          type: 'range',
+          min: a,
+          max: b,
+          weight: unit ? 4 : 9,
+          color: SLICE_PALETTE[i % SLICE_PALETTE.length],
+          nextNode: ''
+        };
+      });
+    }
+
+    function generateFromDescription() {
+      const raw = (document.getElementById('ideaPromptInput').value || '').trim();
+      if (!raw) return alert('Write a description of your spinner chain first!');
+
+      // Split description into multi-step stages using commas, newlines, or "then"
+      const parts = raw
+        .split(/\n+|,\s*(?=[a-zA-Z])|\bthen\b/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const newNodes = {};
+      const nodeIds = parts.map((_, idx) => `step_${Date.now()}_${idx}`);
+
+      parts.forEach((part, idx) => {
+        const id = nodeIds[idx];
+        const nextId = nodeIds[idx + 1] || '';
+        const lower = part.toLowerCase();
+        const emoji = pickEmojiForText(part);
+        const ranges = extractRanges(part);
+
+        // Check for parenthesized custom choices e.g. "Who are you (Hero, Villain, God)?"
+        const parenMatch = part.match(/\(([^)]+)\)/);
+        let questionText = part.replace(/\([^)]+\)/g, '').trim();
+        let slices = [];
+
+        if (parenMatch) {
+          const opts = parenMatch[1].split(/[,/|]/).map(x => x.trim()).filter(Boolean);
+          slices = opts.map((opt, i) => ({
+            label: opt,
+            type: 'text',
+            weight: 8,
+            color: SLICE_PALETTE[i % SLICE_PALETTE.length],
+            nextNode: nextId
+          }));
+        } else if (ranges.length) {
+          slices = ranges.map(r => ({ ...r, nextNode: nextId }));
+          if (slices.length === 1) {
+            slices.push({ label: '1 to 10', type: 'range', min: 1, max: 10, weight: 10, color: '#1d4ed8', nextNode: nextId });
+          }
+        } else if (lower.includes('win') || lower.includes('lose')) {
+          slices = [
+            { label: 'YOU WIN!', type: 'text', weight: 10, color: '#10b981', nextNode: nextId },
+            { label: 'YOU LOSE!', type: 'text', weight: 10, color: '#ef4444', nextNode: '' },
+            { label: 'Spin Again!', type: 'text', weight: 4, color: '#f59e0b', textColor: '#0f172a', nextNode: id }
+          ];
+        } else if (lower.startsWith('are ') || lower.startsWith('do ') || lower.includes('yes or no')) {
+          slices = [
+            { label: 'Yes', type: 'text', weight: 10, color: '#dcfce7', textColor: '#0f172a', nextNode: nextId },
+            { label: 'No', type: 'text', weight: 10, color: '#475569', nextNode: '' }
+          ];
+        } else if (lower.includes('strength') || lower.includes('power')) {
+          slices = [
+            { label: '- Weak', type: 'text', weight: 8, color: '#4c1d95', nextNode: nextId },
+            { label: '- Superhuman', type: 'text', weight: 8, color: '#6d28d9', nextNode: nextId },
+            { label: '- Universal', type: 'text', weight: 5, color: '#8b5cf6', nextNode: nextId },
+            { label: '- Infinite', type: 'text', weight: 2, color: '#c4b5fd', textColor: '#0f172a', nextNode: nextId }
+          ];
+        } else if (lower.includes('ability')) {
+          slices = [
+            { label: '- Super Strength', type: 'text', weight: 8, color: '#4d7c0f', nextNode: nextId },
+            { label: '- Time Stop', type: 'text', weight: 6, color: '#65a30d', nextNode: nextId },
+            { label: '- The Almighty', type: 'text', weight: 3, color: '#bef264', textColor: '#0f172a', nextNode: nextId }
+          ];
+        } else {
+          slices = [
+            { label: 'Option 1', type: 'text', weight: 8, color: '#3b82f6', nextNode: nextId },
+            { label: 'Option 2', type: 'text', weight: 8, color: '#e11d48', nextNode: nextId },
+            { label: 'Rare Jackpot!', type: 'text', weight: 2, color: '#f59e0b', textColor: '#0f172a', nextNode: nextId }
+          ];
+        }
+
+        newNodes[id] = { id, emoji, question: questionText || `Step ${idx + 1}`, slices };
       });
 
-      const id1 = 'node_' + Date.now();
-      const id2 = 'node_' + (Date.now() + 1);
-
-      if (lower.includes('win') || lower.includes('lose')) {
-        tree = {
-          startNode: id1,
-          nodes: {
-            [id1]: {
-              id: id1,
-              question: raw,
-              slices: [
-                { label: 'YOU WIN!', type: 'text', min: 0, max: 0, nextNode: parsedRanges.length ? id2 : '' },
-                { label: 'YOU LOSE!', type: 'text', min: 0, max: 0, nextNode: '' },
-                { label: 'Spin Again!', type: 'text', min: 0, max: 0, nextNode: id1 }
-              ]
-            }
-          }
-        };
-        if (parsedRanges.length) {
-          tree.nodes[id2] = {
-            id: id2,
-            question: 'Winner Bonus Number Roll:',
-            slices: parsedRanges.map(r => ({ label: r.label, type: 'range', min: r.min, max: r.max, nextNode: '' }))
-          };
-        }
-      } else if (parsedRanges.length) {
-        tree = {
-          startNode: id1,
-          nodes: {
-            [id1]: {
-              id: id1,
-              question: raw,
-              slices: parsedRanges.map(r => ({ label: r.label, type: 'range', min: r.min, max: r.max, nextNode: '' }))
-            }
-          }
-        };
-      } else {
-        tree = {
-          startNode: id1,
-          nodes: {
-            [id1]: {
-              id: id1,
-              question: raw,
-              slices: [
-                { label: 'Yes', type: 'text', min: 0, max: 0, nextNode: id2 },
-                { label: 'No', type: 'text', min: 0, max: 0, nextNode: '' }
-              ]
-            },
-            [id2]: {
-              id: id2,
-              question: 'Bonus Number Roll (500 to 1,000):',
-              slices: [
-                { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: '' },
-                { label: '100 to 30', type: 'range', min: 30, max: 100, nextNode: '' }
-              ]
-            }
-          }
-        };
-      }
-
+      tree = { startNode: nodeIds[0], nodes: newNodes };
       activeNodeId = tree.startNode;
       editNodeId = tree.startNode;
+      winningSliceIndex = -1;
+      runResults = [];
       document.getElementById('historyLog').innerHTML = '';
+      document.getElementById('finalSummaryCard').classList.remove('show');
+      document.getElementById('liveReadout').textContent = 'Custom chain ready! Hit Spin!';
+      document.getElementById('rngReadout').textContent = '';
       saveTree();
       refreshAll();
     }
 
-    // ---- Manual Tree Editor ----
+    // ---- Manual Customizer ----
     function selectEditNode(id) {
+      winningSliceIndex = -1;
       editNodeId = id;
       activeNodeId = id;
+      refreshAll();
+    }
+
+    // Creates a new wheel AND automatically links current wheel's empty slices to it
+    function appendChainedNode() {
+      const prevNode = tree.nodes[editNodeId];
+      const id = 'q_' + Math.random().toString(36).slice(2, 7);
+      tree.nodes[id] = {
+        id, emoji: '❓', question: 'Next Question?',
+        slices: [
+          { label: 'Choice A', type: 'text', weight: 10, color: '#3b82f6', nextNode: '' },
+          { label: '500 to 1,000', type: 'range', min: 500, max: 1000, weight: 8, color: '#8b5cf6', nextNode: '' }
+        ]
+      };
+      if (prevNode) {
+        prevNode.slices.forEach(sl => {
+          if (!sl.nextNode) sl.nextNode = id;
+        });
+      }
+      winningSliceIndex = -1;
+      editNodeId = id;
+      activeNodeId = id;
+      saveTree();
       refreshAll();
     }
 
     function addNewNode() {
       const id = 'q_' + Math.random().toString(36).slice(2, 7);
       tree.nodes[id] = {
-        id,
-        question: 'New Question?',
+        id, emoji: '❓', question: 'Branch Question?',
         slices: [
-          { label: 'Option A', type: 'text', min: 0, max: 0, nextNode: '' },
-          { label: '500 to 1,000', type: 'range', min: 500, max: 1000, nextNode: '' }
+          { label: 'Option A', type: 'text', weight: 10, color: '#3b82f6', nextNode: '' },
+          { label: 'Option B', type: 'text', weight: 10, color: '#e11d48', nextNode: '' }
         ]
       };
+      winningSliceIndex = -1;
       editNodeId = id;
       activeNodeId = id;
       saveTree();
@@ -632,7 +973,7 @@
 
     function deleteCurrentNode() {
       const keys = Object.keys(tree.nodes);
-      if (keys.length <= 1) return alert('You must keep at least one wheel.');
+      if (keys.length <= 1) return alert('Keep at least one wheel.');
       if (editNodeId === tree.startNode) return alert('Cannot delete the starting wheel.');
       delete tree.nodes[editNodeId];
       editNodeId = tree.startNode;
@@ -641,10 +982,13 @@
       refreshAll();
     }
 
-    function updateNodeQuestion(val) {
-      if (!tree.nodes[editNodeId]) return;
-      tree.nodes[editNodeId].question = val;
-      document.getElementById('playQuestionTitle').textContent = val || 'Untitled Question';
+    function updateNodeMeta() {
+      const node = tree.nodes[editNodeId];
+      if (!node) return;
+      node.emoji = document.getElementById('editEmojiInput').value || '❓';
+      node.question = document.getElementById('editQuestionInput').value;
+      document.getElementById('stageEmoji').textContent = node.emoji;
+      document.getElementById('playQuestionTitle').textContent = node.question || 'Untitled';
       saveTree();
       renderNodeDropdown();
     }
@@ -652,7 +996,8 @@
     function addSliceToNode() {
       const node = tree.nodes[editNodeId];
       if (!node) return;
-      node.slices.push({ label: 'New Option', type: 'text', min: 1, max: 100, nextNode: '' });
+      const color = SLICE_PALETTE[node.slices.length % SLICE_PALETTE.length];
+      node.slices.push({ label: 'New Option', type: 'text', min: 1, max: 100, weight: 8, color, nextNode: '' });
       saveTree();
       refreshAll();
     }
@@ -668,8 +1013,8 @@
     function updateSlice(idx, field, val) {
       const node = tree.nodes[editNodeId];
       if (!node || !node.slices[idx]) return;
-      if (field === 'min' || field === 'max') {
-        node.slices[idx][field] = Number(val) || 0;
+      if (field === 'min' || field === 'max' || field === 'weight') {
+        node.slices[idx][field] = Math.max(field === 'weight' ? 1 : 0, Number(val) || 0);
       } else {
         node.slices[idx][field] = val;
       }
@@ -681,7 +1026,7 @@
     function renderNodeDropdown() {
       const sel = document.getElementById('editNodeSelect');
       sel.innerHTML = Object.values(tree.nodes)
-        .map(n => `<option value="${n.id}" ${n.id === editNodeId ? 'selected' : ''}>${escapeHtml(n.question.slice(0, 34))}</option>`)
+        .map(n => `<option value="${n.id}" ${n.id === editNodeId ? 'selected' : ''}>${escapeHtml((n.emoji || '❓') + ' ' + n.question.slice(0, 32))}</option>`)
         .join('');
     }
 
@@ -691,18 +1036,20 @@
       const allNodes = Object.values(tree.nodes);
 
       document.getElementById('slicesEditorList').innerHTML = node.slices.map((sl, idx) => {
-        const nextOptions = `<option value="">(End / Stop)</option>` + allNodes
-          .map(n => `<option value="${n.id}" ${sl.nextNode === n.id ? 'selected' : ''}>→ ${escapeHtml(n.question.slice(0, 28))}</option>`)
+        const nextOptions = `<option value="">(End / Show Summary)</option>` + allNodes
+          .map(n => `<option value="${n.id}" ${sl.nextNode === n.id ? 'selected' : ''}>→ ${escapeHtml((n.emoji || '❓') + ' ' + n.question.slice(0, 26))}</option>`)
           .join('');
 
         return `
           <div class="slice-card">
             <div class="row">
+              <input type="color" style="width:36px;height:34px;padding:2px;" value="${sl.color || '#3b82f6'}" oninput="updateSlice(${idx}, 'color', this.value)" title="Slice Color" />
               <input style="flex:1;" value="${escapeHtml(sl.label)}" placeholder="Slice Label" oninput="updateSlice(${idx}, 'label', this.value)" />
               <select onchange="updateSlice(${idx}, 'type', this.value)">
-                <option value="text" ${sl.type === 'text' ? 'selected' : ''}>Text Choice</option>
-                <option value="range" ${sl.type === 'range' ? 'selected' : ''}>Number Range (RNG)</option>
+                <option value="text" ${sl.type === 'text' ? 'selected' : ''}>Text</option>
+                <option value="range" ${sl.type === 'range' ? 'selected' : ''}>Range RNG</option>
               </select>
+              <input type="number" style="width:62px;" min="1" max="100" value="${sl.weight || 8}" oninput="updateSlice(${idx}, 'weight', this.value)" title="Size Weight (1 = tiny rare sliver, 10 = normal)" />
               <button class="btn pink tiny" onclick="removeSlice(${idx})">✕</button>
             </div>
             ${sl.type === 'range' ? `
@@ -710,7 +1057,7 @@
                 <span class="muted">From:</span>
                 <input type="number" style="width:120px;" value="${sl.min}" oninput="updateSlice(${idx}, 'min', this.value)" />
                 <span class="muted">To:</span>
-                <input type="number" style="width:150px;" value="${sl.max}" oninput="updateSlice(${idx}, 'max', this.value)" />
+                <input type="number" style="width:155px;" value="${sl.max}" oninput="updateSlice(${idx}, 'max', this.value)" />
               </div>
             ` : ''}
             <div class="row">
@@ -724,9 +1071,11 @@
 
     function refreshAll() {
       const activeNode = tree.nodes[activeNodeId] || tree.nodes[tree.startNode];
-      document.getElementById('playQuestionTitle').textContent = activeNode ? activeNode.question : '';
+      document.getElementById('stageEmoji').textContent = activeNode?.emoji || '❓';
+      document.getElementById('playQuestionTitle').textContent = activeNode?.question || '';
       const editNode = tree.nodes[editNodeId] || activeNode;
-      document.getElementById('editQuestionInput').value = editNode ? editNode.question : '';
+      document.getElementById('editEmojiInput').value = editNode?.emoji || '❓';
+      document.getElementById('editQuestionInput').value = editNode?.question || '';
       renderNodeDropdown();
       renderSlicesEditor();
       drawWheel();
@@ -734,13 +1083,14 @@
 
     function exportTreeJson() {
       navigator.clipboard?.writeText(JSON.stringify(tree, null, 2));
-      alert('Copied your entire Decision-Tree Spinner JSON to clipboard!');
+      alert('Copied your Decision-Tree Spinner JSON to clipboard!');
     }
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    renderSavedLibraryDropdown();
     refreshAll();
   </script>
 </body>
