@@ -231,6 +231,20 @@
     .chat-msg { padding: 6px 9px; border-radius: 8px; background: rgba(128,128,128,0.12); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px; border-radius: 12px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); }
+    .active-remix-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .active-remix-banner.show { display: flex; }
 
     /* Minesweeper */
     .mine-grid { display: grid; gap: 4px; justify-content: center; background: rgba(0,0,0,0.18); padding: 12px; border-radius: 14px; overflow-x: auto; }
@@ -313,6 +327,11 @@
         <button class="btn green small" id="quickMatchBtn" onclick="findRandomOnlineMatch()">🎲 Random Online</button>
         <button class="btn pink small" id="leaveMatchBtn" onclick="leaveOnlineMatch()" style="display:none;">Leave Match</button>
       </div>
+    </div>
+
+    <div class="active-remix-banner" id="activeRemixBanner">
+      <span id="activeRemixBannerText">🌟 Playing Approved Remix</span>
+      <button class="btn dark tiny" onclick="clearActiveRemix()">Exit Remix</button>
     </div>
 
     <div class="invite-banner" id="inviteBanner">
@@ -949,6 +968,32 @@
     }
     function toggleMutator(id){ if(selectedMutators.has(id))selectedMutators.delete(id); else selectedMutators.add(id); }
 
+    function setActiveRemixBanner(title, authorName, mutatorIds){
+      const banner = document.getElementById('activeRemixBanner');
+      const text = document.getElementById('activeRemixBannerText');
+      if(!banner || !text) return;
+      if(!remixActive){
+        banner.classList.remove('show');
+        return;
+      }
+      const labels = (mutatorIds || [])
+        .map(id => MUTATOR_CATALOG.find(m => m.id === id)?.label || id)
+        .join(', ');
+      text.textContent = `🌟 Remix: ${title || 'Custom Remix'}${authorName ? ` (by ${authorName})` : ''}${labels ? ` • ${labels}` : ''}`;
+      banner.classList.add('show');
+    }
+
+    function clearActiveRemix(){
+      activeMutators.clear();
+      remixActive = false;
+      cbDefLimit = parseInt(document.getElementById('cowboyDeflectLimit')?.value, 10) || 2;
+      document.getElementById('cbPierceBtn').style.display = 'none';
+      setActiveRemixBanner();
+      if(currentScreen !== 'home' && currentScreen !== 'streak'){
+        autoStartGame(currentScreen);
+      }
+    }
+
     function autoStartGame(game){
       restartMatch(game);
       showScreen(game);
@@ -959,9 +1004,11 @@
 
     function playLocalRemix(){
       const game=document.getElementById('remixBaseGame').value;
+      const title=document.getElementById('remixTitleInput').value.trim()||'Custom Remix';
       activeMutators=new Set(selectedMutators); remixActive=true;
       cbDefLimit=parseInt(document.getElementById('remixDeflectLimit').value,10)||2;
       setWinGoal(game, remixLockedGoal);
+      setActiveRemixBanner(title, myName, [...activeMutators]);
       document.getElementById('cbPierceBtn').style.display=activeMutators.has('cb_pierce')?'inline-block':'none';
       document.getElementById('remixPanel').classList.remove('show');
       autoStartGame(game);
@@ -1001,12 +1048,42 @@
     function applyQuizPrefs(){recommendedIds.clear();const v=document.getElementById('qVibe').value,p=document.getElementById('qPlayers').value;BASE_GAMES.forEach(g=>{if((v==='bluff'&&g.tags.includes('bluff'))||(v==='reflex'&&g.tags.includes('reflex'))||(v==='strategy'&&g.tags.includes('strategy'))||(p==='multi'&&g.tags.includes('2p')))recommendedIds.add(g.id);});renderGameCatalog();}
     function renderGameCatalog(){
       const q=(document.getElementById('gameSearchInput').value||'').trim().toLowerCase();
-      const items=[...BASE_GAMES,...publishedRemixes.map(r=>({id:r.baseGame,emoji:'🌟',title:r.title,desc:`${r.desc} (by ${r.authorName})`,tags:['community','2p'],remixData:r}))].filter(i=>(activeTag==='all'||i.tags.includes(activeTag))&&(!q||`${i.title} ${i.desc}`.toLowerCase().includes(q)));
-      document.getElementById('catalogGrid').innerHTML=items.map(i=>`<div class="card game-card" onclick="openGame('${i.id}',${i.remixData?encodeURIComponent(JSON.stringify(i.remixData)):'null'})"><div class="game-emoji">${i.emoji}</div><h2 class="game-title">${escapeHtml(i.title)}</h2><p class="game-desc">${escapeHtml(i.desc)}</p><div class="tag-row">${recommendedIds.has(i.id)?'<span class="tag rec">✨ For You</span>':''}${i.remixData?'<span class="tag remix">Approved</span>':''}${i.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>`).join('');
+      const items=[
+        ...BASE_GAMES,
+        ...publishedRemixes
+          .filter(r => r && r.baseGame)
+          .map(r=>({
+            id:r.baseGame,
+            emoji:'🌟',
+            title:r.title || 'Approved Remix',
+            desc:`${r.desc || 'Custom Remix'} (by ${r.authorName || 'Player'})`,
+            tags:['community','2p'],
+            remixData:r
+          }))
+      ].filter(i=>(activeTag==='all'||i.tags.includes(activeTag))&&(!q||`${i.title} ${i.desc}`.toLowerCase().includes(q)));
+
+      document.getElementById('catalogGrid').innerHTML=items.map(i=>{
+        const encodedRemix = i.remixData ? `'${encodeURIComponent(JSON.stringify(i.remixData))}'` : 'null';
+        return `<div class="card game-card" onclick="openGame('${escapeHtml(i.id)}',${encodedRemix})"><div class="game-emoji">${i.emoji}</div><h2 class="game-title">${escapeHtml(i.title)}</h2><p class="game-desc">${escapeHtml(i.desc)}</p><div class="tag-row">${recommendedIds.has(i.id)?'<span class="tag rec">✨ For You</span>':''}${i.remixData?'<span class="tag remix">Approved</span>':''}${i.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>`;
+      }).join('');
     }
     function openGame(id,enc){
-      activeMutators.clear(); remixActive=false; cbDefLimit=parseInt(document.getElementById('cowboyDeflectLimit')?.value,10)||2;
-      if(enc){try{const r=JSON.parse(decodeURIComponent(enc));activeMutators=new Set(r.mutators||[]);remixActive=true;cbDefLimit=r.deflectLimit||2;setWinGoal(id,r.winGoal||winGoals[id]);}catch{}}
+      activeMutators.clear();
+      remixActive=false;
+      cbDefLimit=parseInt(document.getElementById('cowboyDeflectLimit')?.value,10)||2;
+      setActiveRemixBanner();
+      if(enc){
+        try{
+          const r=JSON.parse(decodeURIComponent(enc));
+          activeMutators=new Set(Array.isArray(r.mutators) ? r.mutators : []);
+          remixActive=true;
+          cbDefLimit=parseInt(r.deflectLimit, 10) || 2;
+          setWinGoal(id, r.winGoal || winGoals[id] || 3);
+          setActiveRemixBanner(r.title, r.authorName, [...activeMutators]);
+        }catch(err){
+          console.error('Failed to open remix:', err);
+        }
+      }
       document.getElementById('cbPierceBtn').style.display=activeMutators.has('cb_pierce')?'inline-block':'none';
       if(id==='streak'){ showScreen('streak'); renderStreakUI(); return; }
       autoStartGame(id);
@@ -1045,9 +1122,11 @@
 
     function showScreen(id){
       if(isGameBannedNow() && id!=='home') return alert(`You are banned from playing games ${formatRemainingTime(bannedGameUntil)}.`);
+      const target = document.getElementById(id);
+      if(!target){ console.warn('Unknown screen:', id); return; }
       clearTimeout(chopAiTimer); currentScreen=id;
       document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      target.classList.add('active');
       syncHomeBtnState();
       updatePresenceGame(id);
       if(id==='streak') renderStreakUI();
@@ -1304,7 +1383,6 @@
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
     let globalChatMsgs=[], ownerReportMsgs=[];
 
-    // Fallback sender ID so chats always work even if Anonymous Auth is disabled or slow
     function getSenderUid(){
       if(myUid) return myUid;
       let fallback = localStorage.getItem('ryan_arcade_local_uid');
