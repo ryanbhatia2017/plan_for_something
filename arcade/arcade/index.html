@@ -157,12 +157,12 @@
     .custom-goal-wrap.show { display: inline-flex; }
     .goal-input { width: 92px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-weight: 700; font-size: 0.92rem; }
     .online-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 16px; }
-    .online-pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+    .online-pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; flex-wrap: wrap; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--win); box-shadow: 0 0 10px var(--win); }
     .dot.off { background: var(--warn); box-shadow: none; }
     .drawer-panel { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .drawer-panel.show { display: block; }
-    .online-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 10px; }
+    .online-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 12px; }
     .roster-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.16); padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.9rem; }
     .invite-btns { display: flex; gap: 4px; flex-wrap: wrap; }
     .invite-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(67, 97, 238, 0.22); border: 2px solid var(--accent2); border-radius: 14px; padding: 12px 16px; }
@@ -171,13 +171,143 @@
     .score-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; border-radius: 14px; border: 2px solid transparent; min-height: 104px; }
     .score-card.p1 { background: linear-gradient(180deg, rgba(233, 69, 96, 0.25) 0%, rgba(233, 69, 96, 0.08) 100%); border-color: rgba(233, 69, 96, 0.85); }
     .score-card.p2 { background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%); border-color: rgba(67, 97, 238, 0.85); }
-    .score-label { font-size: 0.88rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 6px; text-align: center; }
+    .score-label { font-size: 0.88rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .score-value { font-size: 3.1rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
     .score-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 110px; padding: 10px 14px; border-radius: 14px; background: rgba(128,128,128,0.1); border: 1px solid var(--border); }
     .score-mid-label { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
     .score-mid-val { font-size: 2.1rem; font-weight: 900; color: #d97706; line-height: 1.1; margin-top: 4px; }
     body:not(.light-mode) .score-mid-val { color: #ffd166; }
     .status-box { text-align: center; padding: 13px; background: rgba(0,0,0,0.16); border-radius: 12px; font-size: 1.08rem; font-weight: 800; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+
+    /* Custom Avatar & Badge Studio */
+    .avatar-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(67, 97, 238, 0.25);
+      border: 1.5px solid var(--accent2);
+      font-size: 1rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .avatar-pill.lg { width: 52px; height: 52px; font-size: 1.8rem; border-width: 2px; }
+    .avatar-pill img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    body.light-mode .badge-chip { color: #b45309; }
+    .avatar-studio {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .avatar-studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .studio-box {
+      background: rgba(0,0,0,0.14);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .emoji-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .emoji-opt {
+      font-size: 1.35rem;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      cursor: pointer;
+    }
+    .emoji-opt:hover { border-color: var(--accent); transform: scale(1.06); }
+    #avatarDrawCanvas {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 2px solid var(--accent2);
+      background: #0f172a;
+      cursor: crosshair;
+      touch-action: none;
+      align-self: center;
+    }
+
+    /* Simon Says */
+    .simon-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 165px));
+      gap: 14px;
+      justify-content: center;
+      margin: 8px auto;
+    }
+    .simon-pad {
+      height: 135px;
+      border-radius: 22px;
+      border: 3px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      opacity: 0.72;
+      transition: transform 0.08s ease, opacity 0.1s ease, box-shadow 0.1s ease;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      touch-action: manipulation;
+    }
+    .simon-pad.green { background: #16a34a; }
+    .simon-pad.red { background: #dc2626; }
+    .simon-pad.yellow { background: #d97706; }
+    .simon-pad.blue { background: #2563eb; }
+    .simon-pad.lit, .simon-pad:active {
+      opacity: 1;
+      transform: scale(1.05);
+      box-shadow: 0 0 28px currentColor, 0 0 22px rgba(255,255,255,0.75);
+      border-color: #fff;
+    }
+
+    /* Leaderboard */
+    .lb-row {
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+    .lb-row.top1 { border-color: #fbbf24; background: linear-gradient(90deg, rgba(251,191,36,0.18), var(--input-bg)); }
+    .lb-row.top2 { border-color: #94a3b8; }
+    .lb-row.top3 { border-color: #d97706; }
+    .lb-rank { font-size: 1.35rem; font-weight: 900; text-align: center; }
+    .lb-wins { font-size: 1.25rem; font-weight: 900; color: #2ecc71; }
+
+    /* Cowboy, Chopsticks, Nim, Reaction, RPS, TTT, Pong, TOW */
     .cowboy-arena { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; background: rgba(0,0,0,0.16); border-radius: 14px; padding: 16px; text-align: center; }
     .cowboy-stat { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
     .cowboy-move { font-size: 3.2rem; line-height: 1.1; margin: 6px 0; }
@@ -208,14 +338,8 @@
     .ttt-cell { width: 100%; height: 92px; background: var(--input-bg); border: 2px solid var(--border); border-radius: 14px; font-size: 2.6rem; font-weight: 800; color: var(--text); cursor: pointer; }
     .ttt-cell.x { color: var(--accent); }
     .ttt-cell.o { color: var(--accent2); }
-    .pong-wrap, .laser-wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); background: #070b19; touch-action: none; }
+    .pong-wrap { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); background: #070b19; touch-action: none; }
     .pong-canvas { display: block; width: 100%; height: 340px; touch-action: none; }
-    .laser-canvas { display: block; width: 100%; height: 440px; touch-action: none; }
-    .laser-touch-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .shop-drawer { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; gap: 10px; flex-direction: column; }
-    .shop-drawer.show { display: flex; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .shop-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
     .tow-arena { position: relative; background: linear-gradient(180deg, #1b2845 0%, #274060 58%, #2e5e32 58%, #1e3f20 100%); border: 2px solid var(--border); border-radius: 14px; height: 210px; overflow: hidden; }
     .tow-zone { position: absolute; top: 0; bottom: 0; width: 14%; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; font-weight: 800; font-size: 0.8rem; }
     .tow-zone.left { left: 0; background: rgba(233,69,96,0.22); border-right: 3px dashed #e94560; color: #ff8fa3; }
@@ -304,10 +428,11 @@
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn dark small at-home" id="homeBtn" onclick="handleHomeBtnClick()">🏠 Home</button>
+      <button class="btn green small" onclick="showScreen('leaderboard')">🏆 Leaderboard <span id="headerWinsBadge">0W</span></button>
       <button class="btn gold small" onclick="showScreen('streak')">🔥 Streak <span id="headerStreakBadge">0d</span></button>
       <button class="btn small" id="themeBtn" onclick="toggleTheme()">☀️ Light Mode</button>
       <button class="btn gold small" onclick="toggleRemixPanel()">🎨 Remix &amp; Approvals <span id="pendingBadge"></span></button>
-      <button class="btn small" id="onlineBtn" onclick="toggleOnlinePanel()">🌐 Online &amp; Friends</button>
+      <button class="btn small" id="onlineBtn" onclick="toggleOnlinePanel()">🎭 Profile &amp; Friends</button>
       <button class="btn dark small" id="chatBtn" onclick="toggleChatPanel()">💬 Chats</button>
       <button class="btn dark small" id="muteBtn" onclick="toggleMute()">🔊 Sound On</button>
     </div>
@@ -317,7 +442,10 @@
     <div class="online-bar">
       <div class="online-pill">
         <span class="dot off" id="onlineDot"></span>
-        <span id="onlineStatusText">Connecting...</span>
+        <span id="myHeaderAvatar" class="avatar-pill">🎮</span>
+        <strong id="myHeaderName">Player</strong>
+        <span id="myHeaderBadge" class="badge-chip">🆕 Rookie</span>
+        <span id="onlineStatusText" class="muted">Connecting...</span>
         <span style="color:#d97706;" id="onlineCountText">(0 online)</span>
         <span id="ownerBadge" class="tag rec" style="display:none;">👑 Owner Mode</span>
       </div>
@@ -382,7 +510,7 @@
       </div>
     </div>
 
-    <!-- REMIX LAB (5-DIGIT OWNER PIN UNLOCKS OWNER MODE) -->
+    <!-- REMIX LAB -->
     <div class="drawer-panel" id="remixPanel">
       <div class="controls-row" style="justify-content:space-between;">
         <h3 style="margin:0;">🎨 Remix Lab &amp; Owner Approvals</h3>
@@ -410,9 +538,9 @@
 
       <div class="controls-row" style="margin-top:10px;">
         <select id="remixBaseGame" class="btn dark small" onchange="populateRemixFields()">
+          <option value="simonsays">🧠 Simon Says</option>
           <option value="minesweeper">💣 Minesweeper</option>
           <option value="higherlower">🃏 Higher or Lower</option>
-          <option value="laserdodge">🚨 Laser Dodge (Standing POV)</option>
           <option value="cowboy">🤠 Cowboy</option>
           <option value="chopsticks">🥢 Chopsticks</option>
           <option value="nim">🔢 Nim</option>
@@ -433,7 +561,7 @@
       </div>
 
       <div class="controls-row" style="margin-top:10px;">
-        <input id="mutatorSearchInput" class="search-input" placeholder="🔎 Search mechanics (laser, hyper, steal, curve, shrink, orb, vanish, stamina)..." oninput="renderMutatorPicker()" />
+        <input id="mutatorSearchInput" class="search-input" placeholder="🔎 Search mechanics (simon, turbo, steal, curve, shrink, orb, vanish, stamina)..." oninput="renderMutatorPicker()" />
         <button class="btn green small" onclick="playLocalRemix()">▶ Auto-Start Remix</button>
         <button class="btn gold small" onclick="submitRemixForApproval()">📨 Submit to Owner</button>
       </div>
@@ -446,15 +574,59 @@
       </div>
     </div>
 
+    <!-- PROFILE, CUSTOM AVATARS, BADGES & FRIENDS -->
     <div class="drawer-panel" id="onlinePanel">
       <div class="controls-row">
-        <label class="muted" style="font-weight:700;">Name:</label>
-        <input id="nameInput" class="goal-input" style="width:150px;" maxlength="16" placeholder="Your name" />
-        <button class="btn small" onclick="saveDisplayName()">Save Name</button>
-        <span class="muted" style="margin-left:auto;">Add Friend by Code:</span>
+        <span id="studioPreviewAvatar" class="avatar-pill lg">🎮</span>
+        <div>
+          <div style="font-weight:800;font-size:1.05rem;" id="studioPreviewName">Player</div>
+          <div class="controls-row" style="margin-top:4px;">
+            <label class="muted" style="font-weight:700;">Badge:</label>
+            <select id="badgeSelect" class="btn dark tiny" onchange="selectUserBadge(this.value)"></select>
+          </div>
+        </div>
+        <div class="controls-row" style="margin-left:auto;">
+          <input id="nameInput" class="goal-input" style="width:150px;" maxlength="16" placeholder="Your name" />
+          <button class="btn small" onclick="saveDisplayName()">Save Name</button>
+        </div>
+      </div>
+
+      <!-- Custom Avatar Studio: Presets + Draw + Upload -->
+      <div class="avatar-studio">
+        <div class="controls-row" style="justify-content:space-between;">
+          <strong>🎭 Custom Avatar Studio (Pick, Draw, or Upload)</strong>
+          <span class="muted">Updates your profile, chats, scoreboards &amp; leaderboard</span>
+        </div>
+        <div class="avatar-studio-grid">
+          <div class="studio-box">
+            <strong>1. Built-In Avatars</strong>
+            <div class="emoji-picker-grid" id="presetEmojiGrid"></div>
+          </div>
+
+          <div class="studio-box">
+            <strong>2. Draw Your Own Avatar</strong>
+            <canvas id="avatarDrawCanvas" width="112" height="112"></canvas>
+            <div class="controls-row" style="justify-content:center;">
+              <input type="color" id="avatarDrawColor" value="#38bdf8" title="Brush Color" style="width:34px;height:28px;border:none;background:none;cursor:pointer;" />
+              <button class="btn dark tiny" onclick="clearDrawCanvas()">Clear</button>
+              <button class="btn green tiny" onclick="saveDrawnAvatar()">Use Drawing</button>
+            </div>
+          </div>
+
+          <div class="studio-box">
+            <strong>3. Upload Photo / Icon</strong>
+            <p class="muted" style="margin:0;">Pick any image file from your device.</p>
+            <input type="file" id="avatarFileInput" accept="image/*" style="font-size:0.82rem;color:var(--text);" onchange="handleAvatarUpload(event)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-top:12px;">
+        <span class="muted">Add Friend by Code:</span>
         <input id="addFriendInput" class="goal-input" style="width:120px;text-transform:uppercase;" maxlength="8" placeholder="ABC123" />
         <button class="btn green small" onclick="sendFriendRequest()">Add Friend</button>
       </div>
+
       <div class="online-cols">
         <div>
           <h3 style="margin:0 0 8px;">👥 Friends &amp; Requests</h3>
@@ -477,12 +649,12 @@
         </div>
         <div class="controls-row">
           <button class="btn dark tiny" onclick="filterByTag('all')">All Games</button>
+          <button class="btn dark tiny" onclick="filterByTag('memory')">🧠 Memory</button>
           <button class="btn dark tiny" onclick="filterByTag('puzzle')">💣 Puzzle</button>
-          <button class="btn dark tiny" onclick="filterByTag('action')">🚨 Action</button>
           <button class="btn dark tiny" onclick="filterByTag('hand')">🖐️ Hand &amp; Bluff</button>
-          <button class="btn dark tiny" onclick="filterByTag('strategy')">🧠 Strategy</button>
+          <button class="btn dark tiny" onclick="filterByTag('strategy')">♟️ Strategy</button>
           <button class="btn dark tiny" onclick="filterByTag('reflex')">⚡ Fast Reflex</button>
-          <button class="btn dark tiny" onclick="filterByTag('streak')">🔥 Streak</button>
+          <button class="btn dark tiny" onclick="filterByTag('streak')">🔥 Streak &amp; Ranks</button>
           <button class="btn dark tiny" onclick="filterByTag('2p')">🌐 Online 2P</button>
           <button class="btn dark tiny" onclick="filterByTag('community')">🌟 Approved Remixes</button>
         </div>
@@ -500,6 +672,52 @@
       <div class="grid" id="catalogGrid" style="margin-top:14px;"></div>
     </section>
 
+    <!-- ALL-TIME WIN LEADERBOARD -->
+    <section id="leaderboard" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🏆 All-Time Win Leaderboard</h2>
+          <span class="tag rec">Your All-Time Wins: <strong id="myTotalWinsText">0</strong></span>
+        </div>
+        <div class="howto-box">
+          <strong>📖 How to Climb:</strong> Every match victory—and every cleared Minesweeper board, 5-card Higher or Lower run, or Simon Says win—adds directly to your All-Time Win total!
+        </div>
+        <div id="leaderboardList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- SIMON SAYS -->
+    <section id="simonsays" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🧠 Simon Says</h2>
+          <button class="btn pink small" onclick="startSimonGame()">Start / Reset Sequence</button>
+        </div>
+        <div class="howto-box">
+          <strong>📖 How to Play:</strong> Watch the colors light up and listen to the tones, then repeat the pattern in order (tap the pads or press keys <strong>1–4</strong>). Reach a <strong>6-step</strong> sequence to score a Win!
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#d97706;font-weight:800;">🏆 Wins Needed:</span>
+          <select id="simonsaysWinPreset" class="btn dark small" onchange="onWinPresetChange('simonsays')"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="custom">Custom</option></select>
+          <span class="custom-goal-wrap" id="simonsaysCustomWinWrap"><input type="number" id="simonsaysWinInput" class="goal-input" value="3" min="1" max="50" /><button class="btn small" onclick="applyCustomWinGoal('simonsays')">Set &amp; Auto-Start</button></span>
+          <span class="goal-progress-pill" id="simonsaysGoalNeed">Need 3 more to win</span>
+        </div>
+        <div class="match-over-banner" id="simonsaysWinBanner"><span id="simonsaysWinText">🔒 Match Over</span></div>
+        <div class="scoreboard">
+          <div class="score-card p1"><div class="score-label" id="simonP1Label">Wins</div><div class="score-value" id="simonW1">0</div></div>
+          <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="simonsaysGoalVal">3</div></div>
+          <div class="score-card p2"><div class="score-label">Sequence Step</div><div class="score-value" id="simonStep">0</div></div>
+        </div>
+        <div class="status-box" id="simonStatus">Tap Start / Reset Sequence to begin!</div>
+        <div class="simon-board">
+          <button class="simon-pad green" id="simonPad0" onclick="pressSimonPad(0)">1 • GREEN</button>
+          <button class="simon-pad red" id="simonPad1" onclick="pressSimonPad(1)">2 • RED</button>
+          <button class="simon-pad yellow" id="simonPad2" onclick="pressSimonPad(2)">3 • YELLOW</button>
+          <button class="simon-pad blue" id="simonPad3" onclick="pressSimonPad(3)">4 • BLUE</button>
+        </div>
+      </div>
+    </section>
+
     <!-- THE STREAK (DAILY STREAK) -->
     <section id="streak" class="screen">
       <div class="card">
@@ -508,7 +726,7 @@
           <button class="btn gold" id="claimStreakBtn" onclick="claimDailyStreak()">Check In Today</button>
         </div>
         <div class="howto-box">
-          <strong>📖 How It Works:</strong> Check in once per day—or automatically earn today's streak credit by winning a match or finishing a Minesweeper board / Higher or Lower run. Come back on consecutive days to build your streak.
+          <strong>📖 How It Works:</strong> Check in once per day—or automatically earn today's streak credit by winning any game. Come back on consecutive days to build your streak.
         </div>
         <div class="streak-hero">
           <div class="streak-stat"><div class="muted">Current Streak</div><div class="streak-num" id="streakCurrent">0</div><div class="muted">days</div></div>
@@ -581,62 +799,6 @@
             <button class="btn pink" id="holLowerBtn" onclick="guessHigherLower('lower')">⬇️ Lower</button>
           </div>
           <div class="hol-card" id="holNextCard"><div class="hol-rank">?</div><div class="muted">Next</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FIRST-PERSON LASER DODGE -->
-    <section id="laserdodge" class="screen">
-      <div class="card">
-        <div class="controls-row">
-          <h2 style="margin:0;margin-right:auto;">🚨 Laser Dodge (Standing POV Beam Maze)</h2>
-          <select id="laserSpeedSelect" class="btn dark small" onchange="resetLaserRound(false)">
-            <option value="slow" selected>Speed: Cruise (Slow)</option>
-            <option value="normal">Speed: Arcade</option>
-            <option value="turbo">Speed: Hyper</option>
-          </select>
-          <button class="btn small" id="laserModeBtn" onclick="toggleLaserMode()">Mode: vs. AI</button>
-          <button class="btn gold small" onclick="toggleLaserShop()">🛒 Visor Shop (B)</button>
-          <button class="btn green small" onclick="findRandomOnlineMatch('laserdodge')">🌐 Random Online</button>
-        </div>
-        <div class="howto-box">
-          <strong>📖 How to Play (Standing POV):</strong> Look through your eyes in a dark laser-maze room—no solid walls, just glowing beam lines! <strong>Duck (S / ▼)</strong> under high red beams, <strong>Jump / Step (W / Space)</strong> over low cyan lines, <strong>Duck or Jump</strong> through orange X-beams, and <strong>Sidestep (A / D or ◀ / ▶)</strong> past yellow laser curtains. Survive 8 waves to win a round!
-        </div>
-        <div class="shop-drawer" id="laserShop">
-          <div class="controls-row" style="justify-content:space-between;">
-            <strong>🛒 Visor Perk Shop — Cash: $<span id="laserCashText">0</span></strong>
-            <button class="btn dark tiny" onclick="toggleLaserShop()">Close</button>
-          </div>
-          <div class="shop-grid">
-            <div class="shop-item"><strong>Phase Shield ($90)</strong><span class="muted">Blocks the next laser hit automatically.</span><button class="btn green small" onclick="buyLaserPerk('shield', 90)">Equip Shield</button></div>
-            <div class="shop-item"><strong>Slow-Mo Visor ($110)</strong><span class="muted">Slows incoming lasers for 6 seconds.</span><button class="btn small" onclick="buyLaserPerk('slowmo', 110)">Activate Slow-Mo</button></div>
-            <div class="shop-item"><strong>2x Cash Chip ($150)</strong><span class="muted">Doubles cash earned per dodged wave.</span><button class="btn gold small" onclick="buyLaserPerk('doublecash', 150)">Install Chip</button></div>
-          </div>
-        </div>
-        <div class="win-goal-bar">
-          <span style="color:#d97706;font-weight:800;">🏆 Wins Needed to Win Match:</span>
-          <select id="laserdodgeWinPreset" class="btn dark small" onchange="onWinPresetChange('laserdodge')">
-            <option value="3" selected>3</option><option value="5">5</option><option value="7">7</option><option value="custom">Custom</option>
-          </select>
-          <span class="custom-goal-wrap" id="laserdodgeCustomWinWrap">
-            <input type="number" id="laserdodgeWinInput" class="goal-input" value="3" min="1" max="50" />
-            <button class="btn small" onclick="applyCustomWinGoal('laserdodge')">Set &amp; Auto-Start</button>
-          </span>
-          <span class="goal-progress-pill" id="laserdodgeGoalNeed">Need 3 more to win</span>
-        </div>
-        <div class="match-over-banner" id="laserdodgeWinBanner"><span id="laserdodgeWinText">🔒 Match Over — No Restart</span></div>
-        <div class="scoreboard">
-          <div class="score-card p1"><div class="score-label">P1 Wins</div><div class="score-value" id="laserW1">0</div></div>
-          <div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="laserdodgeGoalVal">3</div></div>
-          <div class="score-card p2"><div class="score-label" id="laserL2">AI Wins</div><div class="score-value" id="laserW2">0</div></div>
-        </div>
-        <div class="status-box" id="laserStatus">Lane: Center • POV: STAND • Waves: 0/8 • Cash: $0</div>
-        <div class="laser-wrap"><canvas id="laserCanvas" class="laser-canvas" width="1120" height="440"></canvas></div>
-        <div class="laser-touch-bar">
-          <button class="btn dark" onpointerdown="laserAction(1,'left')">⬅️ Left (A)</button>
-          <button class="btn" onpointerdown="laserAction(1,'jump')">⬆️ Jump (W)</button>
-          <button class="btn gold" onpointerdown="laserAction(1,'duck')">⬇️ Duck (S)</button>
-          <button class="btn dark" onpointerdown="laserAction(1,'right')">➡️ Right (D)</button>
         </div>
       </div>
     </section>
@@ -799,7 +961,7 @@
     </section>
   </div>
 
-  <!-- MASTER OWNER CONTROL MODAL (Opens ONLY when already in Owner Mode + triple-click Home) -->
+  <!-- MASTER OWNER CONTROL MODAL -->
   <div class="modal-backdrop" id="ownerSecretModal" onclick="if(event.target===this)closeOwnerSecretModal()">
     <div class="modal-card">
       <div class="controls-row" style="justify-content:space-between;">
@@ -870,6 +1032,188 @@
     }
     function toggleMute(){ muted = !muted; document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound On'; }
 
+    // ---- Custom Avatars & Badges ----
+    const PRESET_AVATARS = ['🎮','🤖','🦊','🥷','🚀','🐉','👑','⚡','🔥','👾','🐯','🦄'];
+    const ALL_BADGES = [
+      { id: 'rookie', label: '🆕 Rookie', reqWins: 0 },
+      { id: 'streak', label: '🔥 Streak Builder', reqWins: 1 },
+      { id: 'champ', label: '🏆 5+ Wins', reqWins: 5 },
+      { id: 'legend', label: '👑 Arcade Legend', reqWins: 15 },
+      { id: 'creator', label: '🎨 Remix Creator', reqWins: 0 },
+      { id: 'owner', label: '👑 Owner', reqWins: 0, ownerOnly: true }
+    ];
+
+    let myAvatar = localStorage.getItem('ryan_arcade_avatar') || '🎮';
+    let myBadge = localStorage.getItem('ryan_arcade_badge') || '🆕 Rookie';
+    let myAllTimeWins = parseInt(localStorage.getItem('ryan_arcade_total_wins') || '0', 10) || 0;
+    let leaderboardMap = {};
+
+    function renderAvatarHtml(av, lg = false){
+      const cls = lg ? 'avatar-pill lg' : 'avatar-pill';
+      if(av && String(av).startsWith('data:image/')){
+        return `<span class="${cls}"><img src="${escapeHtml(av)}" alt="avatar" /></span>`;
+      }
+      return `<span class="${cls}">${escapeHtml(av || '🎮')}</span>`;
+    }
+
+    function syncProfileDisplays(){
+      document.getElementById('myHeaderName').textContent = myName;
+      document.getElementById('myHeaderBadge').textContent = myBadge;
+      document.getElementById('myHeaderAvatar').innerHTML = myAvatar.startsWith('data:image/')
+        ? `<img src="${escapeHtml(myAvatar)}" alt="avatar" />`
+        : escapeHtml(myAvatar);
+
+      document.getElementById('studioPreviewName').textContent = myName;
+      document.getElementById('studioPreviewAvatar').innerHTML = myAvatar.startsWith('data:image/')
+        ? `<img src="${escapeHtml(myAvatar)}" alt="avatar" />`
+        : escapeHtml(myAvatar);
+
+      document.getElementById('headerWinsBadge').textContent = `${myAllTimeWins}W`;
+      document.getElementById('myTotalWinsText').textContent = String(myAllTimeWins);
+      renderBadgeOptions();
+    }
+
+    function renderBadgeOptions(){
+      const sel = document.getElementById('badgeSelect');
+      if(!sel) return;
+      const available = ALL_BADGES.filter(b => (!b.ownerOnly || isOwner) && myAllTimeWins >= b.reqWins);
+      if(!available.some(b => b.label === myBadge)){
+        myBadge = available[0]?.label || '🆕 Rookie';
+        localStorage.setItem('ryan_arcade_badge', myBadge);
+      }
+      sel.innerHTML = available.map(b => `<option value="${escapeHtml(b.label)}" ${b.label === myBadge ? 'selected' : ''}>${escapeHtml(b.label)}</option>`).join('');
+    }
+
+    function selectUserBadge(val){
+      myBadge = val;
+      localStorage.setItem('ryan_arcade_badge', myBadge);
+      syncProfileDisplays();
+      pushProfileToFirebase();
+    }
+
+    function setMyAvatar(val){
+      myAvatar = val;
+      localStorage.setItem('ryan_arcade_avatar', myAvatar);
+      syncProfileDisplays();
+      pushProfileToFirebase();
+      beep(660, 0.06, 'triangle');
+    }
+
+    function initPresetEmojiGrid(){
+      const grid = document.getElementById('presetEmojiGrid');
+      if(!grid) return;
+      grid.innerHTML = PRESET_AVATARS.map(em => `<button class="emoji-opt" onclick="setMyAvatar('${em}')">${em}</button>`).join('');
+    }
+    initPresetEmojiGrid();
+
+    // Draw Canvas for Avatar
+    const drawCanvas = document.getElementById('avatarDrawCanvas');
+    const dctx = drawCanvas.getContext('2d');
+    let isDrawingAvatar = false;
+    function clearDrawCanvas(){
+      dctx.fillStyle = '#0f172a';
+      dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+    }
+    clearDrawCanvas();
+    drawCanvas.addEventListener('pointerdown', e => {
+      isDrawingAvatar = true;
+      const r = drawCanvas.getBoundingClientRect();
+      dctx.beginPath();
+      dctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+    });
+    drawCanvas.addEventListener('pointermove', e => {
+      if(!isDrawingAvatar) return;
+      const r = drawCanvas.getBoundingClientRect();
+      dctx.strokeStyle = document.getElementById('avatarDrawColor').value || '#38bdf8';
+      dctx.lineWidth = 6;
+      dctx.lineCap = 'round';
+      dctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+      dctx.stroke();
+    });
+    window.addEventListener('pointerup', () => { isDrawingAvatar = false; });
+
+    function saveDrawnAvatar(){
+      const dataUrl = drawCanvas.toDataURL('image/png');
+      setMyAvatar(dataUrl);
+    }
+
+    function handleAvatarUpload(e){
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 96; c.height = 96;
+          const ctx = c.getContext('2d');
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          ctx.drawImage(img, sx, sy, size, size, 0, 0, 96, 96);
+          setMyAvatar(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function pushProfileToFirebase(){
+      const uid = getSenderUid();
+      if(myUid){
+        fbDb.ref(`users/${myUid}`).update({ name: myName, code: myCode, avatar: myAvatar, badge: myBadge }).catch(()=>{});
+        updatePresenceGame(currentScreen);
+      }
+      fbDb.ref(`leaderboard/${uid}`).update({
+        uid,
+        name: myName,
+        avatar: myAvatar,
+        badge: myBadge,
+        wins: myAllTimeWins,
+        updatedAt: Date.now()
+      }).catch(()=>{});
+    }
+
+    function recordAllTimeWin(count = 1){
+      myAllTimeWins += count;
+      localStorage.setItem('ryan_arcade_total_wins', String(myAllTimeWins));
+      syncProfileDisplays();
+      pushProfileToFirebase();
+    }
+
+    function renderLeaderboard(){
+      const el = document.getElementById('leaderboardList');
+      if(!el) return;
+      const mySender = getSenderUid();
+      const map = { ...leaderboardMap };
+      map[mySender] = {
+        uid: mySender,
+        name: myName,
+        avatar: myAvatar,
+        badge: myBadge,
+        wins: Math.max(myAllTimeWins, map[mySender]?.wins || 0)
+      };
+      const sorted = Object.values(map).sort((a, b) => (b.wins || 0) - (a.wins || 0)).slice(0, 25);
+      el.innerHTML = sorted.length
+        ? sorted.map((p, idx) => {
+            const rankMedal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            const topCls = idx === 0 ? 'top1' : idx === 1 ? 'top2' : idx === 2 ? 'top3' : '';
+            const isMe = p.uid === mySender;
+            return `<div class="lb-row ${topCls}">
+              <div class="lb-rank">${rankMedal}</div>
+              <div class="controls-row">
+                ${renderAvatarHtml(p.avatar, false)}
+                <div>
+                  <strong>${escapeHtml(p.name || 'Player')}${isMe ? ' (You)' : ''}</strong>
+                  <span class="badge-chip">${escapeHtml(p.badge || '🆕 Rookie')}</span>
+                </div>
+              </div>
+              <div class="lb-wins">${p.wins || 0} Wins</div>
+            </div>`;
+          }).join('')
+        : '<p class="muted">No wins recorded yet—win a game to claim #1!</p>';
+    }
+
     // ---- The Streak (Daily Streak) ----
     const STREAK_KEY = 'ryan_arcade_daily_streak_v1';
     function localDayKey(offsetDays = 0){
@@ -930,10 +1274,9 @@
     renderStreakUI();
 
     const MUTATOR_CATALOG = [
+      { id: 'simon_fast', game: 'simonsays', label: 'Hyper Flash Simon', desc: 'Colors flash twice as fast!', kw: 'simon fast flash' },
       { id: 'mine_turbo', game: 'minesweeper', label: 'Extra Mine Surge', desc: 'Adds +3 bonus mines to the board.', kw: 'minesweeper extra' },
       { id: 'hol_strict', game: 'higherlower', label: 'Equal Cards Lose', desc: 'Matching rank ends your run.', kw: 'higher lower equal' },
-      { id: 'laser_hyper', game: 'laserdodge', label: 'Hyper Tunnel Surge', desc: 'Lasers rush 45% faster down the corridor.', kw: 'laser hyper fast' },
-      { id: 'laser_double', game: 'laserdodge', label: 'Twin Wave Rush', desc: 'Two laser waves approach back-to-back.', kw: 'laser double twin' },
       { id: 'cb_pierce', game: 'cowboy', label: 'Piercing Shot (2 Ammo)', desc: 'Breaks normal Shields.', kw: 'pierce shield' },
       { id: 'cb_sudden', game: 'cowboy', label: 'Sudden Death Ammo', desc: 'Start with 1 ammo.', kw: 'ammo start' },
       { id: 'cb_steal', game: 'cowboy', label: 'Ammo Steal on Hit', desc: 'Steal +1 ammo on hit.', kw: 'steal ammo' },
@@ -956,8 +1299,8 @@
 
     function applyRemixPreset(preset){
       selectedMutators.clear();
-      if(preset==='turbo'){ selectedMutators.add('laser_hyper'); selectedMutators.add('pong_orb'); selectedMutators.add('chop_cap3'); document.getElementById('remixTitleInput').value='Turbo Arcade'; }
-      if(preset==='chaos'){ ['mine_turbo','hol_strict','laser_hyper','laser_double','cb_pierce','cb_steal','pong_curve','pong_shrink','pong_orb','ttt_vanish','tow_stamina'].forEach(x=>selectedMutators.add(x)); document.getElementById('remixTitleInput').value='Chaos Remix'; }
+      if(preset==='turbo'){ selectedMutators.add('simon_fast'); selectedMutators.add('pong_orb'); selectedMutators.add('chop_cap3'); document.getElementById('remixTitleInput').value='Turbo Arcade'; }
+      if(preset==='chaos'){ ['simon_fast','mine_turbo','hol_strict','cb_pierce','cb_steal','pong_curve','pong_shrink','pong_orb','ttt_vanish','tow_stamina'].forEach(x=>selectedMutators.add(x)); document.getElementById('remixTitleInput').value='Chaos Remix'; }
       if(preset==='mind'){ selectedMutators.add('cb_sudden'); selectedMutators.add('nim_reverse'); selectedMutators.add('ttt_vanish'); document.getElementById('remixTitleInput').value='Mind Games'; }
       renderMutatorPicker();
     }
@@ -993,7 +1336,7 @@
       cbDefLimit = parseInt(document.getElementById('cowboyDeflectLimit')?.value, 10) || 2;
       document.getElementById('cbPierceBtn').style.display = 'none';
       setActiveRemixBanner();
-      if(currentScreen !== 'home' && currentScreen !== 'streak'){
+      if(currentScreen !== 'home' && currentScreen !== 'streak' && currentScreen !== 'leaderboard'){
         autoStartGame(currentScreen);
       }
     }
@@ -1004,6 +1347,7 @@
       if(game==='pong') startPongServe();
       if(game==='tow') startTow();
       if(game==='reaction') startReaction();
+      if(game==='simonsays') startSimonGame();
     }
 
     function playLocalRemix(){
@@ -1032,10 +1376,11 @@
     }
 
     const BASE_GAMES = [
+      { id:'simonsays', emoji:'🧠', title:'Simon Says', desc:'Watch and repeat the glowing 4-color sound pattern.', tags:['memory','reflex'] },
+      { id:'leaderboard', emoji:'🏆', title:'All-Time Leaderboard', desc:'See who has the most total wins across the whole arcade.', tags:['streak'] },
       { id:'minesweeper', emoji:'💣', title:'Minesweeper', desc:'Clear safe tiles, flag mines, and build wins.', tags:['puzzle','strategy'] },
       { id:'higherlower', emoji:'🃏', title:'Higher or Lower', desc:'Predict if the next card is higher or lower.', tags:['hand','reflex'] },
       { id:'streak', emoji:'🔥', title:'The Streak', desc:'Daily check-in streak tracker with best record.', tags:['streak'] },
-      { id:'laserdodge', emoji:'🚨', title:'Laser Dodge (Standing POV)', desc:'First-person laser-maze beams! Duck, jump/step over, and sidestep glowing lines.', tags:['action','reflex','2p'] },
       { id:'cowboy', emoji:'🤠', title:'Cowboy', desc:'Reload, Shoot, Shield, Deflector + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'chopsticks', emoji:'🥢', title:'Chopsticks', desc:'Chill/Smart/Pro AI, 2-hand revive split + Online 2P.', tags:['hand','strategy','2p'] },
       { id:'nim', emoji:'🔢', title:'Nim', desc:'Take 1–3 sticks + Online 2P.', tags:['strategy','2p'] },
@@ -1055,7 +1400,7 @@
       const items=[
         ...BASE_GAMES,
         ...publishedRemixes
-          .filter(r => r && r.baseGame)
+          .filter(r => r && r.baseGame && r.baseGame !== 'laserdodge')
           .map(r=>({
             id:r.baseGame,
             emoji:'🌟',
@@ -1115,18 +1460,19 @@
       }
       document.getElementById('cbPierceBtn').style.display=activeMutators.has('cb_pierce')?'inline-block':'none';
       if(id==='streak'){ showScreen('streak'); renderStreakUI(); return; }
+      if(id==='leaderboard'){ showScreen('leaderboard'); renderLeaderboard(); return; }
       autoStartGame(id);
     }
 
-    const winGoals={minesweeper:3,higherlower:3,laserdodge:3,cowboy:5,chopsticks:5,nim:5,reaction:5,rps:5,ttt:5,pong:7,tow:5};
-    const matchLocked={minesweeper:false,higherlower:false,laserdodge:false,cowboy:false,chopsticks:false,nim:false,reaction:false,rps:false,ttt:false,pong:false,tow:false};
+    const winGoals={simonsays:3,minesweeper:3,higherlower:3,cowboy:5,chopsticks:5,nim:5,reaction:5,rps:5,ttt:5,pong:7,tow:5};
+    const matchLocked={simonsays:false,minesweeper:false,higherlower:false,cowboy:false,chopsticks:false,nim:false,reaction:false,rps:false,ttt:false,pong:false,tow:false};
     let currentScreen='home';
 
     function updateGoalNeedPill(g){
       const pill = document.getElementById(`${g}GoalNeed`);
       if(!pill) return;
       const goal = winGoals[g];
-      const cur = g==='minesweeper'?mineW1:g==='higherlower'?holW1:g==='laserdodge'?laserW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
+      const cur = g==='simonsays'?simonW1:g==='minesweeper'?mineW1:g==='higherlower'?holW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
       const rem = Math.max(0, goal - cur);
       pill.textContent = matchLocked[g] ? '🔒 Match Locked' : (rem === 0 ? '🏆 Goal Reached' : `Need ${rem} more to win (${cur}/${goal})`);
     }
@@ -1159,7 +1505,7 @@
       syncHomeBtnState();
       updatePresenceGame(id);
       if(id==='streak') renderStreakUI();
-      if(id==='laserdodge') resetLaserRound(false);
+      if(id==='leaderboard') renderLeaderboard();
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
     }
 
@@ -1196,6 +1542,7 @@
       document.getElementById('lockOwnerBtn').style.display = 'none';
       document.getElementById('ownerPinInput').value = '';
       closeOwnerSecretModal();
+      syncProfileDisplays();
       renderGameCatalog();
       renderGlobalChat();
       renderOwnerChat();
@@ -1221,14 +1568,17 @@
         t.textContent = isLoss ? `💀 ${w} beat you! Match locked (no restart).` : `🏆 ${w} won the match (First to ${winGoals[g]})! Match locked.`;
         b.classList.add('show');
       }
-      if(!isLoss) recordDailyStreakCredit();
+      if(!isLoss){
+        recordDailyStreakCredit();
+        recordAllTimeWin(1);
+      }
       updateGoalNeedPill(g);
     }
     function checkMatchWin(g){
       const goal=winGoals[g];
+      if(g==='simonsays'&&simonW1>=goal)showWinBanner(g,'Player 1',false);
       if(g==='minesweeper'&&mineW1>=goal)showWinBanner(g,'Player 1',false);
       if(g==='higherlower'&&holW1>=goal)showWinBanner(g,'Player 1',false);
-      if(g==='laserdodge'&&(laserW1>=goal||laserW2>=goal))showWinBanner(g,laserW1>=goal?'Player 1':(laserMode==='ai'?'AI Runner':'Player 2'),laserW2>=goal);
       if(g==='cowboy'&&(cbS1>=goal||cbS2>=goal))showWinBanner(g,cbS1>=goal?'Player 1':(cbMode==='ai'?'AI Cowboy':'Player 2'),cbS2>=goal);
       if(g==='chopsticks'&&(chopS1>=goal||chopS2>=goal))showWinBanner(g,chopS1>=goal?'Player 1':(chopMode==='ai'?'AI':'Player 2'),chopS2>=goal);
       if(g==='nim'&&(nimS1>=goal||nimS2>=goal))showWinBanner(g,nimS1>=goal?'Player 1':'AI/P2',nimS2>=goal);
@@ -1240,9 +1590,9 @@
     }
     function restartMatch(g){
       matchLocked[g]=false; const b=document.getElementById(`${g}WinBanner`); if(b)b.classList.remove('show');
+      if(g==='simonsays'){simonW1=0;document.getElementById('simonW1').textContent='0';resetSimonState();}
       if(g==='minesweeper'){mineW1=0;document.getElementById('mineW1').textContent='0';resetMinesweeper();}
       if(g==='higherlower'){holW1=0;document.getElementById('holW1').textContent='0';resetHigherLower();}
-      if(g==='laserdodge'){laserW1=laserW2=0;document.getElementById('laserW1').textContent=document.getElementById('laserW2').textContent='0';resetLaserRound(true);}
       if(g==='cowboy'){cbS1=cbS2=0;document.getElementById('cowboyS1').textContent=document.getElementById('cowboyS2').textContent='0';resetCowboyRound();}
       if(g==='chopsticks'){chopS1=chopS2=0;document.getElementById('chopS1').textContent=document.getElementById('chopS2').textContent='0';resetChopsticks();}
       if(g==='nim'){nimS1=nimS2=0;document.getElementById('nimS1').textContent=document.getElementById('nimS2').textContent='0';resetNim();}
@@ -1252,6 +1602,80 @@
       if(g==='pong'){pongS1=pongS2=0;p1.h=p2.h=padH;rallies=0;document.getElementById('pongS1').textContent=document.getElementById('pongS2').textContent='0';startPongServe();}
       if(g==='tow'){towW1=towW2=towPos=0;towActive=false;document.getElementById('towW1').textContent=document.getElementById('towW2').textContent='0';document.getElementById('towRig').setAttribute('transform','translate(0,0)');updateTowCrewLean(0);}
       updateGoalNeedPill(g);
+    }
+
+    // ---- Simon Says ----
+    const SIMON_FREQS = [329.63, 261.63, 220.00, 164.81];
+    let simonSeq = [], simonUserIdx = 0, simonPlayingBack = false, simonW1 = 0;
+
+    function resetSimonState(){
+      simonSeq = [];
+      simonUserIdx = 0;
+      simonPlayingBack = false;
+      document.getElementById('simonStep').textContent = '0';
+      document.getElementById('simonStatus').textContent = 'Tap Start / Reset Sequence to begin!';
+    }
+
+    function flashSimonPad(idx, ms = 320){
+      const pad = document.getElementById(`simonPad${idx}`);
+      if(!pad) return;
+      pad.classList.add('lit');
+      beep(SIMON_FREQS[idx], ms / 1000, 'triangle');
+      setTimeout(() => pad.classList.remove('lit'), ms);
+    }
+
+    async function playSimonSequence(){
+      simonPlayingBack = true;
+      simonUserIdx = 0;
+      document.getElementById('simonStep').textContent = String(simonSeq.length);
+      document.getElementById('simonStatus').textContent = `Watch closely... (Step ${simonSeq.length}/6)`;
+      const speed = activeMutators.has('simon_fast') ? 260 : 520;
+      const flashDur = activeMutators.has('simon_fast') ? 160 : 320;
+      await new Promise(r => setTimeout(r, 400));
+      for(const padIdx of simonSeq){
+        if(currentScreen !== 'simonsays' || matchLocked.simonsays){ simonPlayingBack = false; return; }
+        flashSimonPad(padIdx, flashDur);
+        await new Promise(r => setTimeout(r, speed));
+      }
+      simonPlayingBack = false;
+      document.getElementById('simonStatus').textContent = `Your turn! Repeat all ${simonSeq.length} colors.`;
+    }
+
+    function startSimonGame(){
+      if(matchLocked.simonsays) return;
+      simonSeq = [Math.floor(Math.random() * 4)];
+      playSimonSequence();
+    }
+
+    function pressSimonPad(idx){
+      if(matchLocked.simonsays || simonPlayingBack || !simonSeq.length) return;
+      flashSimonPad(idx, 200);
+      if(idx !== simonSeq[simonUserIdx]){
+        beep(150, 0.25, 'sawtooth');
+        document.getElementById('simonStatus').textContent = '❌ Wrong color! Tap Start / Reset Sequence to try again.';
+        simonSeq = [];
+        document.getElementById('simonStep').textContent = '0';
+        return;
+      }
+      simonUserIdx++;
+      if(simonUserIdx === simonSeq.length){
+        if(simonSeq.length >= 6){
+          simonW1++;
+          document.getElementById('simonW1').textContent = simonW1;
+          document.getElementById('simonStatus').textContent = '🎉 6-step sequence mastered! +1 Win!';
+          recordDailyStreakCredit();
+          recordAllTimeWin(1);
+          updateGoalNeedPill('simonsays');
+          checkMatchWin('simonsays');
+          if(!matchLocked.simonsays){
+            simonSeq = [Math.floor(Math.random() * 4)];
+            setTimeout(playSimonSequence, 700);
+          }
+        } else {
+          simonSeq.push(Math.floor(Math.random() * 4));
+          setTimeout(playSimonSequence, 500);
+        }
+      }
     }
 
     // ---- Minesweeper ----
@@ -1322,6 +1746,7 @@
         document.getElementById('mineW1').textContent = mineW1;
         document.getElementById('mineStatus').textContent = '🎉 Board cleared! +1 Win';
         recordDailyStreakCredit();
+        recordAllTimeWin(1);
         updateGoalNeedPill('minesweeper');
         checkMatchWin('minesweeper');
       }
@@ -1383,6 +1808,7 @@
           document.getElementById('holW1').textContent = holW1;
           document.getElementById('holStatus').textContent = `🏆 5-card run! +1 Win (drew ${rankLabel(next.rank)}${next.suit.s})`;
           recordDailyStreakCredit();
+          recordAllTimeWin(1);
           updateGoalNeedPill('higherlower');
           checkMatchWin('higherlower');
           holRun = 0;
@@ -1404,7 +1830,7 @@
       }
     }
 
-    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Timed Bans + Chats + Random Matchmaking ----
+    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Timed Bans + Chats + Leaderboard ----
     const firebaseConfig={apiKey:"AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",authDomain:"ryans-game-arcade.firebaseapp.com",databaseURL:"https://ryans-game-arcade-default-rtdb.firebaseio.com",projectId:"ryans-game-arcade",storageBucket:"ryans-game-arcade.firebasestorage.app",messagingSenderId:"205624291825",appId:"1:205624291825:web:5bbd72ef944354e8b95450"};
     firebase.initializeApp(firebaseConfig);
     const fbAuth=firebase.auth(), fbDb=firebase.database();
@@ -1413,6 +1839,8 @@
     let myName=localStorage.getItem('ryan_arcade_name')||('Player'+Math.floor(100+Math.random()*899));
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
     let globalChatMsgs=[], ownerReportMsgs=[];
+
+    syncProfileDisplays();
 
     function getSenderUid(){
       if(myUid) return myUid;
@@ -1474,6 +1902,7 @@
         ownerAttached=true;
         fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});
       }
+      syncProfileDisplays();
       renderGameCatalog();
       renderGlobalChat();
       renderOwnerChat();
@@ -1601,7 +2030,8 @@
       el.innerHTML=globalChatMsgs.length
         ? globalChatMsgs.map(m=>{
             const uidBtn = (isOwner && m.uid) ? `<button class="btn tiny dark" onclick="document.getElementById('banTargetUidInput').value='${escapeHtml(m.uid)}'">UID</button>` : '';
-            return `<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${uidBtn}</div>`;
+            const badgeHtml = m.badge ? `<span class="badge-chip">${escapeHtml(m.badge)}</span>` : '';
+            return `<div class="chat-msg"><span>${renderAvatarHtml(m.avatar)} <strong>${escapeHtml(m.name)}</strong> ${badgeHtml}: ${escapeHtml(m.text)}</span>${uidBtn}</div>`;
           }).join('')
         : '<p class="muted" style="margin:auto;">No messages yet. Say hi!</p>';
       el.scrollTop=el.scrollHeight;
@@ -1613,7 +2043,7 @@
       const mySender = getSenderUid();
       const msgs=ownerReportMsgs.filter(m=>isOwner || m.uid===mySender);
       log.innerHTML=msgs.length
-        ? msgs.map(m=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span></div>`).join('')
+        ? msgs.map(m=>`<div class="chat-msg"><span>${renderAvatarHtml(m.avatar)} <strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span></div>`).join('')
         : '<p class="muted" style="margin:auto;">No reports sent yet.</p>';
       log.scrollTop=log.scrollHeight;
     }
@@ -1624,7 +2054,7 @@
       const txt=(inp.value||'').trim();
       if(!txt) return;
       const senderUid = getSenderUid();
-      fbDb.ref('globalChat').push({uid:senderUid,name:myName,text:txt.slice(0,160),ts:Date.now()})
+      fbDb.ref('globalChat').push({uid:senderUid,name:myName,avatar:myAvatar,badge:myBadge,text:txt.slice(0,160),ts:Date.now()})
         .then(()=>{ inp.value=''; })
         .catch(err=>alert('Chat error (check Firebase Rules): '+err.message));
     }
@@ -1634,7 +2064,7 @@
       const txt=(inp.value||'').trim();
       if(!txt) return;
       const senderUid = getSenderUid();
-      const msg={uid:senderUid,name:myName,text:txt.slice(0,200),ts:Date.now()};
+      const msg={uid:senderUid,name:myName,avatar:myAvatar,badge:myBadge,text:txt.slice(0,200),ts:Date.now()};
       fbDb.ref('ownerReports').push(msg)
         .then(()=>{ inp.value=''; })
         .catch(err=>alert('Report error (check Firebase Rules): '+err.message));
@@ -1661,25 +2091,38 @@
 
     attachChatListeners();
 
-    function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'laserdodge':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
+    function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'cowboy':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
     function leaveOnlineMatch(){activeMatch=null;document.getElementById('leaveMatchBtn').style.display='none';if(chopRoomRef){chopRoomRef.off();chopRoomRef=null;}renderChop('Left online match.');}
     function copyFriendCode(){if(myCode){navigator.clipboard?.writeText(myCode);alert(`Copied: ${myCode}`);}}
-    function saveDisplayName(){const v=(document.getElementById('nameInput').value||'').trim();if(!v)return;myName=v.slice(0,16);localStorage.setItem('ryan_arcade_name',myName);if(myUid)fbDb.ref(`users/${myUid}/name`).set(myName);}
-    function updatePresenceGame(id){if(!myUid)return;const p=fbDb.ref(`presence/${myUid}`);p.set({uid:myUid,code:myCode,name:myName,game:id,online:true});p.onDisconnect().remove();}
-    function sendFriendRequest(){const c=(document.getElementById('addFriendInput').value||'').trim().toUpperCase();if(!c||!myUid||c===myCode)return;fbDb.ref(`codes/${c}`).once('value',s=>{const t=s.val();if(!t)return alert('Code not found.');fbDb.ref(`friendRequests/${t}/${myUid}`).set({fromUid:myUid,fromCode:myCode,fromName:myName});alert('Sent!');});}
+    function saveDisplayName(){const v=(document.getElementById('nameInput').value||'').trim();if(!v)return;myName=v.slice(0,16);localStorage.setItem('ryan_arcade_name',myName);syncProfileDisplays();pushProfileToFirebase();}
+    function updatePresenceGame(id){if(!myUid)return;const p=fbDb.ref(`presence/${myUid}`);p.set({uid:myUid,code:myCode,name:myName,avatar:myAvatar,badge:myBadge,game:id,online:true});p.onDisconnect().remove();}
+    function sendFriendRequest(){const c=(document.getElementById('addFriendInput').value||'').trim().toUpperCase();if(!c||!myUid||c===myCode)return;fbDb.ref(`codes/${c}`).once('value',s=>{const t=s.val();if(!t)return alert('Code not found.');fbDb.ref(`friendRequests/${t}/${myUid}`).set({fromUid:myUid,fromCode:myCode,fromName:myName,fromAvatar:myAvatar});alert('Sent!');});}
     function acceptFriendRequest(u,n,c){fbDb.ref(`friends/${myUid}/${u}`).set({uid:u,name:n,code:c});fbDb.ref(`friends/${u}/${myUid}`).set({uid:myUid,name:myName,code:myCode});fbDb.ref(`friendRequests/${myUid}/${u}`).remove();}
     function declineFriendRequest(u){fbDb.ref(`friendRequests/${myUid}/${u}`).remove();}
     function sendGameInvite(u,g){const r=`room_${myUid.slice(0,6)}_${u.slice(0,6)}_${Date.now()}`;fbDb.ref(`invites/${u}`).set({fromUid:myUid,fromName:myName,game:g,roomId:r,createdAt:Date.now()});activeMatch={roomId:r,game:g,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(g);}
     function acceptInvite(){if(!pendingInvite)return;const i=pendingInvite;pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');fbDb.ref(`invites/${myUid}`).remove();activeMatch={roomId:i.roomId,game:i.game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(i.game);}
     function declineInvite(){pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');if(myUid)fbDb.ref(`invites/${myUid}`).remove();}
     function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-    function inviteButtonsHtml(u){return`<div class="invite-btns"><button class="btn tiny" onclick="sendGameInvite('${u}','laserdodge')">🚨 Laser</button><button class="btn tiny" onclick="sendGameInvite('${u}','cowboy')">🤠 Cowboy</button><button class="btn tiny" onclick="sendGameInvite('${u}','chopsticks')">🥢 Chop</button><button class="btn tiny" onclick="sendGameInvite('${u}','pong')">🏓 Pong</button></div>`;}
-    function renderOnlineUI(){const players=Object.values(onlinePlayersMap);document.getElementById('onlineCountText').textContent=`(${players.length} online)`;document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';const friends=Object.values(friendsMap);document.getElementById('friendsList').innerHTML=friends.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong></div>${onlinePlayersMap[f.uid]?inviteButtonsHtml(f.uid):''}</div>`).join('')||'<p class="muted">None.</p>';}
+    function inviteButtonsHtml(u){return`<div class="invite-btns"><button class="btn tiny" onclick="sendGameInvite('${u}','cowboy')">🤠 Cowboy</button><button class="btn tiny" onclick="sendGameInvite('${u}','chopsticks')">🥢 Chop</button><button class="btn tiny" onclick="sendGameInvite('${u}','pong')">🏓 Pong</button><button class="btn tiny" onclick="sendGameInvite('${u}','ttt')">❌ TTT</button></div>`;}
+    function renderOnlineUI(){
+      const players=Object.values(onlinePlayersMap);
+      document.getElementById('onlineCountText').textContent=`(${players.length} online)`;
+      document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div>${renderAvatarHtml(p.avatar)} <strong>${escapeHtml(p.name)}</strong> <span class="badge-chip">${escapeHtml(p.badge || '🆕 Rookie')}</span> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';
+      const friends=Object.values(friendsMap);
+      document.getElementById('friendsList').innerHTML=friends.map(f=>{
+        const live = onlinePlayersMap[f.uid];
+        return `<div class="roster-item"><div>${renderAvatarHtml(live?.avatar)} <strong>${escapeHtml(f.name)}</strong></div>${live?inviteButtonsHtml(f.uid):'<span class="muted">Offline</span>'}</div>`;
+      }).join('')||'<p class="muted">None.</p>';
+    }
 
     document.getElementById('nameInput').value=myName;
     fbDb.ref('publishedRemixes').on('value',s=>{
       publishedRemixes = Object.entries(s.val() || {}).map(([key, val]) => ({ ...val, _key: key }));
       renderGameCatalog();
+    });
+    fbDb.ref('leaderboard').on('value', s => {
+      leaderboardMap = s.val() || {};
+      renderLeaderboard();
     });
     fbAuth.signInAnonymously().then(async cred=>{
       myUid=cred.user.uid;
@@ -1695,167 +2138,24 @@
         document.getElementById('globalChatSendBtn').disabled=isChatBannedNow();
         if(isGameBannedNow()&&currentScreen!=='home')showScreen('home');
       });
-      fbDb.ref(`users/${myUid}/code`).once('value',s=>{myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode});fbDb.ref(`codes/${myCode}`).set(myUid);document.getElementById('myFriendCode').textContent=myCode;updatePresenceGame(currentScreen);});
+      fbDb.ref(`users/${myUid}/code`).once('value',s=>{
+        myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();
+        fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode,avatar:myAvatar,badge:myBadge});
+        fbDb.ref(`codes/${myCode}`).set(myUid);
+        document.getElementById('myFriendCode').textContent=myCode;
+        pushProfileToFirebase();
+        updatePresenceGame(currentScreen);
+      });
       fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});
       fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});
-      fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div><strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});
+      fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div>${renderAvatarHtml(r.fromAvatar)} <strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});
       fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});
     }).catch(async err=>{
-      document.getElementById('onlineStatusText').textContent='Auth off (DB chat active)';
+      document.getElementById('onlineStatusText').textContent='Auth off (DB active)';
       console.warn('Anonymous auth unavailable:', err);
       await restoreOwnerSession();
       renderOwnerChat();
     });
-
-    // ---- First-Person Standing POV Laser Dodge ----
-    const laserCanvas = document.getElementById('laserCanvas');
-    const lctx = laserCanvas.getContext('2d');
-    const LW = laserCanvas.width, LH = laserCanvas.height;
-    const WAVES_PER_ROUND = 8;
-    let laserMode = 'ai', laserW1 = 0, laserW2 = 0, laserCash = 0, laserDoubleCash = false;
-    let laserWaves = [];
-
-    function makeRunner(){ return { lane: 1, stance: 'stand', stanceTimer: 0, shield: false, slowmo: 0, wavesDodged: 0, hitFlash: 0 }; }
-    let runner1 = makeRunner(), runner2 = makeRunner();
-
-    function spawnLaserWave(startZ = 1.0){
-      const patterns = [
-        { type: 'high_lines', safeLane: 1, beams: [0.22, 0.34, 0.46] },
-        { type: 'low_lines',  safeLane: 1, beams: [0.76, 0.86, 0.94] },
-        { type: 'cross_x',    safeLane: 1, beams: [0.30, 0.78] },
-        { type: 'lane_beams', safeLane: Math.floor(Math.random() * 3), beams: [0.5] }
-      ];
-      const pick = patterns[Math.floor(Math.random() * patterns.length)];
-      return { z: startZ, type: pick.type, safeLane: pick.safeLane, beams: pick.beams };
-    }
-
-    function resetLaserRound(resetMoney = false){
-      if(resetMoney){ laserCash = 0; laserDoubleCash = false; }
-      const keepShield = runner1.shield;
-      runner1 = makeRunner(); runner1.shield = keepShield;
-      runner2 = makeRunner();
-      laserWaves = [spawnLaserWave(1.0)];
-      if(activeMutators.has('laser_double')) laserWaves.push(spawnLaserWave(1.48));
-      syncLaserCash();
-    }
-    function toggleLaserMode(){ laserMode = laserMode === 'ai' ? '2p' : 'ai'; document.getElementById('laserModeBtn').textContent = laserMode === 'ai' ? 'Mode: vs. AI' : 'Mode: 2P (WASD vs Arrows)'; document.getElementById('laserL2').textContent = laserMode === 'ai' ? 'AI Wins' : 'P2 Wins'; resetLaserRound(false); }
-    function toggleLaserShop(){ document.getElementById('laserShop').classList.toggle('show'); }
-    function syncLaserCash(){ document.getElementById('laserCashText').textContent = laserCash; }
-    function buyLaserPerk(perk, cost){
-      if(laserCash < cost) return alert('Not enough cash! Dodge more laser waves first.');
-      if(perk === 'shield' && runner1.shield) return alert('Phase Shield is already active.');
-      if(perk === 'doublecash' && laserDoubleCash) return alert('2x Cash Chip already installed.');
-      laserCash -= cost;
-      if(perk === 'shield') runner1.shield = true;
-      if(perk === 'slowmo') runner1.slowmo = 360;
-      if(perk === 'doublecash') laserDoubleCash = true;
-      syncLaserCash(); beep(660, 0.09, 'triangle');
-    }
-    function laserAction(playerNum, action){
-      if(currentScreen !== 'laserdodge' || matchLocked.laserdodge) return;
-      const r = playerNum === 1 ? runner1 : runner2;
-      if(action === 'left') r.lane = Math.max(0, r.lane - 1);
-      if(action === 'right') r.lane = Math.min(2, r.lane + 1);
-      if(action === 'jump'){ r.stance = 'jump'; r.stanceTimer = 42; beep(520, 0.06, 'sine'); }
-      if(action === 'duck'){ r.stance = 'duck'; r.stanceTimer = 42; beep(320, 0.06, 'sine'); }
-    }
-    function checkWaveCollision(runner, wave){
-      if(wave.type === 'high_lines') return runner.stance !== 'duck';
-      if(wave.type === 'low_lines')  return runner.stance !== 'jump';
-      if(wave.type === 'cross_x')    return runner.stance === 'stand';
-      return runner.lane !== wave.safeLane;
-    }
-    function awardLaserRound(winner){
-      if(winner === 1){ laserW1++; document.getElementById('laserW1').textContent = laserW1; beep(740, 0.14, 'triangle'); }
-      else { laserW2++; document.getElementById('laserW2').textContent = laserW2; beep(200, 0.18, 'sawtooth'); }
-      updateGoalNeedPill('laserdodge'); checkMatchWin('laserdodge');
-      if(!matchLocked.laserdodge) resetLaserRound(false);
-    }
-    function drawTunnelViewport(vx, vw, runner, label){
-      const cx = vx + vw / 2;
-      const walkBob = Math.sin(performance.now() * 0.008) * (runner.stance === 'stand' ? 4 : 1.5);
-      const eyeOffset = runner.stance === 'duck' ? 68 : (runner.stance === 'jump' ? -34 : 0);
-      const cy = LH * 0.5 + walkBob + eyeOffset;
-      lctx.save(); lctx.beginPath(); lctx.rect(vx, 0, vw, LH); lctx.clip();
-      lctx.fillStyle = '#060913'; lctx.fillRect(vx, 0, vw, LH);
-      const outerW = vw * 0.96, outerH = LH * 0.94, innerW = vw * 0.14, innerH = LH * 0.14;
-      lctx.strokeStyle = 'rgba(148, 163, 184, 0.18)'; lctx.lineWidth = 1.5;
-      for(const sx of [-1, 1]) for(const sy of [-1, 1]){
-        lctx.beginPath(); lctx.moveTo(cx + sx * innerW/2, cy + sy * innerH/2); lctx.lineTo(cx + sx * outerW/2, cy + sy * outerH/2); lctx.stroke();
-      }
-      const sorted = [...laserWaves].sort((a, b) => b.z - a.z);
-      for(const w of sorted){
-        if(w.z > 1.05) continue;
-        const depth = Math.pow(1 - Math.max(0, w.z), 1.6);
-        const rw = vw * (0.16 + depth * 0.80), rh = LH * (0.16 + depth * 0.80);
-        const left = cx - rw / 2, right = cx + rw / 2, top = cy - rh / 2;
-        lctx.save(); lctx.lineCap = 'round'; lctx.shadowBlur = 14; lctx.globalAlpha = Math.min(1, 0.25 + depth * 0.75);
-        if(w.type === 'high_lines' || w.type === 'low_lines'){
-          const color = w.type === 'high_lines' ? '#ff2a55' : '#22d3ee';
-          lctx.strokeStyle = color; lctx.shadowColor = color; lctx.lineWidth = Math.max(2, depth * 6);
-          for(const frac of w.beams){
-            const y = top + rh * frac;
-            lctx.beginPath(); lctx.moveTo(left, y); lctx.lineTo(right, y); lctx.stroke();
-          }
-        } else if(w.type === 'cross_x'){
-          lctx.strokeStyle = '#f97316'; lctx.shadowColor = '#f97316'; lctx.lineWidth = Math.max(2, depth * 5);
-          lctx.beginPath(); lctx.moveTo(left, top + rh * 0.25); lctx.lineTo(right, top + rh * 0.85); lctx.moveTo(right, top + rh * 0.25); lctx.lineTo(left, top + rh * 0.85); lctx.stroke();
-        } else {
-          const laneW = rw / 3;
-          lctx.strokeStyle = '#facc15'; lctx.shadowColor = '#facc15'; lctx.lineWidth = Math.max(2, depth * 5);
-          for(let lane = 0; lane < 3; lane++){
-            if(lane === w.safeLane) continue;
-            const lx = left + lane * laneW + laneW / 2;
-            lctx.beginPath(); lctx.moveTo(lx, top); lctx.lineTo(lx, top + rh); lctx.stroke();
-          }
-        }
-        lctx.restore();
-      }
-      lctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; lctx.fillRect(vx + 14, 14, 230, 44);
-      lctx.fillStyle = '#f8fafc'; lctx.font = 'bold 13px system-ui'; lctx.fillText(`${label} • Waves ${runner.wavesDodged}/${WAVES_PER_ROUND}`, vx + 24, 33);
-      lctx.fillStyle = '#cbd5e1'; lctx.font = '12px system-ui'; lctx.fillText(`POV: ${runner.stance.toUpperCase()}${runner.shield ? ' • SHIELD' : ''}`, vx + 24, 50);
-      lctx.restore();
-    }
-    function updateLaserDodge(){
-      if(currentScreen === 'laserdodge' && !matchLocked.laserdodge){
-        const preset = document.getElementById('laserSpeedSelect')?.value || 'slow';
-        let baseSpeed = preset === 'slow' ? 0.0052 : (preset === 'normal' ? 0.0082 : 0.0115);
-        if(activeMutators.has('laser_hyper')) baseSpeed *= 1.45;
-        if(runner1.slowmo > 0){ baseSpeed *= 0.55; runner1.slowmo--; }
-        [runner1, runner2].forEach(r => { if(r.stanceTimer > 0){ r.stanceTimer--; if(r.stanceTimer === 0) r.stance = 'stand'; } if(r.hitFlash > 0) r.hitFlash--; });
-        if(laserMode === 'ai'){
-          const nearest = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, null);
-          if(nearest && nearest.z < 0.34 && nearest.z > 0.14){
-            if(nearest.type === 'high_lines' && runner2.stance !== 'duck') laserAction(2, 'duck');
-            if(nearest.type === 'low_lines' && runner2.stance !== 'jump') laserAction(2, 'jump');
-            if(nearest.type === 'cross_x' && runner2.stance === 'stand') laserAction(2, 'duck');
-            if(nearest.type === 'lane_beams' && runner2.lane !== nearest.safeLane) runner2.lane += runner2.lane < nearest.safeLane ? 1 : -1;
-          }
-        }
-        for(const w of laserWaves){
-          w.z -= baseSpeed;
-          if(w.z <= 0.06){
-            const hit1 = checkWaveCollision(runner1, w), hit2 = checkWaveCollision(runner2, w);
-            if(hit1){ if(runner1.shield){ runner1.shield = false; runner1.hitFlash = 14; beep(420, 0.09, 'square'); } else { awardLaserRound(2); break; } }
-            if(hit2){ awardLaserRound(1); break; }
-            runner1.wavesDodged++; runner2.wavesDodged++;
-            laserCash += laserDoubleCash ? 50 : 25; syncLaserCash(); beep(580, 0.05, 'sine');
-            if(runner1.wavesDodged >= WAVES_PER_ROUND){ awardLaserRound(1); break; }
-            const next = spawnLaserWave(1.0);
-            w.z = next.z; w.type = next.type; w.safeLane = next.safeLane; w.beams = next.beams;
-          }
-        }
-        const laneNames = ['Left', 'Center', 'Right'];
-        const nextWave = laserWaves.reduce((best, w) => (!best || w.z < best.z) ? w : best, laserWaves[0]);
-        const cue = nextWave?.type === 'high_lines' ? 'RED BEAMS → DUCK!' : (nextWave?.type === 'low_lines' ? 'CYAN LINES → JUMP / STEP!' : (nextWave?.type === 'cross_x' ? 'ORANGE X-BEAMS → DUCK OR JUMP!' : `YELLOW CURTAIN → GO ${laneNames[nextWave?.safeLane ?? 1].toUpperCase()}!`));
-        document.getElementById('laserStatus').textContent = `${cue} | P1: ${laneNames[runner1.lane]} (${runner1.stance}) • Waves ${runner1.wavesDodged}/${WAVES_PER_ROUND} • Cash $${laserCash}`;
-      }
-      lctx.fillStyle = '#050814'; lctx.fillRect(0, 0, LW, LH);
-      drawTunnelViewport(0, LW / 2 - 3, runner1, 'P1 POV');
-      drawTunnelViewport(LW / 2 + 3, LW / 2 - 3, runner2, laserMode === 'ai' ? 'AI POV' : 'P2 POV');
-      requestAnimationFrame(updateLaserDodge);
-    }
-    requestAnimationFrame(updateLaserDodge);
 
     // ---- Cowboy ----
     let cbMode='ai',cbS1=0,cbS2=0,cbAmmo1=0,cbAmmo2=0,cbDef1=2,cbDef2=2,cbPendingP1Move=null;
@@ -1933,25 +2233,18 @@
       const isTyping=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
       if(!isTyping&&currentScreen!=='home'&&SCROLL_KEYS.has(e.code))e.preventDefault();
       keys[e.code]=true;
-      if(!isTyping&&currentScreen==='laserdodge'&&!e.repeat){
-        if(e.code==='KeyA') laserAction(1,'left');
-        if(e.code==='KeyD') laserAction(1,'right');
-        if(e.code==='KeyW'||e.code==='Space') laserAction(1,'jump');
-        if(e.code==='KeyS') laserAction(1,'duck');
-        if(e.code==='KeyB') toggleLaserShop();
-        if(laserMode==='2p'){
-          if(e.code==='ArrowLeft') laserAction(2,'left');
-          if(e.code==='ArrowRight') laserAction(2,'right');
-          if(e.code==='ArrowUp') laserAction(2,'jump');
-          if(e.code==='ArrowDown') laserAction(2,'duck');
-        }
+      if(!isTyping&&currentScreen==='simonsays'&&!e.repeat){
+        if(e.code==='Digit1') pressSimonPad(0);
+        if(e.code==='Digit2') pressSimonPad(1);
+        if(e.code==='Digit3') pressSimonPad(2);
+        if(e.code==='Digit4') pressSimonPad(3);
       }
       if(!isTyping&&currentScreen==='reaction'&&!e.repeat&&(e.code==='Space'||e.code==='KeyA'||e.code==='KeyL'))handleReactionKey(1);
       if(!isTyping&&currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}
     });
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
-    syncHomeBtnState();renderGameCatalog();resetMinesweeper();resetHigherLower();resetLaserRound(true);renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
+    syncHomeBtnState();renderGameCatalog();renderLeaderboard();resetSimonState();resetMinesweeper();resetHigherLower();renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
     Object.keys(winGoals).forEach(updateGoalNeedPill);
   </script>
 </body>
