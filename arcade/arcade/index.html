@@ -394,7 +394,7 @@
         </div>
       </div>
       <p class="muted" style="margin:6px 0 10px;">
-        Step 1: Enter your 5-digit PIN here to activate <strong>👑 Owner Mode</strong> (shown in the top-left status bar). Step 2: Once <strong>👑 Owner Mode</strong> is active, triple-click <strong>🏠 Home</strong> anytime to open the <strong>Master Owner Control</strong> modal.
+        Step 1: Enter your 5-digit PIN here to activate <strong>👑 Owner Mode</strong> (shows <strong>🗑️ Delete</strong> on approved remix cards). Step 2: Triple-click <strong>🏠 Home</strong> anytime to open the <strong>Master Owner Control</strong> modal.
       </p>
 
       <div class="preset-bar">
@@ -811,6 +811,10 @@
       </div>
       <div id="masterControlBody" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card" style="padding:14px;">
+          <h4 style="margin:0 0 8px;">🌟 Published Remixes</h4>
+          <div id="modalPublishedRemixesList"><p class="muted">No published remixes.</p></div>
+        </div>
+        <div class="card" style="padding:14px;">
           <h4 style="margin:0 0 8px;">🚫 Timed &amp; Permanent Bans</h4>
           <div class="controls-row">
             <input id="modalBanUidInput" class="goal-input" style="width:200px;" placeholder="Target UID" />
@@ -1064,8 +1068,33 @@
 
       document.getElementById('catalogGrid').innerHTML=items.map(i=>{
         const encodedRemix = i.remixData ? `'${encodeURIComponent(JSON.stringify(i.remixData))}'` : 'null';
-        return `<div class="card game-card" onclick="openGame('${escapeHtml(i.id)}',${encodedRemix})"><div class="game-emoji">${i.emoji}</div><h2 class="game-title">${escapeHtml(i.title)}</h2><p class="game-desc">${escapeHtml(i.desc)}</p><div class="tag-row">${recommendedIds.has(i.id)?'<span class="tag rec">✨ For You</span>':''}${i.remixData?'<span class="tag remix">Approved</span>':''}${i.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>`;
+        const delBtn = (isOwner && i.remixData && i.remixData._key)
+          ? `<button class="btn pink tiny" onclick="event.stopPropagation();deletePublishedRemix('${escapeHtml(i.remixData._key)}')">🗑️ Delete</button>`
+          : '';
+        return `<div class="card game-card" onclick="openGame('${escapeHtml(i.id)}',${encodedRemix})">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="game-emoji">${i.emoji}</div>
+            ${delBtn}
+          </div>
+          <h2 class="game-title">${escapeHtml(i.title)}</h2>
+          <p class="game-desc">${escapeHtml(i.desc)}</p>
+          <div class="tag-row">
+            ${recommendedIds.has(i.id)?'<span class="tag rec">✨ For You</span>':''}
+            ${i.remixData?'<span class="tag remix">Approved</span>':''}
+            ${i.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}
+          </div>
+        </div>`;
       }).join('');
+
+      const modalList = document.getElementById('modalPublishedRemixesList');
+      if(modalList){
+        modalList.innerHTML = publishedRemixes.length
+          ? publishedRemixes.map(r => `<div class="roster-item">
+              <div><strong>${escapeHtml(r.title || 'Approved Remix')}</strong> (${escapeHtml(r.baseGame)}) — by ${escapeHtml(r.authorName || 'Player')}</div>
+              ${r._key ? `<button class="btn pink tiny" onclick="deletePublishedRemix('${escapeHtml(r._key)}')">🗑️ Delete</button>` : ''}
+            </div>`).join('')
+          : '<p class="muted">No published remixes.</p>';
+      }
     }
     function openGame(id,enc){
       activeMutators.clear();
@@ -1151,6 +1180,7 @@
     }
     function openOwnerSecretModal(){
       if(!isOwner) return;
+      renderGameCatalog();
       document.getElementById('ownerSecretModal').classList.add('show');
       attachMasterModalListeners();
     }
@@ -1166,6 +1196,7 @@
       document.getElementById('lockOwnerBtn').style.display = 'none';
       document.getElementById('ownerPinInput').value = '';
       closeOwnerSecretModal();
+      renderGameCatalog();
       renderGlobalChat();
       renderOwnerChat();
       renderOnlineUI();
@@ -1443,6 +1474,7 @@
         ownerAttached=true;
         fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});
       }
+      renderGameCatalog();
       renderGlobalChat();
       renderOwnerChat();
       renderOnlineUI();
@@ -1530,6 +1562,12 @@
 
     function approveRemix(k){fbDb.ref(`pendingRemixes/${k}`).once('value',s=>{if(s.val())fbDb.ref('publishedRemixes').push(s.val());fbDb.ref(`pendingRemixes/${k}`).remove();});}
     function rejectRemix(k){fbDb.ref(`pendingRemixes/${k}`).remove();}
+    function deletePublishedRemix(k){
+      if(!isOwner) return alert('Unlock Owner Mode first.');
+      if(!confirm('Delete this published remix from the arcade?')) return;
+      fbDb.ref(`publishedRemixes/${k}`).remove()
+        .catch(err => alert('Delete failed: ' + err.message));
+    }
 
     function banUser(type, inputId='banTargetUidInput', durId='banDurationSelect'){
       const u=(document.getElementById(inputId)?.value||'').trim();
@@ -1639,7 +1677,10 @@
     function renderOnlineUI(){const players=Object.values(onlinePlayersMap);document.getElementById('onlineCountText').textContent=`(${players.length} online)`;document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div><strong>${escapeHtml(p.name)}</strong> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';const friends=Object.values(friendsMap);document.getElementById('friendsList').innerHTML=friends.map(f=>`<div class="roster-item"><div><strong>${escapeHtml(f.name)}</strong></div>${onlinePlayersMap[f.uid]?inviteButtonsHtml(f.uid):''}</div>`).join('')||'<p class="muted">None.</p>';}
 
     document.getElementById('nameInput').value=myName;
-    fbDb.ref('publishedRemixes').on('value',s=>{publishedRemixes=Object.values(s.val()||{});renderGameCatalog();});
+    fbDb.ref('publishedRemixes').on('value',s=>{
+      publishedRemixes = Object.entries(s.val() || {}).map(([key, val]) => ({ ...val, _key: key }));
+      renderGameCatalog();
+    });
     fbAuth.signInAnonymously().then(async cred=>{
       myUid=cred.user.uid;
       document.getElementById('onlineDot').classList.remove('off');
