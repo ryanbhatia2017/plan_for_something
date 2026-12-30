@@ -164,7 +164,7 @@
     .drawer-panel.show { display: block; }
     .online-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 12px; }
     .roster-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.16); padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.9rem; }
-    .invite-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+    .invite-btns { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
     .invite-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(67, 97, 238, 0.22); border: 2px solid var(--accent2); border-radius: 14px; padding: 12px 16px; }
     .invite-banner.show { display: flex; }
     .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 14px; background: var(--panel); border: 2px solid var(--border); border-radius: 18px; padding: 16px; }
@@ -180,6 +180,108 @@
     body:not(.light-mode) .score-mid-val { color: #ffd166; }
     .score-mid-sub { font-size: 0.78rem; font-weight: 800; color: #2ecc71; margin-top: 4px; }
     .status-box { text-align: center; padding: 13px; background: rgba(0,0,0,0.16); border-radius: 12px; font-size: 1.08rem; font-weight: 800; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+
+    /* Live Friend Activity Pill */
+    .activity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(46, 204, 113, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(46, 204, 113, 0.4);
+    }
+    body.light-mode .activity-pill { color: #15803d; }
+    .activity-pill.idle {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    body.light-mode .activity-pill.idle { color: #b45309; }
+
+    /* Royale Servers & Elimination */
+    .server-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .royale-player-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .royale-player-tile {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .royale-player-tile.elim {
+      opacity: 0.45;
+      border-color: var(--accent);
+      text-decoration: line-through;
+    }
+    .royale-player-tile.maker {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+    }
+    .pattern-preview-dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      min-height: 34px;
+      flex-wrap: wrap;
+    }
+    .pattern-dot {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #fff;
+    }
+
+    /* Full-Screen Sitewide Ban Lockout */
+    .site-ban-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at top, #2a0814 0%, #090d16 70%);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .site-ban-overlay.show { display: flex; }
+    .site-ban-card {
+      max-width: 520px;
+      width: 100%;
+      background: rgba(22, 33, 62, 0.96);
+      border: 2px solid #e94560;
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
 
     /* Custom Avatar & Badge Studio */
     .avatar-pill {
@@ -426,10 +528,21 @@
   </style>
 </head>
 <body>
+  <!-- FULL-WEBSITE BAN LOCKOUT OVERLAY -->
+  <div class="site-ban-overlay" id="siteBanLockout">
+    <div class="site-ban-card">
+      <div style="font-size:3.4rem;">🔨🚫</div>
+      <h2 style="margin:0;color:#ff758f;font-size:1.7rem;">You Are Banned From Ryan's Game Arcade</h2>
+      <p id="siteBanCountdownText" style="margin:0;font-size:1.15rem;font-weight:800;color:#ffd166;">Checking ban timer...</p>
+      <p class="muted" id="siteBanDetailText" style="margin:0;">This ban applies across the entire website until it expires or is lifted by the Owner.</p>
+    </div>
+  </div>
+
   <header>
     <h1>Ryan's <span>Game Arcade</span></h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn dark small at-home" id="homeBtn" onclick="handleHomeBtnClick()">🏠 Home</button>
+      <button class="btn pink small" onclick="showScreen('servers')">🌐 Royale Servers</button>
       <button class="btn green small" onclick="showScreen('leaderboard')">🏆 Leaderboard <span id="headerWinsBadge">0W</span></button>
       <button class="btn gold small" onclick="showScreen('streak')">🔥 Streak <span id="headerStreakBadge">0d</span></button>
       <button class="btn small" id="themeBtn" onclick="toggleTheme()">☀️ Light Mode</button>
@@ -483,9 +596,9 @@
             <button class="btn small" id="globalChatSendBtn" onclick="sendGlobalChat()">Send</button>
           </div>
           <div id="ownerModControls" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
-            <strong style="color:#e94560;">👑 Owner Ban Controls:</strong>
+            <strong style="color:#e94560;">👑 Owner Ban Controls (By Username or 🔨 Ban Button):</strong>
             <div class="controls-row" style="margin-top:6px;">
-              <input id="banTargetUidInput" class="goal-input" style="width:185px;" placeholder="Target UID (click UID)" />
+              <input id="banTargetUserInput" class="goal-input" style="width:185px;" placeholder="Username (or click 🔨 Ban)" />
               <select id="banDurationSelect" class="btn dark tiny" onchange="toggleCustomBanInputs('banDurationSelect','customBanWrap')">
                 <option value="300000">5 Mins</option>
                 <option value="3600000" selected>1 Hour</option>
@@ -502,8 +615,9 @@
                   <option value="86400000">Days</option>
                 </select>
               </span>
+              <button class="btn pink tiny" onclick="banUser('site')">🔨 Site Ban</button>
               <button class="btn gold tiny" onclick="banUser('chat')">Ban Chat</button>
-              <button class="btn pink tiny" onclick="banUser('game')">Ban Game</button>
+              <button class="btn dark tiny" onclick="banUser('game')">Ban Game</button>
               <button class="btn green tiny" onclick="unbanUser()">Unban</button>
             </div>
           </div>
@@ -533,7 +647,7 @@
         </div>
       </div>
       <p class="muted" style="margin:6px 0 10px;">
-        Step 1: Enter your 5-digit PIN here to activate <strong>👑 Owner Mode</strong> (shows <strong>🗑️ Delete</strong> on approved remix cards). Step 2: Triple-click <strong>🏠 Home</strong> anytime to open the <strong>Master Owner Control</strong> modal.
+        Step 1: Enter your 5-digit PIN here to activate <strong>👑 Owner Mode</strong> (shows <strong>🗑️ Delete</strong> on approved remix cards &amp; server capacity controls). Step 2: Triple-click <strong>🏠 Home</strong> anytime to open the <strong>Master Owner Control</strong> modal.
       </p>
 
       <div class="preset-bar">
@@ -640,7 +754,7 @@
 
       <div class="online-cols">
         <div>
-          <h3 style="margin:0 0 8px;">👥 Friends &amp; Requests</h3>
+          <h3 style="margin:0 0 8px;">👥 Friends (Permanent) &amp; Live Activity</h3>
           <div id="friendRequestsList"></div>
           <div id="friendsList"><p class="muted">No friends yet.</p></div>
         </div>
@@ -660,6 +774,7 @@
         </div>
         <div class="controls-row">
           <button class="btn dark tiny" onclick="filterByTag('all')">All Games</button>
+          <button class="btn dark tiny" onclick="filterByTag('royale')">🌐 Multi-Server Royale</button>
           <button class="btn dark tiny" onclick="filterByTag('memory')">🧠 Memory</button>
           <button class="btn dark tiny" onclick="filterByTag('puzzle')">💣 Puzzle</button>
           <button class="btn dark tiny" onclick="filterByTag('hand')">🖐️ Hand &amp; Bluff</button>
@@ -683,6 +798,78 @@
       <div class="grid" id="catalogGrid" style="margin-top:14px;"></div>
     </section>
 
+    <!-- MULTI-SERVER ROYALE HUB (REACTION-TIME ROYALE + SIMON SAYS ELIMINATION) -->
+    <section id="servers" class="screen">
+      <div class="card">
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">🌐 Multi-Player Royale Servers</h2>
+          <select id="serverGameFilter" class="btn dark small" onchange="renderServerBrowser()">
+            <option value="all">All Royale Games</option>
+            <option value="reaction_royale">⚡ Reaction-Time Royale</option>
+            <option value="simon_elim">🧠 Simon Says Elimination</option>
+          </select>
+          <button class="btn green small" onclick="createRoyaleServer('reaction_royale')">+ Reaction Royale Server</button>
+          <button class="btn gold small" onclick="createRoyaleServer('simon_elim')">+ Simon Elimination Server</button>
+        </div>
+
+        <div id="ownerServerCapacityBar" class="preset-bar" style="display:none;">
+          <strong style="color:#e94560;">👑 Owner Server Capacity Control:</strong>
+          <span class="muted">Max Players per Server:</span>
+          <input type="number" id="ownerMaxPlayersInput" class="goal-input" style="width:80px;" min="2" max="50" value="10" />
+          <button class="btn pink small" onclick="saveOwnerServerMaxPlayers()">Apply to All Servers</button>
+          <span class="muted" id="ownerMaxPlayersStatus">Current cap: 10 players</span>
+        </div>
+
+        <div class="howto-box">
+          <strong>🌐 How Servers Work:</strong> Join any open server below (or create a new one) to play everyone in the room at once!
+          <strong>⚡ Reaction-Time Royale:</strong> Everyone waits for GREEN and taps as fast as possible for live millisecond rankings.
+          <strong>🧠 Simon Says Elimination:</strong> Each round picks a random player as the <strong>Pattern Maker</strong> to build the color sequence while everyone else tries to repeat it without getting eliminated!
+        </div>
+
+        <div id="serverBrowserList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- ACTIVE SERVER ROOM ARENA -->
+      <div class="card" id="activeServerRoomCard" style="display:none;margin-top:14px;border-color:var(--accent2);">
+        <div class="controls-row">
+          <h3 style="margin:0;margin-right:auto;" id="activeServerTitle">Server Room</h3>
+          <span class="tag rec" id="activeServerCapBadge">0 / 10 Players</span>
+          <button class="btn pink small" onclick="leaveRoyaleServer()">Leave Server</button>
+        </div>
+
+        <div class="status-box" id="royaleStatusBox">Waiting for players...</div>
+
+        <!-- Reaction-Time Royale Arena -->
+        <div id="reactionRoyaleArena" style="display:none;flex-direction:column;gap:12px;">
+          <div class="controls-row" style="justify-content:center;">
+            <button class="btn green" id="rrStartRoundBtn" onclick="startReactionRoyaleRound()">⚡ Start Royale Round</button>
+          </div>
+          <div class="reaction-box" id="rrTapBox" onpointerdown="tapReactionRoyale(event)">Wait for the host or any player to start the round!</div>
+        </div>
+
+        <!-- Simon Says Elimination Arena -->
+        <div id="simonElimArena" style="display:none;flex-direction:column;gap:12px;">
+          <div class="controls-row" style="justify-content:center;">
+            <button class="btn gold" id="seStartRoundBtn" onclick="startSimonElimRound()">🎲 Pick Random Pattern Maker &amp; Start</button>
+            <button class="btn green" id="seSubmitPatternBtn" style="display:none;" onclick="submitSimonElimPattern()">✅ Lock In Pattern</button>
+            <button class="btn dark small" id="seClearPatternBtn" style="display:none;" onclick="clearSimonElimDraft()">Clear</button>
+          </div>
+          <div class="pattern-preview-dots" id="sePatternDots"></div>
+          <div class="simon-board">
+            <button class="simon-pad green" id="sePad0" onclick="handleSimonElimPad(0)">1 • GREEN</button>
+            <button class="simon-pad red" id="sePad1" onclick="handleSimonElimPad(1)">2 • RED</button>
+            <button class="simon-pad yellow" id="sePad2" onclick="handleSimonElimPad(2)">3 • YELLOW</button>
+            <button class="simon-pad blue" id="sePad3" onclick="handleSimonElimPad(3)">4 • BLUE</button>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 8px;">👥 Players in Server &amp; Live Standings</h4>
+          <div class="royale-player-grid" id="royalePlayersGrid"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ALL-TIME WIN LEADERBOARD -->
     <section id="leaderboard" class="screen">
       <div class="card">
@@ -691,7 +878,7 @@
           <span class="tag rec">Your All-Time Wins: <strong id="myTotalWinsText">0</strong></span>
         </div>
         <div class="howto-box">
-          <strong>📖 How to Climb:</strong> Every match victory—and every cleared Minesweeper board, 5-card Higher or Lower run, or Simon Says win—adds directly to your All-Time Win total!
+          <strong>📖 How to Climb:</strong> Every match victory—and every cleared Minesweeper board, 5-card Higher or Lower run, Simon Says win, or Royale Server win—adds directly to your All-Time Win total!
         </div>
         <div id="leaderboardList" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
@@ -702,6 +889,7 @@
       <div class="card">
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">🧠 Simon Says</h2>
+          <button class="btn gold small" onclick="openRoyaleFromGame('simon_elim')">🌐 Elimination Servers</button>
           <button class="btn pink small" onclick="startSimonGame()">Start / Reset Sequence</button>
         </div>
         <div class="howto-box">
@@ -907,12 +1095,13 @@
       <div class="card">
         <div class="controls-row">
           <h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time</h2>
+          <button class="btn gold small" onclick="openRoyaleFromGame('reaction_royale')">🌐 Royale Servers</button>
           <button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P</button>
           <button class="btn pink small" onclick="startReaction()">Start Round</button>
           <button class="btn green small" onclick="findRandomOnlineMatch('reaction')">🌐 Online</button>
         </div>
         <div class="howto-box" id="reactHowto">
-          <strong>📖 How to Play:</strong> Tap <strong>Start Round</strong>. Wait for the box to turn <strong>GREEN</strong>, then tap as fast as possible! Switch to <strong>Mode: 2P (A / L)</strong> to race head-to-head on the same device.
+          <strong>📖 How to Play:</strong> Tap <strong>Start Round</strong>. Wait for the box to turn <strong>GREEN</strong>, then tap as fast as possible! Switch to <strong>Mode: 2P (A / L)</strong> for local head-to-head, or open <strong>🌐 Royale Servers</strong> to race everyone at once!
         </div>
         <div class="win-goal-bar">
           <span style="color:#d97706;font-weight:800;">🏆 Rounds Needed:</span>
@@ -1017,13 +1206,21 @@
       </div>
       <div id="masterControlBody" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card" style="padding:14px;">
+          <h4 style="margin:0 0 8px;">🌐 Multi-Server Capacity</h4>
+          <div class="controls-row">
+            <span class="muted">Max Players per Server:</span>
+            <input type="number" id="modalMaxPlayersInput" class="goal-input" style="width:84px;" min="2" max="50" value="10" />
+            <button class="btn green small" onclick="saveOwnerServerMaxPlayers('modalMaxPlayersInput')">Save Cap</button>
+          </div>
+        </div>
+        <div class="card" style="padding:14px;">
           <h4 style="margin:0 0 8px;">🌟 Published Remixes</h4>
           <div id="modalPublishedRemixesList"><p class="muted">No published remixes.</p></div>
         </div>
         <div class="card" style="padding:14px;">
-          <h4 style="margin:0 0 8px;">🚫 Timed &amp; Permanent Bans</h4>
+          <h4 style="margin:0 0 8px;">🚫 Timed &amp; Permanent Bans (By Username or UID)</h4>
           <div class="controls-row">
-            <input id="modalBanUidInput" class="goal-input" style="width:200px;" placeholder="Target UID" />
+            <input id="modalBanUserInput" class="goal-input" style="width:200px;" placeholder="Username or UID" />
             <select id="modalBanDurationSelect" class="btn dark small" onchange="toggleCustomBanInputs('modalBanDurationSelect','modalCustomBanWrap')">
               <option value="300000">5 Mins</option>
               <option value="3600000" selected>1 Hour</option>
@@ -1040,9 +1237,10 @@
                 <option value="86400000">Days</option>
               </select>
             </span>
-            <button class="btn gold small" onclick="banUser('chat', 'modalBanUidInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">Ban Chat</button>
-            <button class="btn pink small" onclick="banUser('game', 'modalBanUidInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">Ban Game</button>
-            <button class="btn green small" onclick="unbanUser('modalBanUidInput')">Unban</button>
+            <button class="btn pink small" onclick="banUser('site', 'modalBanUserInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">🔨 Site Ban</button>
+            <button class="btn gold small" onclick="banUser('chat', 'modalBanUserInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">Ban Chat</button>
+            <button class="btn dark small" onclick="banUser('game', 'modalBanUserInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">Ban Game</button>
+            <button class="btn green small" onclick="unbanUser('modalBanUserInput')">Unban</button>
           </div>
           <div id="activeBansList" style="margin-top:8px;"><p class="muted">No active bans.</p></div>
         </div>
@@ -1389,7 +1587,7 @@
       cbDefLimit = parseInt(document.getElementById('cowboyDeflectLimit')?.value, 10) || 2;
       document.getElementById('cbPierceBtn').style.display = 'none';
       setActiveRemixBanner();
-      if(currentScreen !== 'home' && currentScreen !== 'streak' && currentScreen !== 'leaderboard'){
+      if(currentScreen !== 'home' && currentScreen !== 'streak' && currentScreen !== 'leaderboard' && currentScreen !== 'servers'){
         autoStartGame(currentScreen);
       }
     }
@@ -1429,7 +1627,9 @@
     }
 
     const BASE_GAMES = [
-      { id:'simonsays', emoji:'🧠', title:'Simon Says', desc:'Watch and repeat the glowing 4-color sound pattern.', tags:['memory','reflex'] },
+      { id:'reaction_royale', emoji:'⚡', title:'Reaction-Time Royale', desc:'Multi-player server room! Everyone waits for GREEN and races at once.', tags:['royale','reflex','2p'] },
+      { id:'simon_elim', emoji:'🧠', title:'Simon Says Elimination', desc:'Multi-player server! Random player makes the pattern; miss and you are out!', tags:['royale','memory','2p'] },
+      { id:'simonsays', emoji:'🎵', title:'Simon Says', desc:'Watch and repeat the glowing 4-color sound pattern.', tags:['memory','reflex'] },
       { id:'leaderboard', emoji:'🏆', title:'All-Time Leaderboard', desc:'See who has the most total wins across the whole arcade.', tags:['streak'] },
       { id:'minesweeper', emoji:'💣', title:'Minesweeper', desc:'Clear safe tiles, flag mines, and build wins.', tags:['puzzle','strategy'] },
       { id:'higherlower', emoji:'🃏', title:'Higher or Lower', desc:'Predict if the next card is higher or lower.', tags:['hand','reflex'] },
@@ -1437,7 +1637,7 @@
       { id:'cowboy', emoji:'🤠', title:'Cowboy', desc:'Reload, Shoot, Shield, Deflector + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'chopsticks', emoji:'🥢', title:'Chopsticks', desc:'Chill/Smart/Pro AI, 2-hand revive split + Online 2P.', tags:['hand','strategy','2p'] },
       { id:'nim', emoji:'🔢', title:'Nim', desc:'Take 1–3 sticks + Online 2P.', tags:['strategy','2p'] },
-      { id:'reaction', emoji:'⚡', title:'Reaction-Time', desc:'Reflex rounds + 2P Head-to-Head + Online.', tags:['reflex','2p'] },
+      { id:'reaction', emoji:'⏱️', title:'Reaction-Time (1P/2P)', desc:'Reflex rounds + 2P Head-to-Head + Online.', tags:['reflex','2p'] },
       { id:'rps', emoji:'✊', title:'Rock, Paper, Scissors', desc:'Classic bluffing + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'ttt', emoji:'❌', title:'Tic-Tac-Toe', desc:'Hard & Impossible AI + Online.', tags:['strategy','2p'] },
       { id:'pong', emoji:'🏓', title:'Ping Pong', desc:'Shrinking paddles, speed orb + Online 2P.', tags:['reflex','2p'] },
@@ -1494,7 +1694,17 @@
           : '<p class="muted">No published remixes.</p>';
       }
     }
+    function openRoyaleFromGame(filterMode){
+      const sel = document.getElementById('serverGameFilter');
+      if(sel) sel.value = filterMode;
+      showScreen('servers');
+      renderServerBrowser();
+    }
     function openGame(id,enc){
+      if(id === 'reaction_royale' || id === 'simon_elim'){
+        openRoyaleFromGame(id);
+        return;
+      }
       activeMutators.clear();
       remixActive=false;
       cbDefLimit=parseInt(document.getElementById('cowboyDeflectLimit')?.value,10)||2;
@@ -1559,6 +1769,7 @@
     }
 
     function showScreen(id){
+      if(isSiteBannedNow()) return;
       if(isGameBannedNow() && id!=='home') return alert(`You are banned from playing games ${formatRemainingTime(bannedGameUntil)}.`);
       const target = document.getElementById(id);
       if(!target){ console.warn('Unknown screen:', id); return; }
@@ -1567,6 +1778,7 @@
       target.classList.add('active');
       syncHomeBtnState();
       updatePresenceGame(id);
+      if(id==='servers') renderServerBrowser();
       if(id==='streak') renderStreakUI();
       if(id==='leaderboard') renderLeaderboard();
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
@@ -1591,6 +1803,7 @@
     function openOwnerSecretModal(){
       if(!isOwner) return;
       renderGameCatalog();
+      document.getElementById('modalMaxPlayersInput').value = String(globalServerMaxPlayers);
       document.getElementById('ownerSecretModal').classList.add('show');
       attachMasterModalListeners();
     }
@@ -1603,6 +1816,7 @@
       document.getElementById('ownerBadge').style.display = 'none';
       document.getElementById('ownerQueueSection').style.display = 'none';
       document.getElementById('ownerModControls').style.display = 'none';
+      document.getElementById('ownerServerCapacityBar').style.display = 'none';
       document.getElementById('lockOwnerBtn').style.display = 'none';
       document.getElementById('ownerPinInput').value = '';
       closeOwnerSecretModal();
@@ -1683,6 +1897,12 @@
 
     // ---- Simon Says ----
     const SIMON_FREQS = [329.63, 261.63, 220.00, 164.81];
+    const SIMON_COLORS = [
+      { name: 'GREEN', bg: '#16a34a' },
+      { name: 'RED', bg: '#dc2626' },
+      { name: 'YELLOW', bg: '#d97706' },
+      { name: 'BLUE', bg: '#2563eb' }
+    ];
     let simonSeq = [], simonUserIdx = 0, simonPlayingBack = false, simonW1 = 0;
 
     function resetSimonState(){
@@ -1693,8 +1913,8 @@
       document.getElementById('simonStatus').textContent = 'Tap Start / Reset Sequence to begin!';
     }
 
-    function flashSimonPad(idx, ms = 320){
-      const pad = document.getElementById(`simonPad${idx}`);
+    function flashSimonPad(idx, ms = 320, prefix = 'simonPad'){
+      const pad = document.getElementById(`${prefix}${idx}`);
       if(!pad) return;
       pad.classList.add('lit');
       beep(SIMON_FREQS[idx], ms / 1000, 'triangle');
@@ -1907,16 +2127,23 @@
       }
     }
 
-    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Custom Timed Bans + Chats + Leaderboard ----
+    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Sitewide Bans + Ban-by-Username + Royale Servers + Live Friend Activity ----
     const firebaseConfig={apiKey:"AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",authDomain:"ryans-game-arcade.firebaseapp.com",databaseURL:"https://ryans-game-arcade-default-rtdb.firebaseio.com",projectId:"ryans-game-arcade",storageBucket:"ryans-game-arcade.firebasestorage.app",messagingSenderId:"205624291825",appId:"1:205624291825:web:5bbd72ef944354e8b95450"};
     firebase.initializeApp(firebaseConfig);
     const fbAuth=firebase.auth(), fbDb=firebase.database();
     let myUid=null,myCode=null,isOwner=false,ownerAttached=false,masterAttached=false,chatsAttached=false;
-    let bannedChatUntil=0,bannedGameUntil=0;
+    let bannedSiteUntil=0,bannedChatUntil=0,bannedGameUntil=0;
     let myName=localStorage.getItem('ryan_arcade_name')||('Player'+Math.floor(100+Math.random()*899));
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
     let globalChatMsgs=[], ownerReportMsgs=[];
     let watchedBanRefs = [];
+    let globalServerMaxPlayers = 10;
+    let royaleServersMap = {};
+    let activeRoyaleServerId = null;
+    let activeRoyaleServerRef = null;
+    let activeRoyaleData = null;
+    let rrLocalState = 'idle', rrLocalStart = 0, rrLocalGoTimer = null, rrLastRoundId = null;
+    let seDraftPattern = [], seUserReplayIdx = 0, seLastRoundId = null, sePlayingPattern = false;
 
     syncProfileDisplays();
 
@@ -1932,19 +2159,32 @@
 
     function applyBanSnapshot(b = {}){
       const now = Date.now();
+      const siteActive = b.site ? (b.siteUntil > 0 ? (b.siteUntil > now ? b.siteUntil : 0) : Infinity) : 0;
       const chatActive = b.chat ? (b.chatUntil > 0 ? (b.chatUntil > now ? b.chatUntil : 0) : Infinity) : 0;
       const gameActive = b.game ? (b.gameUntil > 0 ? (b.gameUntil > now ? b.gameUntil : 0) : Infinity) : 0;
-      bannedChatUntil = Math.max(bannedChatUntil, chatActive);
-      bannedGameUntil = Math.max(bannedGameUntil, gameActive);
-      if(!chatActive && !gameActive){
-        bannedChatUntil = 0;
-        bannedGameUntil = 0;
-      }
+      bannedSiteUntil = siteActive;
+      bannedChatUntil = chatActive;
+      bannedGameUntil = gameActive;
+      updateSiteBanOverlay();
       const sendBtn = document.getElementById('globalChatSendBtn');
       if(sendBtn) sendBtn.disabled = isChatBannedNow();
       if(isGameBannedNow() && currentScreen !== 'home'){
         alert(`You are banned from playing games ${formatRemainingTime(bannedGameUntil)}.`);
         showScreen('home');
+      }
+    }
+
+    function updateSiteBanOverlay(){
+      const overlay = document.getElementById('siteBanLockout');
+      const timerEl = document.getElementById('siteBanCountdownText');
+      if(!overlay || !timerEl) return;
+      if(isSiteBannedNow()){
+        overlay.classList.add('show');
+        timerEl.textContent = bannedSiteUntil === Infinity
+          ? 'Duration: Permanently banned'
+          : `Time remaining: ${formatDetailedCountdown(bannedSiteUntil)}`;
+      } else {
+        overlay.classList.remove('show');
       }
     }
 
@@ -1956,8 +2196,10 @@
         fbDb.ref(`bans/${id}`).on('value', s => {
           const b = s.val();
           if(!b){
+            bannedSiteUntil = 0;
             bannedChatUntil = 0;
             bannedGameUntil = 0;
+            updateSiteBanOverlay();
             const sendBtn = document.getElementById('globalChatSendBtn');
             if(sendBtn) sendBtn.disabled = false;
             return;
@@ -1967,6 +2209,19 @@
       }
     }
     watchMyBans();
+
+    function formatDetailedCountdown(untilTs){
+      if(untilTs === Infinity) return 'Permanently';
+      const diff = Math.max(0, untilTs - Date.now());
+      const totalSec = Math.ceil(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if(days > 0) return `${days}d ${hrs}h ${mins}m ${secs}s`;
+      if(hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+      return `${mins}m ${secs}s`;
+    }
 
     function formatRemainingTime(untilTs){
       if(untilTs === Infinity) return 'permanently';
@@ -2002,6 +2257,13 @@
       return amt * unit;
     }
 
+    function isSiteBannedNow(){
+      if(bannedSiteUntil === Infinity) return true;
+      if(bannedSiteUntil > Date.now()) return true;
+      bannedSiteUntil = 0;
+      return false;
+    }
+
     function isChatBannedNow(){
       if(bannedChatUntil === Infinity) return true;
       if(bannedChatUntil > Date.now()) return true;
@@ -2021,10 +2283,58 @@
     }
 
     setInterval(()=>{
+      updateSiteBanOverlay();
       const btn = document.getElementById('globalChatSendBtn');
       if(btn) btn.disabled = isChatBannedNow();
       if(isGameBannedNow() && currentScreen !== 'home') showScreen('home');
-    }, 5000);
+    }, 1000);
+
+    // Resolve Username (or direct UID) to Target UID(s) & Display Name
+    async function resolveTargetByUsernameOrUid(rawQuery){
+      const q = (rawQuery || '').trim();
+      const lower = q.toLowerCase();
+      if(!q) return null;
+
+      // 1. Check live onlinePlayersMap by name or uid
+      for(const p of Object.values(onlinePlayersMap)){
+        if(p.uid === q || (p.name && p.name.toLowerCase() === lower)){
+          return { uid: p.uid, name: p.name || q };
+        }
+      }
+
+      // 2. Check recent globalChatMsgs & ownerReportMsgs
+      const allMsgs = [...globalChatMsgs, ...ownerReportMsgs].reverse();
+      for(const m of allMsgs){
+        if(m.uid === q || (m.name && m.name.toLowerCase() === lower)){
+          return { uid: m.uid, name: m.name || q };
+        }
+      }
+
+      // 3. Check Firebase /users table
+      try {
+        const snap = await fbDb.ref('users').once('value');
+        const users = snap.val() || {};
+        for(const [uid, u] of Object.entries(users)){
+          if(uid === q || (u && u.name && u.name.toLowerCase() === lower)){
+            return { uid, name: u.name || q };
+          }
+        }
+      } catch {}
+
+      // 4. Fallback if they typed a raw UID directly
+      if(q.length >= 12 && !q.includes(' ')) return { uid: q, name: q };
+      return null;
+    }
+
+    function quickFillBanTarget(username, uid){
+      const label = username || uid || '';
+      const inp1 = document.getElementById('banTargetUserInput');
+      const inp2 = document.getElementById('modalBanUserInput');
+      if(inp1){ inp1.value = label; inp1.dataset.resolvedUid = uid || ''; }
+      if(inp2){ inp2.value = label; inp2.dataset.resolvedUid = uid || ''; }
+      const panel = document.getElementById('chatPanel');
+      if(panel && !panel.classList.contains('show')) panel.classList.add('show');
+    }
 
     async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
     function generate5DigitPin(){const p=String(Math.floor(10000+Math.random()*90000));document.getElementById('ownerPinInput').value=p;alert(`Generated 5-digit PIN: ${p}\nClick "Unlock Owner Mode" to activate it.`);}
@@ -2033,7 +2343,9 @@
       document.getElementById('ownerBadge').style.display='inline-block';
       document.getElementById('ownerQueueSection').style.display='block';
       document.getElementById('ownerModControls').style.display='block';
+      document.getElementById('ownerServerCapacityBar').style.display='flex';
       document.getElementById('lockOwnerBtn').style.display='inline-block';
+      document.getElementById('ownerMaxPlayersInput').value = String(globalServerMaxPlayers);
       if(!ownerAttached){
         ownerAttached=true;
         fbDb.ref('pendingRemixes').on('value',s=>{const e=Object.entries(s.val()||{});document.getElementById('pendingBadge').textContent=e.length?`(${e.length})`:'';document.getElementById('pendingRemixesList').innerHTML=e.map(([k,r])=>`<div class="roster-item"><div><strong>${escapeHtml(r.title)}</strong> (${escapeHtml(r.baseGame)})</div><div><button class="btn green tiny" onclick="approveRemix('${k}')">Approve</button><button class="btn pink tiny" onclick="rejectRemix('${k}')">Reject</button></div></div>`).join('')||'<p class="muted">None.</p>';});
@@ -2043,6 +2355,7 @@
       renderGlobalChat();
       renderOwnerChat();
       renderOnlineUI();
+      renderServerBrowser();
     }
 
     function attachMasterModalListeners(){
@@ -2052,9 +2365,10 @@
         const entries=Object.entries(s.val()||{});
         const now = Date.now();
         const activeEntries = entries.filter(([u,b])=>{
+          const siteActive = b.site && (!b.siteUntil || b.siteUntil > now);
           const chatActive = b.chat && (!b.chatUntil || b.chatUntil > now);
           const gameActive = b.game && (!b.gameUntil || b.gameUntil > now);
-          if(!chatActive && !gameActive){
+          if(!siteActive && !chatActive && !gameActive){
             fbDb.ref(`bans/${u}`).remove().catch(()=>{});
             return false;
           }
@@ -2063,20 +2377,25 @@
         document.getElementById('activeBansList').innerHTML = activeEntries.length
           ? activeEntries.map(([u,b])=>{
               const parts = [];
+              if(b.site && (!b.siteUntil || b.siteUntil > now)) parts.push(`Site Lockout (${formatBanBadge(b.siteUntil)})`);
               if(b.chat && (!b.chatUntil || b.chatUntil > now)) parts.push(`Chat (${formatBanBadge(b.chatUntil)})`);
               if(b.game && (!b.gameUntil || b.gameUntil > now)) parts.push(`Game (${formatBanBadge(b.gameUntil)})`);
-              return `<div class="roster-item"><div><strong>${escapeHtml(u)}</strong> — ${escapeHtml(parts.join(' • '))}</div><button class="btn green tiny" onclick="unbanUserDirect('${escapeHtml(u)}')">Unban</button></div>`;
+              const displayLabel = b.targetName ? `${b.targetName} (${u.slice(0,8)}...)` : u;
+              return `<div class="roster-item"><div><strong>${escapeHtml(displayLabel)}</strong> — ${escapeHtml(parts.join(' • '))}</div><button class="btn green tiny" onclick="unbanUserDirect('${escapeHtml(u)}')">Unban</button></div>`;
             }).join('')
           : '<p class="muted">No active bans.</p>';
       });
       fbDb.ref('globalChat').limitToLast(40).on('value',s=>{
         const entries=Object.entries(s.val()||{});
-        document.getElementById('modalChatModLog').innerHTML = entries.map(([k,m])=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span><button class="btn pink tiny" onclick="deleteGlobalChatMsg('${k}')">Delete</button></div>`).join('') || '<p class="muted">Empty.</p>';
+        document.getElementById('modalChatModLog').innerHTML = entries.map(([k,m])=>`<div class="chat-msg"><span><strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span><div class="controls-row"><button class="btn gold tiny" onclick="quickFillBanTarget('${escapeHtml(m.name)}','${escapeHtml(m.uid||'')}')">🔨 Ban</button><button class="btn pink tiny" onclick="deleteGlobalChatMsg('${k}')">Delete</button></div></div>`).join('') || '<p class="muted">Empty.</p>';
       });
       fbDb.ref('ownerReports').limitToLast(50).on('value',s=>{
         const entries=Object.entries(s.val()||{});
         document.getElementById('modalReportsList').innerHTML = entries.length
-          ? entries.map(([k,f])=>`<div class="roster-item"><div><strong>${escapeHtml(f.fromName||f.name||'User')}:</strong> ${escapeHtml(f.text)}</div><button class="btn dark tiny" onclick="deleteOwnerReport('${k}')">Dismiss</button></div>`).join('')
+          ? entries.map(([k,f])=>{
+              const senderName = f.fromName || f.name || 'User';
+              return `<div class="roster-item"><div><strong>${escapeHtml(senderName)}:</strong> ${escapeHtml(f.text)}</div><div class="controls-row"><button class="btn gold tiny" onclick="quickFillBanTarget('${escapeHtml(senderName)}','${escapeHtml(f.uid||'')}')">🔨 Ban</button><button class="btn dark tiny" onclick="deleteOwnerReport('${k}')">Dismiss</button></div></div>`;
+            }).join('')
           : '<p class="muted">No reports yet.</p>';
       });
     }
@@ -2134,26 +2453,37 @@
         .catch(err => alert('Delete failed: ' + err.message));
     }
 
-    function banUser(type, inputId='banTargetUidInput', durId='banDurationSelect', amtId='customBanAmount', unitId='customBanUnit'){
-      const u=(document.getElementById(inputId)?.value||'').trim();
-      if(!u) return alert('Paste or click a user UID first.');
+    async function banUser(type, inputId='banTargetUserInput', durId='banDurationSelect', amtId='customBanAmount', unitId='customBanUnit'){
       if(!isOwner) return alert('Unlock Owner Mode with your 5-digit PIN first.');
+      const inp = document.getElementById(inputId);
+      const raw = (inp?.value||'').trim();
+      if(!raw) return alert('Type a username or click 🔨 Ban next to a player first.');
+      const resolved = await resolveTargetByUsernameOrUid(raw);
+      if(!resolved) return alert(`Could not find player "${raw}". Make sure the username is spelled right or click 🔨 Ban next to their name.`);
       const ms = resolveBanDurationMs(durId, amtId, unitId);
       const until = ms > 0 ? (Date.now() + ms) : 0;
       const label = ms > 0 ? formatBanBadge(until).toLowerCase() : 'permanently';
-      fbDb.ref(`bans/${u}`).update({[type]:true,[`${type}Until`]:until,updatedAt:Date.now()})
-        .then(()=>alert(`Banned ${u} from ${type} ${label}.`))
+      fbDb.ref(`bans/${resolved.uid}`).update({
+        targetName: resolved.name,
+        [type]: true,
+        [`${type}Until`]: until,
+        updatedAt: Date.now()
+      })
+        .then(()=>alert(`Banned ${resolved.name} (${type === 'site' ? 'Full Website Lockout' : type}) ${label}.`))
         .catch(err=>alert(`Firebase blocked ban: ${err.message}`));
     }
-    function unbanUser(inputId='banTargetUidInput'){
-      const u=(document.getElementById(inputId)?.value||'').trim();
-      if(!u) return alert('Paste or click a user UID first.');
-      unbanUserDirect(u);
+    async function unbanUser(inputId='banTargetUserInput'){
+      if(!isOwner) return alert('Unlock Owner Mode with your 5-digit PIN first.');
+      const raw = (document.getElementById(inputId)?.value||'').trim();
+      if(!raw) return alert('Type a username or UID first.');
+      const resolved = await resolveTargetByUsernameOrUid(raw);
+      const targetUid = resolved ? resolved.uid : raw;
+      unbanUserDirect(targetUid, resolved?.name);
     }
-    function unbanUserDirect(u){
+    function unbanUserDirect(u, displayName){
       if(!isOwner) return alert('Unlock Owner Mode with your 5-digit PIN first.');
       fbDb.ref(`bans/${u}`).remove()
-        .then(()=>alert(`Unbanned ${u}.`))
+        .then(()=>alert(`Unbanned ${displayName || u}.`))
         .catch(err=>alert(`Firebase blocked unban: ${err.message}`));
     }
     function deleteGlobalChatMsg(k){ if(isOwner) fbDb.ref(`globalChat/${k}`).remove(); }
@@ -2165,9 +2495,11 @@
       if(!el) return;
       el.innerHTML=globalChatMsgs.length
         ? globalChatMsgs.map(m=>{
-            const uidBtn = (isOwner && m.uid) ? `<button class="btn tiny dark" onclick="document.getElementById('banTargetUidInput').value='${escapeHtml(m.uid)}'">UID</button>` : '';
+            const banBtn = (isOwner && m.uid && m.uid !== getSenderUid())
+              ? `<button class="btn tiny gold" onclick="quickFillBanTarget('${escapeHtml(m.name)}','${escapeHtml(m.uid)}')">🔨 Ban</button>`
+              : '';
             const badgeHtml = m.badge ? `<span class="badge-chip">${escapeHtml(m.badge)}</span>` : '';
-            return `<div class="chat-msg"><span>${renderAvatarHtml(m.avatar)} <strong>${escapeHtml(m.name)}</strong> ${badgeHtml}: ${escapeHtml(m.text)}</span>${uidBtn}</div>`;
+            return `<div class="chat-msg"><span>${renderAvatarHtml(m.avatar)} <strong>${escapeHtml(m.name)}</strong> ${badgeHtml}: ${escapeHtml(m.text)}</span>${banBtn}</div>`;
           }).join('')
         : '<p class="muted" style="margin:auto;">No messages yet. Say hi!</p>';
       el.scrollTop=el.scrollHeight;
@@ -2179,7 +2511,12 @@
       const mySender = getSenderUid();
       const msgs=ownerReportMsgs.filter(m=>isOwner || m.uid===mySender);
       log.innerHTML=msgs.length
-        ? msgs.map(m=>`<div class="chat-msg"><span>${renderAvatarHtml(m.avatar)} <strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span></div>`).join('')
+        ? msgs.map(m=>{
+            const banBtn = (isOwner && m.uid && m.uid !== mySender)
+              ? `<button class="btn tiny gold" onclick="quickFillBanTarget('${escapeHtml(m.name)}','${escapeHtml(m.uid)}')">🔨 Ban</button>`
+              : '';
+            return `<div class="chat-msg"><span>${renderAvatarHtml(m.avatar)} <strong>${escapeHtml(m.name)}:</strong> ${escapeHtml(m.text)}</span>${banBtn}</div>`;
+          }).join('')
         : '<p class="muted" style="margin:auto;">No reports sent yet.</p>';
       log.scrollTop=log.scrollHeight;
     }
@@ -2227,28 +2564,516 @@
 
     attachChatListeners();
 
+    // ---- Multi-Server Royale Engine (Reaction-Time Royale + Simon Says Elimination) ----
+    fbDb.ref('serverConfig/maxPlayers').on('value', s => {
+      const val = parseInt(s.val(), 10);
+      if(val >= 2 && val <= 50){
+        globalServerMaxPlayers = val;
+        const statusEl = document.getElementById('ownerMaxPlayersStatus');
+        if(statusEl) statusEl.textContent = `Current cap: ${globalServerMaxPlayers} players`;
+        renderServerBrowser();
+        renderActiveRoyaleServer();
+      }
+    });
+
+    fbDb.ref('royaleServers').on('value', s => {
+      royaleServersMap = s.val() || {};
+      renderServerBrowser();
+    });
+
+    function saveOwnerServerMaxPlayers(inputId = 'ownerMaxPlayersInput'){
+      if(!isOwner) return alert('Unlock Owner Mode first.');
+      const val = Math.max(2, Math.min(50, parseInt(document.getElementById(inputId)?.value || '10', 10) || 10));
+      fbDb.ref('serverConfig/maxPlayers').set(val)
+        .then(() => {
+          globalServerMaxPlayers = val;
+          Object.keys(royaleServersMap).forEach(sid => {
+            fbDb.ref(`royaleServers/${sid}/maxPlayers`).set(val).catch(()=>{});
+          });
+          alert(`Server capacity updated to ${val} players per server!`);
+        })
+        .catch(err => alert('Failed to update cap: ' + err.message));
+    }
+
+    function createRoyaleServer(gameType){
+      const uid = getSenderUid();
+      const num = Object.keys(royaleServersMap).length + 1;
+      const label = gameType === 'reaction_royale' ? `⚡ Reaction Royale #${num}` : `🧠 Simon Elimination #${num}`;
+      const newRef = fbDb.ref('royaleServers').push();
+      const serverId = newRef.key;
+      newRef.set({
+        id: serverId,
+        title: label,
+        game: gameType,
+        hostUid: uid,
+        maxPlayers: globalServerMaxPlayers,
+        status: 'lobby',
+        roundId: 0,
+        createdAt: Date.now(),
+        players: {
+          [uid]: { uid, name: myName, avatar: myAvatar, wins: 0, eliminated: false, lastMs: null, status: 'Ready' }
+        }
+      }).then(() => joinRoyaleServer(serverId));
+    }
+
+    function joinRoyaleServer(serverId){
+      const uid = getSenderUid();
+      const srv = royaleServersMap[serverId];
+      if(!srv) return alert('Server no longer exists.');
+      const players = srv.players || {};
+      const cap = srv.maxPlayers || globalServerMaxPlayers;
+      if(!players[uid] && Object.keys(players).length >= cap){
+        return alert(`Server is full (${cap}/${cap} players)!`);
+      }
+      if(activeRoyaleServerRef) activeRoyaleServerRef.off();
+      activeRoyaleServerId = serverId;
+      activeRoyaleServerRef = fbDb.ref(`royaleServers/${serverId}`);
+      fbDb.ref(`royaleServers/${serverId}/players/${uid}`).set({
+        uid,
+        name: myName,
+        avatar: myAvatar,
+        wins: players[uid]?.wins || 0,
+        eliminated: false,
+        lastMs: null,
+        status: 'Ready'
+      });
+      fbDb.ref(`royaleServers/${serverId}/players/${uid}`).onDisconnect().remove();
+      updatePresenceGame(currentScreen);
+
+      activeRoyaleServerRef.on('value', snap => {
+        const data = snap.val();
+        if(!data){
+          activeRoyaleServerId = null;
+          activeRoyaleData = null;
+          document.getElementById('activeServerRoomCard').style.display = 'none';
+          return;
+        }
+        activeRoyaleData = data;
+        renderActiveRoyaleServer();
+      });
+    }
+
+    function leaveRoyaleServer(){
+      const uid = getSenderUid();
+      if(activeRoyaleServerId){
+        fbDb.ref(`royaleServers/${activeRoyaleServerId}/players/${uid}`).remove().catch(()=>{});
+      }
+      if(activeRoyaleServerRef){
+        activeRoyaleServerRef.off();
+        activeRoyaleServerRef = null;
+      }
+      activeRoyaleServerId = null;
+      activeRoyaleData = null;
+      document.getElementById('activeServerRoomCard').style.display = 'none';
+      updatePresenceGame(currentScreen);
+    }
+
+    function renderServerBrowser(){
+      const el = document.getElementById('serverBrowserList');
+      if(!el) return;
+      const filter = document.getElementById('serverGameFilter')?.value || 'all';
+      const list = Object.values(royaleServersMap)
+        .filter(s => s && s.players && Object.keys(s.players).length > 0)
+        .filter(s => filter === 'all' || s.game === filter);
+
+      el.innerHTML = list.length
+        ? list.map(s => {
+            const count = Object.keys(s.players || {}).length;
+            const cap = s.maxPlayers || globalServerMaxPlayers;
+            const isJoined = activeRoyaleServerId === s.id;
+            return `<div class="server-card">
+              <div>
+                <strong>${escapeHtml(s.title)}</strong>
+                <div class="muted">${s.game === 'reaction_royale' ? '⚡ Reaction-Time Royale' : '🧠 Simon Says Elimination'} • ${count}/${cap} Players</div>
+              </div>
+              <button class="btn ${isJoined ? 'dark' : 'green'} small" onclick="joinRoyaleServer('${escapeHtml(s.id)}')">${isJoined ? 'In Server' : 'Join Server'}</button>
+            </div>`;
+          }).join('')
+        : '<p class="muted">No active servers yet—click <strong>+ Reaction Royale Server</strong> or <strong>+ Simon Elimination Server</strong> above to start one!</p>';
+    }
+
+    function renderActiveRoyaleServer(){
+      const card = document.getElementById('activeServerRoomCard');
+      if(!card || !activeRoyaleData){
+        if(card) card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'flex';
+      const uid = getSenderUid();
+      const players = Object.values(activeRoyaleData.players || {});
+      const cap = activeRoyaleData.maxPlayers || globalServerMaxPlayers;
+      document.getElementById('activeServerTitle').textContent = activeRoyaleData.title;
+      document.getElementById('activeServerCapBadge').textContent = `${players.length} / ${cap} Players`;
+
+      const rrArena = document.getElementById('reactionRoyaleArena');
+      const seArena = document.getElementById('simonElimArena');
+
+      if(activeRoyaleData.game === 'reaction_royale'){
+        rrArena.style.display = 'flex';
+        seArena.style.display = 'none';
+        handleReactionRoyaleSync(activeRoyaleData, uid);
+      } else {
+        rrArena.style.display = 'none';
+        seArena.style.display = 'flex';
+        handleSimonElimSync(activeRoyaleData, uid);
+      }
+
+      // Render live player tiles sorted by Royale wins or reaction time
+      const sorted = [...players].sort((a, b) => {
+        if(activeRoyaleData.game === 'reaction_royale' && a.lastMs && b.lastMs) return a.lastMs - b.lastMs;
+        return (b.wins || 0) - (a.wins || 0);
+      });
+      document.getElementById('royalePlayersGrid').innerHTML = sorted.map(p => {
+        const isMaker = activeRoyaleData.game === 'simon_elim' && activeRoyaleData.patternMakerUid === p.uid;
+        const cls = p.eliminated ? 'elim' : (isMaker ? 'maker' : '');
+        const sub = activeRoyaleData.game === 'reaction_royale'
+          ? (p.lastMs ? `⚡ ${p.lastMs} ms` : (p.status || 'Ready'))
+          : (isMaker ? '🎨 Pattern Maker' : (p.eliminated ? '❌ Eliminated' : (p.status || 'Alive')));
+        return `<div class="royale-player-tile ${cls}">
+          <div class="controls-row">
+            ${renderAvatarHtml(p.avatar)}
+            <div>
+              <strong>${escapeHtml(p.name)}${p.uid === uid ? ' (You)' : ''}</strong>
+              <div class="muted" style="font-size:0.78rem;">${escapeHtml(sub)}</div>
+            </div>
+          </div>
+          <span class="tag rec">${p.wins || 0}W</span>
+        </div>`;
+      }).join('');
+    }
+
+    // ---- Reaction-Time Royale Logic ----
+    function startReactionRoyaleRound(){
+      if(!activeRoyaleServerId || !activeRoyaleData) return;
+      const roundId = Date.now();
+      const delay = 1400 + Math.floor(Math.random() * 2600);
+      const players = activeRoyaleData.players || {};
+      const resetUpdates = {};
+      Object.keys(players).forEach(pid => {
+        resetUpdates[`players/${pid}/lastMs`] = null;
+        resetUpdates[`players/${pid}/status`] = 'Waiting...';
+      });
+      fbDb.ref(`royaleServers/${activeRoyaleServerId}`).update({
+        ...resetUpdates,
+        status: 'waiting',
+        roundId,
+        goAt: Date.now() + delay
+      });
+    }
+
+    function handleReactionRoyaleSync(srv, uid){
+      const box = document.getElementById('rrTapBox');
+      const statusBox = document.getElementById('royaleStatusBox');
+      if(srv.status === 'lobby'){
+        clearTimeout(rrLocalGoTimer);
+        rrLocalState = 'idle';
+        box.className = 'reaction-box';
+        box.textContent = 'Tap Start Royale Round when everyone is ready!';
+        statusBox.textContent = 'Lobby open — invite friends or start when ready!';
+        return;
+      }
+      if(srv.status === 'waiting' && rrLastRoundId !== srv.roundId){
+        rrLastRoundId = srv.roundId;
+        clearTimeout(rrLocalGoTimer);
+        rrLocalState = 'waiting';
+        box.className = 'reaction-box wait';
+        box.textContent = 'WAIT FOR GREEN...';
+        statusBox.textContent = 'Get ready! Do NOT tap before green!';
+        const waitMs = Math.max(100, (srv.goAt || Date.now()) - Date.now());
+        rrLocalGoTimer = setTimeout(() => {
+          rrLocalState = 'go';
+          rrLocalStart = performance.now();
+          box.className = 'reaction-box go';
+          box.textContent = 'TAP NOW!!';
+          beep(880, 0.08, 'triangle');
+        }, waitMs);
+      }
+    }
+
+    function tapReactionRoyale(e){
+      e.preventDefault();
+      if(!activeRoyaleServerId || !activeRoyaleData) return;
+      const uid = getSenderUid();
+      const box = document.getElementById('rrTapBox');
+      if(rrLocalState === 'waiting'){
+        clearTimeout(rrLocalGoTimer);
+        rrLocalState = 'done';
+        box.className = 'reaction-box';
+        box.textContent = '❌ False start! Too early!';
+        beep(180, 0.2, 'sawtooth');
+        fbDb.ref(`royaleServers/${activeRoyaleServerId}/players/${uid}`).update({ lastMs: 9999, status: '❌ False Start' });
+        return;
+      }
+      if(rrLocalState !== 'go') return;
+      const ms = Math.max(1, Math.round(performance.now() - rrLocalStart));
+      rrLocalState = 'done';
+      box.className = 'reaction-box';
+      box.textContent = `⚡ ${ms} ms!`;
+      beep(660, 0.09, 'triangle');
+
+      const players = Object.values(activeRoyaleData.players || {});
+      const alreadyFinished = players.filter(p => p.lastMs && p.lastMs < 9000);
+      const isFirst = alreadyFinished.length === 0;
+      const nextWins = (activeRoyaleData.players?.[uid]?.wins || 0) + (isFirst ? 1 : 0);
+
+      fbDb.ref(`royaleServers/${activeRoyaleServerId}/players/${uid}`).update({
+        lastMs: ms,
+        wins: nextWins,
+        status: isFirst ? `🥇 1st (${ms} ms)` : `⚡ ${ms} ms`
+      });
+      if(isFirst){
+        recordDailyStreakCredit();
+        recordAllTimeWin(1);
+        document.getElementById('royaleStatusBox').textContent = `🏆 ${myName} reacted first in ${ms} ms!`;
+      }
+    }
+
+    // ---- Simon Says Elimination (Random Pattern Maker) Logic ----
+    function startSimonElimRound(){
+      if(!activeRoyaleServerId || !activeRoyaleData) return;
+      const players = Object.values(activeRoyaleData.players || {});
+      if(!players.length) return;
+      const alive = players.filter(p => !p.eliminated);
+      const pool = alive.length >= 2 ? alive : players;
+      const maker = pool[Math.floor(Math.random() * pool.length)];
+      const updates = {};
+      players.forEach(p => {
+        updates[`players/${p.uid}/eliminated`] = alive.length >= 2 ? !!p.eliminated : false;
+        updates[`players/${p.uid}/status`] = p.uid === maker.uid ? '🎨 Creating Pattern...' : (p.eliminated && alive.length >= 2 ? '❌ Eliminated' : '👀 Waiting');
+      });
+      fbDb.ref(`royaleServers/${activeRoyaleServerId}`).update({
+        ...updates,
+        status: 'making',
+        roundId: Date.now(),
+        patternMakerUid: maker.uid,
+        patternMakerName: maker.name,
+        pattern: []
+      });
+    }
+
+    function clearSimonElimDraft(){
+      seDraftPattern = [];
+      renderSimonElimDraftDots();
+    }
+
+    function renderSimonElimDraftDots(){
+      const el = document.getElementById('sePatternDots');
+      if(!el) return;
+      el.innerHTML = seDraftPattern.map(idx => `<span class="pattern-dot" style="background:${SIMON_COLORS[idx].bg};">${SIMON_COLORS[idx].name}</span>`).join('');
+    }
+
+    function submitSimonElimPattern(){
+      if(!activeRoyaleServerId || !seDraftPattern.length) return alert('Tap 1 to 5 color pads first!');
+      fbDb.ref(`royaleServers/${activeRoyaleServerId}`).update({
+        status: 'repeating',
+        pattern: seDraftPattern
+      });
+      seDraftPattern = [];
+      renderSimonElimDraftDots();
+    }
+
+    async function handleSimonElimSync(srv, uid){
+      const statusBox = document.getElementById('royaleStatusBox');
+      const submitBtn = document.getElementById('seSubmitPatternBtn');
+      const clearBtn = document.getElementById('seClearPatternBtn');
+      const isMaker = srv.patternMakerUid === uid;
+      const me = srv.players?.[uid];
+
+      if(srv.status === 'making'){
+        seLastRoundId = null;
+        if(isMaker){
+          statusBox.textContent = `🎨 YOU are the Pattern Maker! Tap up to 5 colors, then click Lock In Pattern.`;
+          submitBtn.style.display = 'inline-block';
+          clearBtn.style.display = 'inline-block';
+          renderSimonElimDraftDots();
+        } else {
+          statusBox.textContent = `👀 ${srv.patternMakerName || 'Pattern Maker'} is creating a secret color pattern...`;
+          submitBtn.style.display = 'none';
+          clearBtn.style.display = 'none';
+          document.getElementById('sePatternDots').innerHTML = '';
+        }
+        return;
+      }
+
+      submitBtn.style.display = 'none';
+      clearBtn.style.display = 'none';
+
+      if(srv.status === 'repeating' && Array.isArray(srv.pattern) && srv.pattern.length){
+        const key = `${srv.roundId}_repeat`;
+        if(seLastRoundId === key) return;
+        seLastRoundId = key;
+        seUserReplayIdx = 0;
+
+        if(isMaker){
+          statusBox.textContent = `🎨 Watching everyone try to repeat your ${srv.pattern.length}-color pattern!`;
+          return;
+        }
+        if(me?.eliminated){
+          statusBox.textContent = `❌ You are eliminated this match—spectating!`;
+          return;
+        }
+
+        sePlayingPattern = true;
+        statusBox.textContent = `👀 Watch ${srv.patternMakerName}'s ${srv.pattern.length}-color pattern...`;
+        await new Promise(r => setTimeout(r, 450));
+        for(const idx of srv.pattern){
+          flashSimonPad(idx, 320, 'sePad');
+          await new Promise(r => setTimeout(r, 520));
+        }
+        sePlayingPattern = false;
+        statusBox.textContent = `🎯 Your turn! Repeat all ${srv.pattern.length} colors!`;
+      }
+    }
+
+    function handleSimonElimPad(idx){
+      if(!activeRoyaleServerId || !activeRoyaleData) return;
+      const uid = getSenderUid();
+      const isMaker = activeRoyaleData.patternMakerUid === uid;
+
+      if(activeRoyaleData.status === 'making' && isMaker){
+        if(seDraftPattern.length >= 5) return;
+        seDraftPattern.push(idx);
+        flashSimonPad(idx, 200, 'sePad');
+        renderSimonElimDraftDots();
+        return;
+      }
+
+      if(activeRoyaleData.status !== 'repeating' || isMaker || sePlayingPattern) return;
+      const me = activeRoyaleData.players?.[uid];
+      if(!me || me.eliminated) return;
+      const pat = activeRoyaleData.pattern || [];
+      if(!pat.length) return;
+
+      flashSimonPad(idx, 200, 'sePad');
+      if(idx !== pat[seUserReplayIdx]){
+        beep(150, 0.25, 'sawtooth');
+        document.getElementById('royaleStatusBox').textContent = '❌ Wrong color! You were eliminated!';
+        fbDb.ref(`royaleServers/${activeRoyaleServerId}/players/${uid}`).update({
+          eliminated: true,
+          status: '❌ Eliminated'
+        });
+        return;
+      }
+
+      seUserReplayIdx++;
+      if(seUserReplayIdx === pat.length){
+        const nextWins = (me.wins || 0) + 1;
+        document.getElementById('royaleStatusBox').textContent = '✅ Survived the round! +1 Royale Win!';
+        recordDailyStreakCredit();
+        recordAllTimeWin(1);
+        fbDb.ref(`royaleServers/${activeRoyaleServerId}/players/${uid}`).update({
+          wins: nextWins,
+          status: '✅ Survived!'
+        });
+      }
+    }
+
+    // ---- Online Matchmaking, Permanent Friends & Live Friend Activity ----
+    const GAME_LABELS = {
+      home: 'In Lobby',
+      servers: 'In Royale Servers',
+      leaderboard: 'Viewing Leaderboard',
+      streak: 'Checking Daily Streak',
+      simonsays: 'Simon Says',
+      minesweeper: 'Minesweeper',
+      higherlower: 'Higher or Lower',
+      cowboy: 'Cowboy',
+      chopsticks: 'Chopsticks',
+      nim: 'Nim',
+      reaction: 'Reaction-Time',
+      rps: 'Rock, Paper, Scissors',
+      ttt: 'Tic-Tac-Toe',
+      pong: 'Ping Pong',
+      tow: 'Tug of War'
+    };
+    const INVITABLE_GAMES = new Set(['cowboy', 'chopsticks', 'nim', 'reaction', 'rps', 'ttt', 'pong', 'tow']);
+
     function findRandomOnlineMatch(gameOverride){const game=gameOverride||(currentScreen==='home'?'cowboy':currentScreen);if(!myUid)return alert('Connect online first.');const q=fbDb.ref(`matchmaking/${game}`);q.once('value',snap=>{const e=Object.entries(snap.val()||{}).filter(([u])=>u!==myUid);if(e.length){const[ou,o]=e[0];const r=o.roomId||`rnd_${myUid.slice(0,5)}_${ou.slice(0,5)}_${Date.now()}`;q.child(ou).remove();activeMatch={roomId:r,game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}else{const r=`rnd_${myUid.slice(0,5)}_${Date.now()}`;q.child(myUid).set({uid:myUid,name:myName,roomId:r,ts:Date.now()});activeMatch={roomId:r,game,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(game);}});}
     function leaveOnlineMatch(){activeMatch=null;document.getElementById('leaveMatchBtn').style.display='none';if(chopRoomRef){chopRoomRef.off();chopRoomRef=null;}renderChop('Left online match.');}
     function copyFriendCode(){if(myCode){navigator.clipboard?.writeText(myCode);alert(`Copied: ${myCode}`);}}
     function saveDisplayName(){const v=(document.getElementById('nameInput').value||'').trim();if(!v)return;myName=v.slice(0,16);localStorage.setItem('ryan_arcade_name',myName);syncProfileDisplays();pushProfileToFirebase();}
-    function updatePresenceGame(id){if(!myUid)return;const p=fbDb.ref(`presence/${myUid}`);p.set({uid:myUid,code:myCode,name:myName,avatar:myAvatar,badge:myBadge,game:id,online:true});p.onDisconnect().remove();}
+    function updatePresenceGame(id){
+      if(!myUid)return;
+      const p=fbDb.ref(`presence/${myUid}`);
+      p.set({
+        uid: myUid,
+        code: myCode,
+        name: myName,
+        avatar: myAvatar,
+        badge: myBadge,
+        game: id,
+        serverId: activeRoyaleServerId || null,
+        online: true
+      });
+      p.onDisconnect().remove();
+    }
     function sendFriendRequest(){const c=(document.getElementById('addFriendInput').value||'').trim().toUpperCase();if(!c||!myUid||c===myCode)return;fbDb.ref(`codes/${c}`).once('value',s=>{const t=s.val();if(!t)return alert('Code not found.');fbDb.ref(`friendRequests/${t}/${myUid}`).set({fromUid:myUid,fromCode:myCode,fromName:myName,fromAvatar:myAvatar});alert('Sent!');});}
     function acceptFriendRequest(u,n,c){fbDb.ref(`friends/${myUid}/${u}`).set({uid:u,name:n,code:c});fbDb.ref(`friends/${u}/${myUid}`).set({uid:myUid,name:myName,code:myCode});fbDb.ref(`friendRequests/${myUid}/${u}`).remove();}
     function declineFriendRequest(u){fbDb.ref(`friendRequests/${myUid}/${u}`).remove();}
-    function sendGameInvite(u,g){const r=`room_${myUid.slice(0,6)}_${u.slice(0,6)}_${Date.now()}`;fbDb.ref(`invites/${u}`).set({fromUid:myUid,fromName:myName,game:g,roomId:r,createdAt:Date.now()});activeMatch={roomId:r,game:g,role:'host'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(g);}
+    function sendGameInvite(u,g){
+      const targetGame = INVITABLE_GAMES.has(g) ? g : 'cowboy';
+      const r=`room_${myUid.slice(0,6)}_${u.slice(0,6)}_${Date.now()}`;
+      fbDb.ref(`invites/${u}`).set({fromUid:myUid,fromName:myName,game:targetGame,roomId:r,createdAt:Date.now()});
+      activeMatch={roomId:r,game:targetGame,role:'host'};
+      document.getElementById('leaveMatchBtn').style.display='inline-block';
+      autoStartGame(targetGame);
+    }
+    function joinFriendServer(serverId){
+      if(!royaleServersMap[serverId]) return alert('That server just closed.');
+      document.getElementById('onlinePanel').classList.remove('show');
+      showScreen('servers');
+      joinRoyaleServer(serverId);
+    }
     function acceptInvite(){if(!pendingInvite)return;const i=pendingInvite;pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');fbDb.ref(`invites/${myUid}`).remove();activeMatch={roomId:i.roomId,game:i.game,role:'guest'};document.getElementById('leaveMatchBtn').style.display='inline-block';autoStartGame(i.game);}
     function declineInvite(){pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');if(myUid)fbDb.ref(`invites/${myUid}`).remove();}
     function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-    function inviteButtonsHtml(u){return`<div class="invite-btns"><button class="btn tiny" onclick="sendGameInvite('${u}','cowboy')">🤠 Cowboy</button><button class="btn tiny" onclick="sendGameInvite('${u}','chopsticks')">🥢 Chop</button><button class="btn tiny" onclick="sendGameInvite('${u}','pong')">🏓 Pong</button><button class="btn tiny" onclick="sendGameInvite('${u}','ttt')">❌ TTT</button></div>`;}
+
+    function friendActionButtonsHtml(live){
+      const g = live.game || 'home';
+      const gameLabel = GAME_LABELS[g] || g;
+      if(live.serverId && royaleServersMap[live.serverId]){
+        return `<div class="invite-btns"><button class="btn green tiny" onclick="joinFriendServer('${escapeHtml(live.serverId)}')">🌐 Join Their Server</button></div>`;
+      }
+      if(INVITABLE_GAMES.has(g)){
+        return `<div class="invite-btns"><button class="btn green tiny" onclick="sendGameInvite('${escapeHtml(live.uid)}','${escapeHtml(g)}')">🎮 Invite to ${escapeHtml(gameLabel)}</button></div>`;
+      }
+      return `<div class="invite-btns">
+        <button class="btn tiny" onclick="sendGameInvite('${escapeHtml(live.uid)}','cowboy')">🤠 Cowboy</button>
+        <button class="btn tiny" onclick="sendGameInvite('${escapeHtml(live.uid)}','chopsticks')">🥢 Chop</button>
+        <button class="btn tiny" onclick="sendGameInvite('${escapeHtml(live.uid)}','pong')">🏓 Pong</button>
+      </div>`;
+    }
+
     function renderOnlineUI(){
       const players=Object.values(onlinePlayersMap);
       document.getElementById('onlineCountText').textContent=`(${players.length} online)`;
-      document.getElementById('onlinePlayersList').innerHTML=players.map(p=>`<div class="roster-item"><div>${renderAvatarHtml(p.avatar)} <strong>${escapeHtml(p.name)}</strong> <span class="badge-chip">${escapeHtml(p.badge || '🆕 Rookie')}</span> ${p.uid===myUid?'(You)':isOwner?`<span class="muted">${escapeHtml(p.uid)}</span>`:''}</div>${p.uid===myUid?'':inviteButtonsHtml(p.uid)}</div>`).join('')||'<p class="muted">None.</p>';
+      document.getElementById('onlinePlayersList').innerHTML=players.map(p=>{
+        const g = p.game || 'home';
+        const isInGame = g !== 'home';
+        const statusPill = `<span class="activity-pill ${isInGame ? '' : 'idle'}">${isInGame ? '🟢 Playing ' + escapeHtml(GAME_LABELS[g] || g) : '🟡 In Lobby'}</span>`;
+        const banBtn = (isOwner && p.uid !== myUid)
+          ? `<button class="btn gold tiny" onclick="quickFillBanTarget('${escapeHtml(p.name)}','${escapeHtml(p.uid)}')">🔨 Ban</button>`
+          : '';
+        return `<div class="roster-item">
+          <div>${renderAvatarHtml(p.avatar)} <strong>${escapeHtml(p.name)}</strong> <span class="badge-chip">${escapeHtml(p.badge || '🆕 Rookie')}</span> ${statusPill} ${p.uid===myUid?'(You)':''}</div>
+          <div class="invite-btns">${p.uid===myUid?'':friendActionButtonsHtml(p)}${banBtn}</div>
+        </div>`;
+      }).join('')||'<p class="muted">None.</p>';
+
       const friends=Object.values(friendsMap);
       document.getElementById('friendsList').innerHTML=friends.map(f=>{
         const live = onlinePlayersMap[f.uid];
-        return `<div class="roster-item"><div>${renderAvatarHtml(live?.avatar)} <strong>${escapeHtml(f.name)}</strong></div>${live?inviteButtonsHtml(f.uid):'<span class="muted">Offline</span>'}</div>`;
-      }).join('')||'<p class="muted">None.</p>';
+        if(!live){
+          return `<div class="roster-item"><div>${renderAvatarHtml(f.avatar)} <strong>${escapeHtml(f.name)}</strong> <span class="muted">⚫ Offline</span></div><span class="muted">Saved Friend</span></div>`;
+        }
+        const g = live.game || 'home';
+        const isInGame = g !== 'home';
+        const statusPill = `<span class="activity-pill ${isInGame ? '' : 'idle'}">${isInGame ? '🟢 Playing ' + escapeHtml(GAME_LABELS[g] || g) : '🟡 In Lobby'}</span>`;
+        return `<div class="roster-item">
+          <div>${renderAvatarHtml(live.avatar)} <strong>${escapeHtml(live.name || f.name)}</strong> ${statusPill}</div>
+          ${friendActionButtonsHtml(live)}
+        </div>`;
+      }).join('')||'<p class="muted">No friends yet.</p>';
     }
 
     document.getElementById('nameInput').value=myName;
@@ -2278,7 +3103,7 @@
       fbDb.ref('presence').on('value',s=>{onlinePlayersMap=s.val()||{};renderOnlineUI();});
       fbDb.ref(`friends/${myUid}`).on('value',s=>{friendsMap=s.val()||{};renderOnlineUI();});
       fbDb.ref(`friendRequests/${myUid}`).on('value',s=>{const reqs=Object.values(s.val()||{});document.getElementById('friendRequestsList').innerHTML=reqs.map(r=>`<div class="roster-item"><div>${renderAvatarHtml(r.fromAvatar)} <strong>${escapeHtml(r.fromName)}</strong></div><div><button class="btn green tiny" onclick="acceptFriendRequest('${r.fromUid}','${escapeHtml(r.fromName)}','${escapeHtml(r.fromCode)}')">Accept</button><button class="btn dark tiny" onclick="declineFriendRequest('${r.fromUid}')">Decline</button></div></div>`).join('');});
-      fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${inv.game.toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});
+      fbDb.ref(`invites/${myUid}`).on('value',s=>{const inv=s.val();if(inv&&Date.now()-(inv.createdAt||0)<120000){pendingInvite=inv;document.getElementById('inviteText').textContent=`🎮 ${inv.fromName} invited you to ${(GAME_LABELS[inv.game]||inv.game).toUpperCase()}!`;document.getElementById('inviteBanner').classList.add('show');}else{pendingInvite=null;document.getElementById('inviteBanner').classList.remove('show');}});
     }).catch(async err=>{
       document.getElementById('onlineStatusText').textContent='Auth off (DB active)';
       console.warn('Anonymous auth unavailable:', err);
@@ -2492,6 +3317,12 @@
         if(e.code==='Digit2') pressSimonPad(1);
         if(e.code==='Digit3') pressSimonPad(2);
         if(e.code==='Digit4') pressSimonPad(3);
+      }
+      if(!isTyping&&currentScreen==='servers'&&activeRoyaleData&&activeRoyaleData.game==='simon_elim'&&!e.repeat){
+        if(e.code==='Digit1') handleSimonElimPad(0);
+        if(e.code==='Digit2') handleSimonElimPad(1);
+        if(e.code==='Digit3') handleSimonElimPad(2);
+        if(e.code==='Digit4') handleSimonElimPad(3);
       }
       if(!isTyping&&currentScreen==='reaction'&&!e.repeat){
         if(reactMode==='2p'){
