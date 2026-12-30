@@ -483,14 +483,23 @@
           <div id="ownerModControls" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;">
             <strong style="color:#e94560;">👑 Owner Ban Controls:</strong>
             <div class="controls-row" style="margin-top:6px;">
-              <input id="banTargetUidInput" class="goal-input" style="width:190px;" placeholder="Target UID (click UID)" />
-              <select id="banDurationSelect" class="btn dark tiny">
+              <input id="banTargetUidInput" class="goal-input" style="width:185px;" placeholder="Target UID (click UID)" />
+              <select id="banDurationSelect" class="btn dark tiny" onchange="toggleCustomBanInputs('banDurationSelect','customBanWrap')">
                 <option value="300000">5 Mins</option>
                 <option value="3600000" selected>1 Hour</option>
                 <option value="86400000">24 Hours</option>
                 <option value="604800000">7 Days</option>
                 <option value="0">Permanent</option>
+                <option value="custom">Custom...</option>
               </select>
+              <span class="custom-goal-wrap" id="customBanWrap">
+                <input type="number" id="customBanAmount" class="goal-input" style="width:68px;padding:5px 8px;font-size:0.82rem;" value="15" min="1" max="9999" />
+                <select id="customBanUnit" class="btn dark tiny">
+                  <option value="60000" selected>Mins</option>
+                  <option value="3600000">Hours</option>
+                  <option value="86400000">Days</option>
+                </select>
+              </span>
               <button class="btn gold tiny" onclick="banUser('chat')">Ban Chat</button>
               <button class="btn pink tiny" onclick="banUser('game')">Ban Game</button>
               <button class="btn green tiny" onclick="unbanUser()">Unban</button>
@@ -980,15 +989,24 @@
           <h4 style="margin:0 0 8px;">🚫 Timed &amp; Permanent Bans</h4>
           <div class="controls-row">
             <input id="modalBanUidInput" class="goal-input" style="width:200px;" placeholder="Target UID" />
-            <select id="modalBanDurationSelect" class="btn dark small">
+            <select id="modalBanDurationSelect" class="btn dark small" onchange="toggleCustomBanInputs('modalBanDurationSelect','modalCustomBanWrap')">
               <option value="300000">5 Mins</option>
               <option value="3600000" selected>1 Hour</option>
               <option value="86400000">24 Hours</option>
               <option value="604800000">7 Days</option>
               <option value="0">Permanent</option>
+              <option value="custom">Custom...</option>
             </select>
-            <button class="btn gold small" onclick="banUser('chat', 'modalBanUidInput', 'modalBanDurationSelect')">Ban Chat</button>
-            <button class="btn pink small" onclick="banUser('game', 'modalBanUidInput', 'modalBanDurationSelect')">Ban Game</button>
+            <span class="custom-goal-wrap" id="modalCustomBanWrap">
+              <input type="number" id="modalCustomBanAmount" class="goal-input" style="width:72px;padding:6px 8px;font-size:0.85rem;" value="15" min="1" max="9999" />
+              <select id="modalCustomBanUnit" class="btn dark small">
+                <option value="60000" selected>Mins</option>
+                <option value="3600000">Hours</option>
+                <option value="86400000">Days</option>
+              </select>
+            </span>
+            <button class="btn gold small" onclick="banUser('chat', 'modalBanUidInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">Ban Chat</button>
+            <button class="btn pink small" onclick="banUser('game', 'modalBanUidInput', 'modalBanDurationSelect', 'modalCustomBanAmount', 'modalCustomBanUnit')">Ban Game</button>
             <button class="btn green small" onclick="unbanUser('modalBanUidInput')">Unban</button>
           </div>
           <div id="activeBansList" style="margin-top:8px;"><p class="muted">No active bans.</p></div>
@@ -1830,7 +1848,7 @@
       }
     }
 
-    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Timed Bans + Chats + Leaderboard ----
+    // ---- Firebase + 5-Digit Owner PIN + Master Modal + Custom Timed Bans + Chats + Leaderboard ----
     const firebaseConfig={apiKey:"AIzaSyBj2jssGyRhK4DRRGkgZDXpWpZBpU6TFwA",authDomain:"ryans-game-arcade.firebaseapp.com",databaseURL:"https://ryans-game-arcade-default-rtdb.firebaseio.com",projectId:"ryans-game-arcade",storageBucket:"ryans-game-arcade.firebasestorage.app",messagingSenderId:"205624291825",appId:"1:205624291825:web:5bbd72ef944354e8b95450"};
     firebase.initializeApp(firebaseConfig);
     const fbAuth=firebase.auth(), fbDb=firebase.database();
@@ -1839,6 +1857,7 @@
     let myName=localStorage.getItem('ryan_arcade_name')||('Player'+Math.floor(100+Math.random()*899));
     let onlinePlayersMap={},friendsMap={},pendingInvite=null,activeMatch=null,chopRoomRef=null,chopApplyingRemote=false;
     let globalChatMsgs=[], ownerReportMsgs=[];
+    let watchedBanRefs = [];
 
     syncProfileDisplays();
 
@@ -1852,18 +1871,76 @@
       return fallback;
     }
 
+    function applyBanSnapshot(b = {}){
+      const now = Date.now();
+      const chatActive = b.chat ? (b.chatUntil > 0 ? (b.chatUntil > now ? b.chatUntil : 0) : Infinity) : 0;
+      const gameActive = b.game ? (b.gameUntil > 0 ? (b.gameUntil > now ? b.gameUntil : 0) : Infinity) : 0;
+      bannedChatUntil = Math.max(bannedChatUntil, chatActive);
+      bannedGameUntil = Math.max(bannedGameUntil, gameActive);
+      if(!chatActive && !gameActive){
+        bannedChatUntil = 0;
+        bannedGameUntil = 0;
+      }
+      const sendBtn = document.getElementById('globalChatSendBtn');
+      if(sendBtn) sendBtn.disabled = isChatBannedNow();
+      if(isGameBannedNow() && currentScreen !== 'home'){
+        alert(`You are banned from playing games ${formatRemainingTime(bannedGameUntil)}.`);
+        showScreen('home');
+      }
+    }
+
+    function watchMyBans(){
+      const ids = Array.from(new Set([getSenderUid(), myUid].filter(Boolean)));
+      for(const id of ids){
+        if(watchedBanRefs.includes(id)) continue;
+        watchedBanRefs.push(id);
+        fbDb.ref(`bans/${id}`).on('value', s => {
+          const b = s.val();
+          if(!b){
+            bannedChatUntil = 0;
+            bannedGameUntil = 0;
+            const sendBtn = document.getElementById('globalChatSendBtn');
+            if(sendBtn) sendBtn.disabled = false;
+            return;
+          }
+          applyBanSnapshot(b);
+        });
+      }
+    }
+    watchMyBans();
+
     function formatRemainingTime(untilTs){
       if(untilTs === Infinity) return 'permanently';
       const mins = Math.max(1, Math.ceil((untilTs - Date.now()) / 60000));
       if(mins < 60) return `for ${mins} more min(s)`;
       const hrs = Math.ceil(mins / 60);
-      return `for ~${hrs} more hour(s)`;
+      if(hrs < 48) return `for ~${hrs} more hour(s)`;
+      const days = Math.ceil(hrs / 24);
+      return `for ~${days} more day(s)`;
     }
 
     function formatBanBadge(untilTs){
       if(!untilTs || untilTs === 0) return 'Permanent';
       if(untilTs <= Date.now()) return 'Expired';
-      return `Until ${new Date(untilTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      const d = new Date(untilTs);
+      const isToday = d.toDateString() === new Date().toDateString();
+      return isToday
+        ? `Until ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+        : `Until ${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    function toggleCustomBanInputs(selectId, wrapId){
+      const sel = document.getElementById(selectId);
+      const wrap = document.getElementById(wrapId);
+      if(sel && wrap) wrap.classList.toggle('show', sel.value === 'custom');
+    }
+
+    function resolveBanDurationMs(durId, amtId, unitId){
+      const raw = document.getElementById(durId)?.value || '0';
+      if(raw !== 'custom') return parseInt(raw, 10) || 0;
+      const amt = Math.max(1, Math.min(9999, parseInt(document.getElementById(amtId)?.value || '15', 10) || 15));
+      const unit = parseInt(document.getElementById(unitId)?.value || '60000', 10) || 60000;
+      return amt * unit;
     }
 
     function isChatBannedNow(){
@@ -1998,13 +2075,13 @@
         .catch(err => alert('Delete failed: ' + err.message));
     }
 
-    function banUser(type, inputId='banTargetUidInput', durId='banDurationSelect'){
+    function banUser(type, inputId='banTargetUidInput', durId='banDurationSelect', amtId='customBanAmount', unitId='customBanUnit'){
       const u=(document.getElementById(inputId)?.value||'').trim();
       if(!u) return alert('Paste or click a user UID first.');
       if(!isOwner) return alert('Unlock Owner Mode with your 5-digit PIN first.');
-      const ms = parseInt(document.getElementById(durId)?.value || '0', 10);
+      const ms = resolveBanDurationMs(durId, amtId, unitId);
       const until = ms > 0 ? (Date.now() + ms) : 0;
-      const label = ms > 0 ? `until ${new Date(until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'permanently';
+      const label = ms > 0 ? formatBanBadge(until).toLowerCase() : 'permanently';
       fbDb.ref(`bans/${u}`).update({[type]:true,[`${type}Until`]:until,updatedAt:Date.now()})
         .then(()=>alert(`Banned ${u} from ${type} ${label}.`))
         .catch(err=>alert(`Firebase blocked ban: ${err.message}`));
@@ -2126,18 +2203,11 @@
     });
     fbAuth.signInAnonymously().then(async cred=>{
       myUid=cred.user.uid;
+      watchMyBans();
       document.getElementById('onlineDot').classList.remove('off');
       document.getElementById('onlineStatusText').textContent='Connected';
       await restoreOwnerSession();
       renderOwnerChat();
-      fbDb.ref(`bans/${myUid}`).on('value',s=>{
-        const b=s.val()||{};
-        const now=Date.now();
-        bannedChatUntil = b.chat ? (b.chatUntil > 0 ? (b.chatUntil > now ? b.chatUntil : 0) : Infinity) : 0;
-        bannedGameUntil = b.game ? (b.gameUntil > 0 ? (b.gameUntil > now ? b.gameUntil : 0) : Infinity) : 0;
-        document.getElementById('globalChatSendBtn').disabled=isChatBannedNow();
-        if(isGameBannedNow()&&currentScreen!=='home')showScreen('home');
-      });
       fbDb.ref(`users/${myUid}/code`).once('value',s=>{
         myCode=s.val()||Math.random().toString(36).substring(2,8).toUpperCase();
         fbDb.ref(`users/${myUid}`).set({name:myName,code:myCode,avatar:myAvatar,badge:myBadge});
@@ -2153,6 +2223,7 @@
     }).catch(async err=>{
       document.getElementById('onlineStatusText').textContent='Auth off (DB active)';
       console.warn('Anonymous auth unavailable:', err);
+      watchMyBans();
       await restoreOwnerSession();
       renderOwnerChat();
     });
