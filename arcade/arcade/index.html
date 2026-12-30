@@ -173,10 +173,12 @@
     .score-card.p2 { background: linear-gradient(180deg, rgba(67, 97, 238, 0.25) 0%, rgba(67, 97, 238, 0.08) 100%); border-color: rgba(67, 97, 238, 0.85); }
     .score-label { font-size: 0.88rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .score-value { font-size: 3.1rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-    .score-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 110px; padding: 10px 14px; border-radius: 14px; background: rgba(128,128,128,0.1); border: 1px solid var(--border); }
+    .score-sub { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 6px; }
+    .score-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 120px; padding: 10px 14px; border-radius: 14px; background: rgba(128,128,128,0.1); border: 1px solid var(--border); text-align: center; }
     .score-mid-label { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
     .score-mid-val { font-size: 2.1rem; font-weight: 900; color: #d97706; line-height: 1.1; margin-top: 4px; }
     body:not(.light-mode) .score-mid-val { color: #ffd166; }
+    .score-mid-sub { font-size: 0.78rem; font-weight: 800; color: #2ecc71; margin-top: 4px; }
     .status-box { text-align: center; padding: 13px; background: rgba(0,0,0,0.16); border-radius: 12px; font-size: 1.08rem; font-weight: 800; min-height: 50px; display: flex; align-items: center; justify-content: center; }
 
     /* Custom Avatar & Badge Studio */
@@ -903,11 +905,44 @@
     <!-- REACTION -->
     <section id="reaction" class="screen">
       <div class="card">
-        <div class="controls-row"><h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time</h2><button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P</button><button class="btn pink small" onclick="startReaction()">Start Round</button><button class="btn green small" onclick="findRandomOnlineMatch('reaction')">🌐 Online</button></div>
-        <div class="win-goal-bar"><span style="color:#d97706;font-weight:800;">🏆 Rounds Needed:</span><select id="reactionWinPreset" class="btn dark small" onchange="onWinPresetChange('reaction')"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="custom">Custom</option></select><span class="custom-goal-wrap" id="reactionCustomWinWrap"><input type="number" id="reactionWinInput" class="goal-input" value="5" min="1" max="50" /><button class="btn small" onclick="applyCustomWinGoal('reaction')">Set &amp; Auto-Start</button></span><span class="goal-progress-pill" id="reactionGoalNeed">Need 5 more to win</span></div>
+        <div class="controls-row">
+          <h2 style="margin:0;margin-right:auto;">⚡ Reaction-Time</h2>
+          <button class="btn small" id="reactModeBtn" onclick="toggleReactMode()">Mode: 1P</button>
+          <button class="btn pink small" onclick="startReaction()">Start Round</button>
+          <button class="btn green small" onclick="findRandomOnlineMatch('reaction')">🌐 Online</button>
+        </div>
+        <div class="howto-box" id="reactHowto">
+          <strong>📖 How to Play:</strong> Tap <strong>Start Round</strong>. Wait for the box to turn <strong>GREEN</strong>, then tap as fast as possible! Switch to <strong>Mode: 2P (A / L)</strong> to race head-to-head on the same device.
+        </div>
+        <div class="win-goal-bar">
+          <span style="color:#d97706;font-weight:800;">🏆 Rounds Needed:</span>
+          <select id="reactionWinPreset" class="btn dark small" onchange="onWinPresetChange('reaction')"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="custom">Custom</option></select>
+          <span class="custom-goal-wrap" id="reactionCustomWinWrap"><input type="number" id="reactionWinInput" class="goal-input" value="5" min="1" max="50" /><button class="btn small" onclick="applyCustomWinGoal('reaction')">Set &amp; Auto-Start</button></span>
+          <span class="goal-progress-pill" id="reactionGoalNeed">Need 5 more to win</span>
+        </div>
         <div class="match-over-banner" id="reactionWinBanner"><span id="reactionWinText">🔒 Match Over</span></div>
-        <div class="scoreboard"><div class="score-card p1"><div class="score-label">Best ms</div><div class="score-value" id="reactV1">--</div></div><div class="score-mid"><div class="score-mid-label">TO WIN</div><div class="score-mid-val" id="reactionGoalVal">5</div></div><div class="score-card p2"><div class="score-label">Rounds</div><div class="score-value" id="reactV2">0</div></div></div>
+        <div class="scoreboard">
+          <div class="score-card p1">
+            <div class="score-label" id="reactL1">Best ms</div>
+            <div class="score-value" id="reactV1">--</div>
+            <div class="score-sub" id="reactSub1">Fastest reaction</div>
+          </div>
+          <div class="score-mid">
+            <div class="score-mid-label">TO WIN</div>
+            <div class="score-mid-val" id="reactionGoalVal">5</div>
+            <div class="score-mid-sub" id="reactBestOverall">Best: --</div>
+          </div>
+          <div class="score-card p2">
+            <div class="score-label" id="reactL2">Rounds</div>
+            <div class="score-value" id="reactV2">0</div>
+            <div class="score-sub" id="reactSub2">Completed</div>
+          </div>
+        </div>
         <div class="reaction-box" id="reactionBox" onpointerdown="handleReactionPointer(event)">Tap Start Round!</div>
+        <div class="tow-buttons" id="react2pButtons" style="display:none;">
+          <button class="tow-tap p1b" onpointerdown="handleReactionTapBtn(event, 1)">⚡ P1 TAP (A)</button>
+          <button class="tow-tap p2b" onpointerdown="handleReactionTapBtn(event, 2)">⚡ P2 TAP (L)</button>
+        </div>
       </div>
     </section>
 
@@ -1402,7 +1437,7 @@
       { id:'cowboy', emoji:'🤠', title:'Cowboy', desc:'Reload, Shoot, Shield, Deflector + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'chopsticks', emoji:'🥢', title:'Chopsticks', desc:'Chill/Smart/Pro AI, 2-hand revive split + Online 2P.', tags:['hand','strategy','2p'] },
       { id:'nim', emoji:'🔢', title:'Nim', desc:'Take 1–3 sticks + Online 2P.', tags:['strategy','2p'] },
-      { id:'reaction', emoji:'⚡', title:'Reaction-Time', desc:'Reflex rounds + Online.', tags:['reflex','2p'] },
+      { id:'reaction', emoji:'⚡', title:'Reaction-Time', desc:'Reflex rounds + 2P Head-to-Head + Online.', tags:['reflex','2p'] },
       { id:'rps', emoji:'✊', title:'Rock, Paper, Scissors', desc:'Classic bluffing + Online 2P.', tags:['hand','bluff','2p'] },
       { id:'ttt', emoji:'❌', title:'Tic-Tac-Toe', desc:'Hard & Impossible AI + Online.', tags:['strategy','2p'] },
       { id:'pong', emoji:'🏓', title:'Ping Pong', desc:'Shrinking paddles, speed orb + Online 2P.', tags:['reflex','2p'] },
@@ -1490,7 +1525,17 @@
       const pill = document.getElementById(`${g}GoalNeed`);
       if(!pill) return;
       const goal = winGoals[g];
-      const cur = g==='simonsays'?simonW1:g==='minesweeper'?mineW1:g==='higherlower'?holW1:g==='cowboy'?cbS1:g==='chopsticks'?chopS1:g==='nim'?nimS1:g==='reaction'?reactRounds:g==='rps'?rpsS1:g==='ttt'?tttWX:g==='pong'?pongS1:towW1;
+      const cur = g==='simonsays'?simonW1
+        : g==='minesweeper'?mineW1
+        : g==='higherlower'?holW1
+        : g==='cowboy'?cbS1
+        : g==='chopsticks'?chopS1
+        : g==='nim'?nimS1
+        : g==='reaction'?(reactMode==='2p'?Math.max(reactS1,reactS2):reactRounds)
+        : g==='rps'?rpsS1
+        : g==='ttt'?tttWX
+        : g==='pong'?pongS1
+        : towW1;
       const rem = Math.max(0, goal - cur);
       pill.textContent = matchLocked[g] ? '🔒 Match Locked' : (rem === 0 ? '🏆 Goal Reached' : `Need ${rem} more to win (${cur}/${goal})`);
     }
@@ -1525,6 +1570,7 @@
       if(id==='streak') renderStreakUI();
       if(id==='leaderboard') renderLeaderboard();
       if(id==='chopsticks'){renderChop();bindChopOnlineMatch();}
+      if(id==='reaction') renderReactionScoreboard();
     }
 
     // ---- Triple-click #homeBtn ONLY opens Master Owner Control when Owner Mode is already active ----
@@ -1600,7 +1646,10 @@
       if(g==='cowboy'&&(cbS1>=goal||cbS2>=goal))showWinBanner(g,cbS1>=goal?'Player 1':(cbMode==='ai'?'AI Cowboy':'Player 2'),cbS2>=goal);
       if(g==='chopsticks'&&(chopS1>=goal||chopS2>=goal))showWinBanner(g,chopS1>=goal?'Player 1':(chopMode==='ai'?'AI':'Player 2'),chopS2>=goal);
       if(g==='nim'&&(nimS1>=goal||nimS2>=goal))showWinBanner(g,nimS1>=goal?'Player 1':'AI/P2',nimS2>=goal);
-      if(g==='reaction'&&reactRounds>=goal)showWinBanner(g,`Best ${reactBest??'--'} ms`,false);
+      if(g==='reaction'){
+        if(reactMode==='2p'&&(reactS1>=goal||reactS2>=goal)) showWinBanner(g,reactS1>=goal?'Player 1':'Player 2',reactS2>=goal);
+        else if(reactMode==='1p'&&reactRounds>=goal) showWinBanner(g,`Best ${reactBest??'--'} ms`,false);
+      }
       if(g==='rps'&&(rpsS1>=goal||rpsS2>=goal))showWinBanner(g,rpsS1>=goal?'Player 1':'AI/P2',rpsS2>=goal);
       if(g==='ttt'&&(tttWX>=goal||tttWO>=goal))showWinBanner(g,tttWX>=goal?'X':'O',tttWO>=goal);
       if(g==='pong'&&(pongS1>=goal||pongS2>=goal)){pongRunning=false;showWinBanner(g,pongS1>=goal?'P1':'P2',pongS2>=goal);}
@@ -1614,7 +1663,17 @@
       if(g==='cowboy'){cbS1=cbS2=0;document.getElementById('cowboyS1').textContent=document.getElementById('cowboyS2').textContent='0';resetCowboyRound();}
       if(g==='chopsticks'){chopS1=chopS2=0;document.getElementById('chopS1').textContent=document.getElementById('chopS2').textContent='0';resetChopsticks();}
       if(g==='nim'){nimS1=nimS2=0;document.getElementById('nimS1').textContent=document.getElementById('nimS2').textContent='0';resetNim();}
-      if(g==='reaction'){clearTimeout(reactTimer);reactState='idle';reactBest=null;reactRounds=0;reactP1Ms=reactP2Ms=null;document.getElementById('reactV1').textContent='--';document.getElementById('reactV2').textContent='0';}
+      if(g==='reaction'){
+        clearTimeout(reactTimer);
+        reactState='idle';
+        reactBest=null;
+        reactRounds=0;
+        reactS1=0;
+        reactS2=0;
+        reactBestP1=null;
+        reactBestP2=null;
+        renderReactionScoreboard();
+      }
       if(g==='rps'){rpsS1=rpsS2=0;document.getElementById('rpsS1').textContent=document.getElementById('rpsS2').textContent='0';}
       if(g==='ttt'){tttWX=tttWO=0;document.getElementById('tttWX').textContent=document.getElementById('tttWO').textContent='0';resetTtt();}
       if(g==='pong'){pongS1=pongS2=0;p1.h=p2.h=padH;rallies=0;document.getElementById('pongS1').textContent=document.getElementById('pongS2').textContent='0';startPongServe();}
@@ -2257,18 +2316,142 @@
     function tapChopHand(p,h){if(matchLocked.chopsticks)return;const mySeat=getMyChopSeat();if(chopMode==='ai'&&chopTurn!==1)return;if(isChopOnline()&&chopTurn!==mySeat)return;const cap=activeMutators.has('chop_cap3')?3:5;if(p===chopTurn&&chopHands[p][h]>0){chopSel=h;renderChop();return;}if(p!==chopTurn&&chopSel!==null&&chopHands[p][h]>0){chopHands[p][h]=applyChopMath(chopHands[p][h],chopHands[chopTurn][chopSel],cap);chopSel=null;if(chopHands[p][0]===0&&chopHands[p][1]===0){if(chopTurn===1){chopS1++;document.getElementById('chopS1').textContent=chopS1;}else{chopS2++;document.getElementById('chopS2').textContent=chopS2;}updateGoalNeedPill('chopsticks');checkMatchWin('chopsticks');if(!matchLocked.chopsticks)restartRoundKeepOpponent(`P${chopTurn} won the round!`);else syncChop(`P${chopTurn} won!`);return;}chopTurn=chopTurn===1?2:1;renderChop();flashChopHit(p===1?(h===0?'chopP1L':'chopP1R'):(h===0?'chopP2L':'chopP2R'));syncChop(`P${chopTurn}'s turn.`);if(chopMode==='ai'&&chopTurn===2&&!isChopOnline())runChopAiTurn();}}
     function splitChopHands(){if(matchLocked.chopsticks)return;const mySeat=getMyChopSeat();if(chopMode==='ai'&&chopTurn!==1)return;if(isChopOnline()&&chopTurn!==mySeat)return;const cap=activeMutators.has('chop_cap3')?3:5;if(!canSplitHands(chopTurn,cap))return;const actor=chopTurn,[a,b]=chopHands[actor],r=(document.getElementById('chopDoubleRevive')?.checked??true)&&((a===2&&b===0)||(a===0&&b===2));chopHands[actor]=r?[1,1]:[Math.floor((a+b)/2),Math.ceil((a+b)/2)];chopSel=null;chopTurn=actor===1?2:1;const msg=r?`P${actor} revived to 1, 1!`:`P${actor} split hands!`;renderChop(msg);syncChop(msg);if(chopMode==='ai'&&chopTurn===2&&!isChopOnline())runChopAiTurn();}
 
-    // ---- Nim, Reaction, RPS, TTT, Pong, TOW ----
+    // ---- Nim, Reaction (with 2P Scoreboard + Best Overall), RPS, TTT, Pong, TOW ----
     let nimMode='ai',nimSticks=15,nimTurn=1,nimS1=0,nimS2=0;
     function toggleNimMode(){nimMode=nimMode==='ai'?'2p':'ai';document.getElementById('nimModeBtn').textContent=nimMode==='ai'?'Mode: vs. AI':'Mode: 2P';}
     function resetNim(){nimSticks=15;nimTurn=1;renderNim();}
     function renderNim(){document.getElementById('nimSticks').innerHTML=Array.from({length:nimSticks},()=>'<div class="stick"></div>').join('');document.getElementById('nimStatus').textContent=`${nimSticks} sticks — P${nimTurn}`;}
     function takeNim(n){if(matchLocked.nim||n>nimSticks)return;nimSticks-=n;if(nimSticks===0){const p1w=activeMutators.has('nim_reverse')?nimTurn===1:nimTurn===2;if(p1w){nimS1++;document.getElementById('nimS1').textContent=nimS1;}else{nimS2++;document.getElementById('nimS2').textContent=nimS2;}updateGoalNeedPill('nim');checkMatchWin('nim');if(!matchLocked.nim)resetNim();return;}nimTurn=nimTurn===1?2:1;renderNim();if(nimMode==='ai'&&nimTurn===2)setTimeout(()=>takeNim(Math.min(((nimSticks-1)%4)||1,nimSticks)),350);}
 
-    let reactState='idle',reactTimer=null,reactStart=0,reactBest=null,reactRounds=0,reactMode='1p',reactP1Ms=null,reactP2Ms=null;
-    function toggleReactMode(){reactMode=reactMode==='1p'?'2p':'1p';document.getElementById('reactModeBtn').textContent=reactMode==='1p'?'Mode: 1P':'Mode: 2P (A / L)';}
-    function startReaction(){if(matchLocked.reaction)return;clearTimeout(reactTimer);reactP1Ms=reactP2Ms=null;const b=document.getElementById('reactionBox');b.className='reaction-box wait';b.textContent='Wait...';reactState='waiting';reactTimer=setTimeout(()=>{b.className='reaction-box go';b.textContent='NOW!';reactState='go';reactStart=performance.now();},900+Math.random()*2800);}
-    function handleReactionPointer(e){e.preventDefault();handleReactionKey(1);}
-    function handleReactionKey(seat=1){if(matchLocked.reaction)return;const b=document.getElementById('reactionBox');if(reactState==='waiting'){clearTimeout(reactTimer);reactState='idle';b.className='reaction-box';b.textContent='Too early!';return;}if(reactState!=='go')return;const ms=Math.round(performance.now()-reactStart);reactState='idle';reactRounds++;b.className='reaction-box';b.textContent=`${ms} ms!`;if(!reactBest||ms<reactBest)reactBest=ms;document.getElementById('reactV1').textContent=reactBest;document.getElementById('reactV2').textContent=reactRounds;updateGoalNeedPill('reaction');checkMatchWin('reaction');}
+    let reactState='idle',reactTimer=null,reactStart=0,reactBest=null,reactRounds=0,reactMode='1p';
+    let reactS1=0,reactS2=0,reactBestP1=null,reactBestP2=null;
+
+    function getReactionOverallBestText(){
+      if(reactMode==='2p'){
+        if(reactBestP1===null && reactBestP2===null) return 'Best: --';
+        if(reactBestP2===null || (reactBestP1!==null && reactBestP1<=reactBestP2)) return `Best: ${reactBestP1} ms (P1)`;
+        return `Best: ${reactBestP2} ms (P2)`;
+      }
+      return reactBest!==null ? `Best: ${reactBest} ms` : 'Best: --';
+    }
+
+    function renderReactionScoreboard(){
+      const l1=document.getElementById('reactL1'), v1=document.getElementById('reactV1'), s1=document.getElementById('reactSub1');
+      const l2=document.getElementById('reactL2'), v2=document.getElementById('reactV2'), s2=document.getElementById('reactSub2');
+      const bestEl=document.getElementById('reactBestOverall');
+      const btns2p=document.getElementById('react2pButtons');
+      if(!l1) return;
+
+      if(reactMode==='2p'){
+        l1.textContent = 'Player 1 (A)';
+        v1.textContent = String(reactS1);
+        s1.textContent = `Best: ${reactBestP1!==null ? reactBestP1 + ' ms' : '--'}`;
+
+        l2.textContent = 'Player 2 (L)';
+        v2.textContent = String(reactS2);
+        s2.textContent = `Best: ${reactBestP2!==null ? reactBestP2 + ' ms' : '--'}`;
+
+        if(bestEl) bestEl.textContent = getReactionOverallBestText();
+        if(btns2p) btns2p.style.display = 'grid';
+      } else {
+        l1.textContent = 'Best ms';
+        v1.textContent = reactBest!==null ? String(reactBest) : '--';
+        s1.textContent = 'Fastest reaction';
+
+        l2.textContent = 'Rounds';
+        v2.textContent = String(reactRounds);
+        s2.textContent = 'Completed';
+
+        if(bestEl) bestEl.textContent = getReactionOverallBestText();
+        if(btns2p) btns2p.style.display = 'none';
+      }
+      updateGoalNeedPill('reaction');
+    }
+
+    function toggleReactMode(){
+      reactMode = reactMode==='1p' ? '2p' : '1p';
+      document.getElementById('reactModeBtn').textContent = reactMode==='1p' ? 'Mode: 1P' : 'Mode: 2P (A / L)';
+      restartMatch('reaction');
+    }
+
+    function startReaction(){
+      if(matchLocked.reaction) return;
+      clearTimeout(reactTimer);
+      const b=document.getElementById('reactionBox');
+      b.className='reaction-box wait';
+      b.textContent = reactMode==='2p' ? 'Wait for GREEN... (P1: A | P2: L)' : 'Wait...';
+      reactState='waiting';
+      reactTimer=setTimeout(()=>{
+        b.className='reaction-box go';
+        b.textContent = reactMode==='2p' ? 'NOW! P1 (A) vs P2 (L)!' : 'NOW!';
+        reactState='go';
+        reactStart=performance.now();
+        beep(880, 0.08, 'triangle');
+      }, 900 + Math.random() * 2800);
+    }
+
+    function handleReactionPointer(e){
+      e.preventDefault();
+      if(reactMode==='2p'){
+        const r = e.currentTarget.getBoundingClientRect();
+        const seat = (e.clientX - r.left) < r.width / 2 ? 1 : 2;
+        handleReactionKey(seat);
+      } else {
+        handleReactionKey(1);
+      }
+    }
+
+    function handleReactionTapBtn(e, seat){
+      e.preventDefault();
+      handleReactionKey(seat);
+    }
+
+    function handleReactionKey(seat=1){
+      if(matchLocked.reaction) return;
+      const b=document.getElementById('reactionBox');
+
+      if(reactState==='waiting'){
+        clearTimeout(reactTimer);
+        reactState='idle';
+        b.className='reaction-box';
+        beep(180, 0.2, 'sawtooth');
+        if(reactMode==='2p'){
+          const other = seat === 1 ? 2 : 1;
+          if(other === 1) reactS1++; else reactS2++;
+          b.textContent = `❌ P${seat} jumped early! Point to P${other}!`;
+          renderReactionScoreboard();
+          checkMatchWin('reaction');
+        } else {
+          b.textContent='Too early! Tap Start Round.';
+        }
+        return;
+      }
+
+      if(reactState!=='go') return;
+      const ms = Math.max(1, Math.round(performance.now() - reactStart));
+      reactState = 'idle';
+      b.className = 'reaction-box';
+      beep(660, 0.09, 'triangle');
+
+      if(reactMode==='2p'){
+        if(seat === 1){
+          reactS1++;
+          if(reactBestP1 === null || ms < reactBestP1) reactBestP1 = ms;
+        } else {
+          reactS2++;
+          if(reactBestP2 === null || ms < reactBestP2) reactBestP2 = ms;
+        }
+        b.textContent = `🏆 Player ${seat} won the round in ${ms} ms!`;
+        renderReactionScoreboard();
+        checkMatchWin('reaction');
+      } else {
+        reactRounds++;
+        b.textContent = `${ms} ms!`;
+        if(reactBest === null || ms < reactBest) reactBest = ms;
+        renderReactionScoreboard();
+        checkMatchWin('reaction');
+      }
+    }
 
     const rpsE={rock:'✊',paper:'✋',scissors:'✌️'};let rpsS1=0,rpsS2=0;
     function playRps(c){if(matchLocked.rps)return;const ai=['rock','paper','scissors'][Math.floor(Math.random()*3)];document.getElementById('rpsP1Hand').textContent=rpsE[c];document.getElementById('rpsP2Hand').textContent=rpsE[ai];if(c===ai)return;if((c==='rock'&&ai==='scissors')||(c==='paper'&&ai==='rock')||(c==='scissors'&&ai==='paper')){rpsS1++;document.getElementById('rpsS1').textContent=rpsS1;}else{rpsS2++;document.getElementById('rpsS2').textContent=rpsS2;}updateGoalNeedPill('rps');checkMatchWin('rps');}
@@ -2310,12 +2493,19 @@
         if(e.code==='Digit3') pressSimonPad(2);
         if(e.code==='Digit4') pressSimonPad(3);
       }
-      if(!isTyping&&currentScreen==='reaction'&&!e.repeat&&(e.code==='Space'||e.code==='KeyA'||e.code==='KeyL'))handleReactionKey(1);
+      if(!isTyping&&currentScreen==='reaction'&&!e.repeat){
+        if(reactMode==='2p'){
+          if(e.code==='KeyA') handleReactionKey(1);
+          if(e.code==='KeyL') handleReactionKey(2);
+        } else if(e.code==='Space'||e.code==='KeyA'||e.code==='KeyL'){
+          handleReactionKey(1);
+        }
+      }
       if(!isTyping&&currentScreen==='tow'&&!e.repeat){if(e.code==='KeyA')pullTow(-1);if(e.code==='KeyL')pullTow(1);}
     });
     window.addEventListener('keyup',e=>{keys[e.code]=false;});
 
-    syncHomeBtnState();renderGameCatalog();renderLeaderboard();resetSimonState();resetMinesweeper();resetHigherLower();renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);
+    syncHomeBtnState();renderGameCatalog();renderLeaderboard();resetSimonState();resetMinesweeper();resetHigherLower();renderChop();renderNim();renderTtt();resetCowboyRound();populateRemixFields();updateTowCrewLean(0);renderReactionScoreboard();
     Object.keys(winGoals).forEach(updateGoalNeedPill);
   </script>
 </body>
